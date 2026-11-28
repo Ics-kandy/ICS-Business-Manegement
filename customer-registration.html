@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INET | Customer Registration</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar"><div class="brand"><img class="brand-logo" src="inet-logo.png" alt="INET ICS logo"><div><strong>INET</strong><span>Business Management System</span></div></div>
+<div class="account"><button id="accountButton">◉ Operator⌄</button><div id="accountMenu" class="menu"><button>My Profile</button><button>Change Password</button><button>Audit Log</button><button class="logout">Logout</button></div></div></header>
+<aside class="sidebar"><a href="index.html">⌂　Dashboard</a><a class="active" href="customers.html">♧　Customers</a><a>⚒　Repair Jobs</a><a>▤　Quotations</a><a>▤　Invoices</a><a>⬡　Inventory</a><a>🛒　Purchases</a><a>▣　Payments</a><a>▥　Finance</a><a>▧　Reports</a><a>⚙　Settings</a></aside>
+<main><p class="crumb">⌂　Customers　›　New Customer / Repair</p><h1>♧ Customer &amp; Repair Registration</h1>
+<div class="shell">
+<div class="business"><label>1. Business Type <em>*</em></label><div><select id="businessType"><option>Repair</option><option>Service</option><option>Sales</option></select><select id="subcategory"></select></div>
+<div class="manage"><input id="newSubcategory" placeholder="New subcategory"><button id="addSubcategory">Add +</button><button id="removeSubcategory" class="remove">−</button></div></div>
+<section class="panel"><h2>Customer Details</h2><div class="grid">
+<div><label>Customer Name <em>*</em></label><input id="customerName" placeholder="Enter customer name"></div>
+<div><label>Customer Contact Number <em>*</em></label><input id="contactNumber" placeholder="Enter contact number" type="tel"><label class="check"><input type="checkbox" id="addPhone"> 2. Add Another Number</label><input id="secondPhone" class="hidden" placeholder="Enter another contact number" type="tel"></div>
+<div><label>Customer ID Card Number</label><input id="nic" placeholder="Enter NIC / ID number"></div>
+<div><label>3. Customer System ID</label><div class="readonly" id="customerId"></div><small>Automatically generated demo ID (no database).</small></div>
+</div></section>
+<section class="panel product"><h2 id="detailsHeading">Product Details</h2>
+<div id="deviceFields"><div class="product-layout"><div class="product-grid">
+<div><label>4. Product <em>*</em></label><select id="productType"><option>Laptop</option><option>Desktop</option></select></div>
+<div class="autocomplete"><label>5. Brand <em>*</em></label><input id="brand" placeholder="Type brand name" autocomplete="off"><div id="suggestions" class="suggestions hidden"></div></div>
+<div><label>Model</label><input id="model" placeholder="Enter model"></div>
+<div class="wide"><label>Serial Number</label><input id="serial" placeholder="Enter serial number"></div>
+<div class="wide"><label>Customer Complaint / Required Work</label><textarea id="serviceDescription" rows="3" placeholder="Describe the issue or required work"></textarea></div></div>
+<aside class="accessories"><h3>7. Accessories</h3><div id="accessoryList"></div><div class="addrow"><input id="newAccessory" placeholder="New accessory"><button id="addAccessory" type="button">+ Add</button></div></aside></div></div>
+<div id="otherServiceFields" class="hidden"><div class="product-grid">
+<div><label id="servicePlaceLabel">Service Location</label><input id="serviceLocation" placeholder="Enter location"></div>
+<div><label id="serviceDateLabel">Preferred Date</label><input id="serviceDate" type="date"></div>
+<div class="wide"><label id="serviceDescriptionLabel">Service Details</label><textarea id="otherServiceDescription" rows="3" placeholder="Describe the requested service"></textarea></div>
+<div class="wide"><label>Additional Notes</label><textarea id="otherServiceNotes" rows="2" placeholder="Additional notes"></textarea></div>
+</div></div>
+<div id="starlinkFields" class="hidden"><div class="product-grid">
+<div><label>Starlink Kit / Dish Serial Number</label><input id="starlinkSerial" placeholder="Enter kit or dish serial"></div>
+<div><label>Router Serial Number</label><input id="routerSerial" placeholder="Enter router serial"></div>
+<div><label>Starlink Plan</label><input id="starlinkPlan" placeholder="Enter plan"></div>
+<div><label>Installation Date</label><input id="starlinkDate" type="date"></div>
+<div class="wide"><label>Installation Address / Location</label><input id="starlinkAddress" placeholder="Enter installation address"></div>
+<div class="wide"><label>Installation / Service Details</label><textarea id="starlinkDescription" rows="3" placeholder="Describe installation or service requirements"></textarea></div>
+</div></div></section>
+<div class="actions"><button class="receipt" id="printReceipt">▣　Print Collection Receipt</button><div><button class="outline" id="saveNew">Save &amp; New</button><button class="save" id="save">Save</button></div></div><p id="status" aria-live="polite"></p>
+</div></main>
+<section id="receipt" class="receipt-paper">
+  <div class="receipt-head">
+    <img src="inet-logo.png" alt="INET logo">
+    <div><h2>INET COMPUTER SYSTEMS</h2><p>Phone: 077 236 3599 &nbsp; | &nbsp; Email: mail4inets@gmail.com</p></div>
+  </div>
+  <h3 class="receipt-title">PRODUCT COLLECTION RECEIPT</h3>
+  <div class="receipt-meta"><span>Receipt ID: <b id="rId"></b></span><span>Date: <b id="rDate"></b></span></div>
+  <div class="receipt-section">
+    <h4>Customer Details</h4>
+    <div class="receipt-grid"><p>Customer Name: <b id="rName"></b></p><p>Contact Number: <b id="rPhone"></b></p><p>Other Number: <b id="rOther"></b></p><p>NIC / ID: <b id="rNic"></b></p></div>
+  </div>
+  <div class="receipt-section">
+    <h4>Service / Product Details</h4>
+    <div class="receipt-grid"><p>Business Type: <b id="rCategory"></b></p><p>Service: <b id="rSub"></b></p><p>Product: <b id="rProduct"></b></p><p>Brand: <b id="rBrand"></b></p><p>Model: <b id="rModel"></b></p><p>Serial Number: <b id="rSerial"></b></p></div>
+    <p class="receipt-label">Complaint / Required Work / Items:</p><p id="rDescription" class="receipt-value"></p>
+    <p class="receipt-label">Accessories:</p><ul id="rAccessories"></ul>
+  </div>
+  <div class="receipt-terms">
+    <h4>කොන්දේසි හා නියමයන්</h4>
+    <p>මෙම කුවිතාන්සිය වලංගු වන්නේ මාස 03 ක කාලයක් සදහා පමණි. අලුත්වැඩියාව සදහා වන ඇස්තමේන්තු ගත මුදල වලංගු වන්නේ සතියක කාලයක් සදහා පමණි. (අමතර කොටස් සදහා යන වියදම් විටින් විට වෙනස් වන බැවිනි.) ඇස්තමේන්තු ගත මුදල සම්පූර්ණයෙන් ගෙවීමෙන් පසු අදාල අලුත්වැඩියා කටයුතු සිදු කරනු ලැබේ. එම අලුත්වැඩියා කරන ලද භාණ්ඩ සති 03 ක් ඇතුලත රැගෙන යා යුතු අතර අලුත්වැඩියා නොකරන භාණ්ඩ දින 30 ක් ඇතුලත රැගෙන යා යුතුය. එසේ රැගෙන නොයන භාණ්ඩ සදහා කිසිදු (හානි හා අස්ථානගත වීම් සම්බන්දව) වගකීමක් ආයතනය විසින් දරනු නොලැබේ. භාණ්ඩ ලබා ගැනීමේදී මෙම කුවිතාන්සිය අනිවාර්ය වන අතර මෙම කුවිතාන්සිය නොමැතිව කිසිදු භාණ්ඩයක් අප ආයතනය විසින් නිකුත් කරනු නොලැබේ.</p>
+  </div>
+  <div class="receipt-sign"><span>Customer Signature: ____________________</span><span>Received By: ____________________</span></div>
+  <p class="receipt-thanks">Thank you for choosing INET COMPUTER SYSTEMS</p>
+</section>
+<script src="app.js"></script></body></html>
