@@ -78,3 +78,4 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
   .sidebar { top: 56px; height: 44px; }
   .main { padding-top: 112px; }
 }
+.empty-module{padding:18px;color:var(--muted);font-size:13px;line-height:1.6}

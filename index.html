@@ -49,21 +49,21 @@
   </div>
 
   <section class="stats-grid">
-    <article class="stat-card blue"><div class="stat-top"><span>Total Customers</span><span class="stat-icon">♧</span></div><strong>125</strong><small>All registered customers</small></article>
-    <article class="stat-card teal"><div class="stat-top"><span>Active Repair Jobs</span><span class="stat-icon">⚒</span></div><strong>18</strong><small>Currently in progress</small></article>
-    <article class="stat-card orange"><div class="stat-top"><span>Pending Quotations</span><span class="stat-icon">▤</span></div><strong>12</strong><small>Waiting for customer approval</small></article>
-    <article class="stat-card purple"><div class="stat-top"><span>Unpaid Invoices</span><span class="stat-icon">▧</span></div><strong>07</strong><small>Invoices with a balance due</small></article>
+    <article class="stat-card blue"><div class="stat-top"><span>Total Customers</span><span class="stat-icon">♧</span></div><strong id="totalCustomers">—</strong><small>All registered customers</small></article>
+    <article class="stat-card teal"><div class="stat-top"><span>Active Repair Jobs</span><span class="stat-icon">⚒</span></div><strong>—</strong><small>Repair module not connected</small></article>
+    <article class="stat-card orange"><div class="stat-top"><span>Pending Quotations</span><span class="stat-icon">▤</span></div><strong>—</strong><small>Quotation module not connected</small></article>
+    <article class="stat-card purple"><div class="stat-top"><span>Unpaid Invoices</span><span class="stat-icon">▧</span></div><strong>—</strong><small>Invoice module not connected</small></article>
   </section>
 
   <section class="middle-grid">
     <article class="panel finance-panel">
       <div class="panel-heading"><div><h2>Today's Finance</h2><p>Daily income and expenses overview</p></div><span class="period">Today</span></div>
       <div class="finance-cards">
-        <div class="finance-box income"><span>Today's Income</span><strong>Rs. 85,000.00</strong><small>Received payments</small></div>
-        <div class="finance-box expense"><span>Today's Expenses</span><strong>Rs. 24,500.00</strong><small>Recorded expenses</small></div>
+        <div class="finance-box income"><span>Today's Income</span><strong>—</strong><small>Received payments</small></div>
+        <div class="finance-box expense"><span>Today's Expenses</span><strong>—</strong><small>Recorded expenses</small></div>
       </div>
-      <div class="net-row"><span>Net Cash Movement</span><strong>Rs. 60,500.00</strong></div>
-      <p class="demo-note">Illustrative figures for UI preview only — not live business data.</p>
+      <div class="net-row"><span>Net Cash Movement</span><strong>—</strong></div>
+      <p class="demo-note">Finance records will appear here after the Finance module is connected.</p>
     </article>
 
     <article class="panel quick-panel">
@@ -79,29 +79,14 @@
 
   <section class="bottom-grid">
     <article class="panel activity-panel">
-      <div class="panel-heading"><div><h2>Recent Activities</h2><p>Latest sample system activity</p></div><button class="text-btn" id="viewActivities">View all　›</button></div>
+      <div class="panel-heading"><div><h2>Recent Activities</h2><p>Latest customer registrations</p></div><button class="text-btn" id="viewActivities">View all　›</button></div>
       <div class="table-wrap"><table><thead><tr><th>Activity</th><th>Reference</th><th>Date / Time</th><th>Status</th></tr></thead>
-      <tbody>
-        <tr><td><b>New customer registered</b><small>Kasun Perera</small></td><td>CUS-00125</td><td>Today, 09:15 AM</td><td><span class="pill green">Completed</span></td></tr>
-        <tr><td><b>Quotation created</b><small>Laptop &amp; Desktop Repair</small></td><td>QUO-00048</td><td>Today, 08:50 AM</td><td><span class="pill amber">Pending</span></td></tr>
-        <tr><td><b>Invoice payment received</b><small>Nimal Fernando</small></td><td>INV-00092</td><td>Yesterday</td><td><span class="pill green">Paid</span></td></tr>
-        <tr><td><b>Repair job updated</b><small>Dell Inspiron</small></td><td>REP-00031</td><td>Yesterday</td><td><span class="pill blue-pill">In Progress</span></td></tr>
-      </tbody></table></div>
-      <p class="demo-note">Sample activity rows for design testing only.</p>
+      <tbody id="recentCustomerRows"><tr><td colspan="4">Loading real customer records…</td></tr></tbody></table></div>
+      <p class="demo-note" id="activityNote">Only saved customer records are shown here.</p>
     </article>
     <article class="panel repair-panel">
-      <div class="panel-heading"><div><h2>Repair Job Status</h2><p>Sample job distribution</p></div></div>
-      <div class="status-list">
-        <div><span><i class="dot blue-dot"></i>Received</span><b>05</b></div>
-        <div class="bar"><span style="width:28%"></span></div>
-        <div><span><i class="dot orange-dot"></i>In Progress</span><b>08</b></div>
-        <div class="bar"><span style="width:45%"></span></div>
-        <div><span><i class="dot green-dot"></i>Ready for Collection</span><b>03</b></div>
-        <div class="bar"><span style="width:17%"></span></div>
-        <div><span><i class="dot gray-dot"></i>On Hold</span><b>02</b></div>
-        <div class="bar"><span style="width:10%"></span></div>
-      </div>
-      <p class="demo-note">Counts are placeholders, not database records.</p>
+      <div class="panel-heading"><div><h2>Repair Job Status</h2><p>Repair module is not connected yet</p></div></div>
+      <p class="empty-module">No repair job records yet. The Repair Jobs module will be connected in a later stage.</p>
     </article>
   </section>
   <footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>

@@ -6,10 +6,6 @@
 <section class="panel customer-panel">
 <div class="panel-heading customer-panel-heading"><div><h2>Customer Management</h2><p>Create a new customer or find an existing customer record.</p></div><span class="period">Customer Records</span></div>
 <div class="customer-actions"><a class="add-customer" href="customer-registration.html"><span>＋</span> Add Customer</a><button class="search-view" id="searchView"><span>⌕</span> Search / View Customers</button></div>
-<div class="customer-tools" id="customerTools"><label for="customerSearch">Search customers</label><input id="customerSearch" type="search" placeholder="Search by customer name, phone number or customer ID..."><span id="resultCount">3 customers</span></div>
-<div class="customer-list" id="customerList">
-<a class="customer-row" href="customer-registration.html"><div><strong>CUS-00125</strong><span>Kasun Perera · 077 123 4567</span></div><b>Registered</b><i>→</i></a>
-<a class="customer-row" href="customer-registration.html"><div><strong>CUS-00124</strong><span>Nimal Fernando · 071 234 5678</span></div><b>Registered</b><i>→</i></a>
-<a class="customer-row" href="customer-registration.html"><div><strong>CUS-00123</strong><span>Matisha · 076 345 6789</span></div><b>Registered</b><i>→</i></a>
-</div><p class="demo-note">These are sample customer records for the UI preview. Live database records are not connected yet.</p></section><footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer></main>
+<div class="customer-tools" id="customerTools"><label for="customerSearch">Search customers</label><input id="customerSearch" type="search" placeholder="Search by customer name, phone number or customer ID..."><span id="resultCount">Loading customers…</span></div>
+<div class="customer-list" id="customerList"><p class="loading-note">Loading customer records…</p></div><p class="demo-note" id="customerMessage" aria-live="polite">Customer records are loaded from the connected database.</p></section><footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer></main>
 <script src="customers.js"></script></body></html>

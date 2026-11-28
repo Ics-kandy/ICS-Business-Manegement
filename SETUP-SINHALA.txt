@@ -1,0 +1,47 @@
+INET COMPUTER SYSTEMS – D1 DATABASE CONNECT
+==========================================
+
+මෙම ZIP එකේ කර ඇති වෙනස්කම්
+----------------------------
+1. Customer Registration හි Demo Save ඉවත් කර /api/customers API එකට සම්බන්ධ කර ඇත.
+2. Customer ID එක Database එකෙන් ස්වයංක්‍රීයව CUS-000001 ආකාරයට ලබාදේ.
+3. Customers පිටුවේ Sample Customers ඉවත් කර D1 records පෙන්වයි.
+4. Dashboard එකේ ව්‍යාජ customer count/activity ඉවත් කර D1 දත්ත පෙන්වයි.
+5. Repair / Quotation / Invoice / Finance modules තවම සකස් කර නොමැති නිසා ඒවායේ ව්‍යාජ ගණන් ඉවත් කර ඇත.
+6. Cloudflare Pages Functions API එක functions/api/ යටතේ ඇත.
+
+වැදගත් – Deploy කිරීමට පෙර D1 Table එක හදන්න
+---------------------------------------------
+Cloudflare Dashboard > Storage & databases > D1 > inet-business-db > Console වෙත යන්න.
+
+මෙම ZIP එකේ schema.sql ගොනුව විවෘත කර එහි සම්පූර්ණ SQL එක Console එකට paste කර Run කරන්න.
+එමගින් customers table එක සහ search indexes සෑදේ.
+
+ඊළඟට GitHub / Cloudflare Pages
+-------------------------------
+1. ZIP එක Extract කරන්න.
+2. ඇතුළත ඇති සියලුම files සහ functions folder එක ඔබගේ GitHub repository root එකට දමන්න.
+3. පැරණි files overwrite කරන්න (අලුත් functions folder එකද upload විය යුතුයි).
+4. GitHub වෙත Commit / Push කරන්න.
+5. Cloudflare Pages Production Deployment එක Success වන තුරු ඉන්න.
+6. Pages > Settings > Bindings යටතේ D1 binding එකේ Variable name = DB සහ Database = inet-business-db බව නැවත පරීක්ෂා කරන්න.
+
+පරීක්ෂා කිරීම
+-------------
+1. Live site එකේ Customer Registration විවෘත කරන්න.
+2. Customer Name සහ Contact Number ඇතුළු අදාළ විස්තර දමා Save කරන්න.
+3. Customer ID එක CUS-000001 වැනි අංකයකින් පෙන්විය යුතුයි.
+4. Customers පිටුවට ගොස් අලුත් Customer record එක පෙන්වනවාද බලන්න.
+5. Dashboard එකේ Total Customers අගය update විය යුතුයි.
+
+API endpoints
+-------------
+GET  /api/customers       – Customer list + total count
+POST /api/customers      – Save new customer
+GET  /api/customers/:id  – Load one customer by ID / customer code
+
+සටහන
+----
+මෙම ZIP එකෙන් Customer Registration + Customers list + Dashboard customer count/activity පමණක් D1 සමඟ සම්බන්ධ කර ඇත. Repair Jobs, Quotations, Invoices, Inventory, Payments සහ Finance සඳහා තවම database tables / screens සකස් කර නැත. ඒවාට ව්‍යාජ දත්ත ඇතුළත් කර නැත.
+
+Database binding එක DB ලෙස තිබිය යුතුයි. Browser-side code එකට D1 credentials හෝ database ID ඇතුළත් කරන්නේ නැත; Database access එක Cloudflare Pages Functions හරහා පමණයි.
