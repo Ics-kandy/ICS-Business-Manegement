@@ -15,3 +15,66 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 @media(max-width:1150px){.stats-grid{grid-template-columns:repeat(2,1fr)}.middle-grid,.bottom-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.topbar{padding:0 12px}.brand{gap:10px}.brand img{width:49px;height:49px}.brand strong{font-size:20px}.brand span{font-size:10px}.top-actions{gap:5px}.sidebar{width:65px;padding:14px 7px}.sidebar a{justify-content:center;padding:13px 5px}.sidebar a span{font-size:20px}.sidebar a{font-size:0}.sidebar-footer{display:none}.main{margin-left:65px;padding:96px 12px 20px}.page-heading{align-items:flex-start;gap:10px}.page-heading h1{font-size:24px}.subtitle{font-size:12px}.date-chip{font-size:10px;padding:9px}.stats-grid{gap:9px}.stat-card{padding:13px}.stat-card>strong{font-size:24px}.stat-top{font-size:11px}.stat-icon{width:30px;height:30px}.quick-grid{grid-template-columns:1fr}.finance-box strong{font-size:17px}.panel{padding:14px}}
 @media(max-width:430px){.round-btn{display:none}.account-btn span{display:none}.stats-grid{grid-template-columns:1fr 1fr}.page-heading{display:block}.date-chip{display:inline-block;margin-top:12px}}
+
+/* Responsive support: tablets and phones (portrait + landscape) */
+@media (max-width: 1024px) {
+  .sidebar { width: 190px; }
+  .main { margin-left: 190px; padding-left: 20px; padding-right: 20px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .middle-grid, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel, .stat-card { min-width: 0; }
+}
+@media (max-width: 760px) {
+  .topbar { height: 68px; padding: 0 12px; }
+  .brand { gap: 9px; min-width: 0; }
+  .brand img { width: 46px; height: 46px; }
+  .brand strong { font-size: 19px; }
+  .brand span { font-size: 10px; }
+  .top-actions { gap: 5px; }
+  .sidebar {
+    top: 68px; bottom: auto; width: 100%; height: 52px; padding: 5px 8px;
+    overflow-x: auto; overflow-y: hidden; display: block; white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar nav { display: flex; gap: 5px; width: max-content; }
+  .sidebar a { display: inline-flex; gap: 6px; padding: 9px 11px; font-size: 12px; white-space: nowrap; }
+  .sidebar a span { width: auto; font-size: 15px; }
+  .sidebar-footer { display: none; }
+  .main { margin: 0; padding: 137px 12px 20px; }
+  .page-heading { align-items: flex-start; gap: 10px; }
+  .page-heading h1 { font-size: 24px; }
+  .subtitle { font-size: 12px; line-height: 1.45; }
+  .date-chip { font-size: 10px; padding: 8px 10px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-card { padding: 13px; }
+  .stat-card > strong { font-size: 23px; }
+  .stat-top { font-size: 11px; gap: 5px; }
+  .stat-icon { width: 30px; height: 30px; flex: 0 0 30px; }
+  .panel { padding: 13px; }
+  .panel-heading { flex-wrap: wrap; }
+  .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .table-wrap { max-width: 100%; }
+  .toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
+}
+@media (max-width: 480px) {
+  .topbar { height: 62px; }
+  .brand img { width: 40px; height: 40px; }
+  .brand strong { font-size: 17px; }
+  .brand span { font-size: 9px; }
+  .account-btn { font-size: 12px; padding: 8px 4px; }
+  .sidebar { top: 62px; height: 48px; }
+  .sidebar a { padding: 8px 9px; font-size: 11px; }
+  .main { padding: 123px 10px 16px; }
+  .page-heading { display: block; }
+  .date-chip { display: inline-block; margin-top: 10px; }
+  .stats-grid { gap: 8px; }
+  .stat-card { padding: 10px; }
+  .stat-card > strong { font-size: 21px; }
+  .quick-grid, .finance-cards { grid-template-columns: 1fr; }
+  .panel { padding: 11px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
+  .topbar { height: 56px; }
+  .sidebar { top: 56px; height: 44px; }
+  .main { padding-top: 112px; }
+}
