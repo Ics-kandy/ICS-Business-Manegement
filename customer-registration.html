@@ -15,7 +15,29 @@
 <div><label>Customer ID Card Number</label><input id="nic" placeholder="Enter NIC / ID number"></div>
 <div><label>3. Customer System ID</label><div class="readonly" id="customerId"></div><small>Generated automatically when the customer is saved.</small></div>
 </div></section>
-<section class="quotation-panel" aria-labelledby="quotationHeading">
+<section id="deviceFields" class="panel product hidden" aria-labelledby="deviceHeading">
+<h2 id="deviceHeading">Device Details</h2><div class="grid">
+<div><label>Device Type *</label><select id="deviceType"><option value="Laptop">Laptop</option><option value="Desktop">Desktop</option></select></div>
+<div><label>Brand</label><input id="deviceBrand" placeholder="Enter brand"></div>
+<div><label>Model</label><input id="deviceModel" placeholder="Enter model"></div>
+<div><label>Serial Number</label><input id="deviceSerial" placeholder="Enter serial number"></div>
+<div class="wide"><label>Fault / Repair Details</label><textarea id="deviceFault" placeholder="Describe the reported fault or required repair"></textarea></div>
+<div class="wide accessories" id="accessoriesSection">
+<label>Accessories Received</label>
+<div class="accessory-options" id="accessoryOptions">
+<label class="accessory"><input type="checkbox" name="deviceAccessories" value="Battery"> Battery</label>
+<label class="accessory"><input type="checkbox" name="deviceAccessories" value="Charger"> Charger</label>
+<label class="accessory"><input type="checkbox" name="deviceAccessories" value="Power Cable"> Power Cable</label>
+<label class="accessory"><input type="checkbox" name="deviceAccessories" value="Bag"> Bag</label>
+</div>
+<div class="addrow">
+<input id="newAccessory" type="text" placeholder="Add another accessory">
+<button type="button" id="addAccessory" class="secondary-btn">+ Add More</button>
+</div>
+</div>
+</div></section>
+
+<section id="quotationPanel" class="quotation-panel" aria-labelledby="quotationHeading">
 <h2 id="quotationHeading">▤　Quotation Details</h2>
 <div class="quotation-body">
   <div class="quote-table-wrap">

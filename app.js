@@ -10,7 +10,17 @@ let quoteItems = [{ description: "", qty: 1, rate: 0 }];
 const money = value => `Rs. ${Number(value || 0).toLocaleString("en-LK", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
 
 function renderSubs() {
-  const list = categories[$("businessType").value] || [];
+  const type = $("businessType").value;
+  const quotationPanel = $("quotationPanel");
+  const devicePanel = $("deviceFields");
+  const isRepair = type === "Repair", isSales = type === "Sales";
+  devicePanel.classList.toggle("hidden", !isRepair);
+  quotationPanel.classList.toggle("hidden", isRepair);
+  $("quotationHeading").textContent = isSales ? "▤　Invoice Details" : "▤　Quotation Details";
+  $("save").textContent = isSales ? "Save Invoice" : isRepair ? "Save Repair Registration" : "Save Quotation";
+  $("saveNew").textContent = isSales ? "Save Invoice & New" : isRepair ? "Save & New" : "Save as Draft";
+  $("printReceipt").textContent = isSales ? "▣　Print Invoice" : isRepair ? "▣　Print Collection Receipt" : "▣　Print Quotation";
+  const list = categories[type] || [];
   $("subcategory").innerHTML = "";
   (list.length ? list : ["No subcategories"]).forEach(v => $("subcategory").add(new Option(v, v)));
 }
@@ -26,6 +36,17 @@ $("removeSubcategory").onclick = () => {
   categories[type] = categories[type].filter(x => x !== value); renderSubs();
 };
 $("addPhone").onchange = e => $("secondPhone").classList.toggle("hidden", !e.target.checked);
+$("addAccessory").onclick = () => {
+  const input = $("newAccessory"), value = input.value.trim();
+  if (!value) return;
+  const exists = [...document.querySelectorAll('input[name="deviceAccessories"]')].some(el => el.value.toLowerCase() === value.toLowerCase());
+  if (!exists) {
+    const label = document.createElement("label"); label.className = "accessory";
+    const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.name = "deviceAccessories"; checkbox.value = value; checkbox.checked = true;
+    label.append(checkbox, document.createTextNode(" " + value)); $("accessoryOptions").append(label);
+  }
+  input.value = "";
+};
 
 function calculateQuote() {
   const subtotal = quoteItems.reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.rate) || 0), 0);
@@ -70,6 +91,7 @@ $("quoteDiscount").oninput = calculateQuote;
 $("quoteAdvance").oninput = calculateQuote;
 
 function collectCustomer() {
+  const type = $("businessType").value;
   const quote = calculateQuote();
   return {
     customerName: $("customerName").value.trim(),
@@ -78,10 +100,13 @@ function collectCustomer() {
     nic: $("nic").value.trim(),
     businessType: $("businessType").value,
     subcategory: $("subcategory").value,
-    productType: null, brand: null, model: null, serial: null,
+    productType: type === "Repair" ? $("deviceType").value : null,
+    brand: type === "Repair" ? $("deviceBrand").value.trim() : null,
+    model: type === "Repair" ? $("deviceModel").value.trim() : null,
+    serial: type === "Repair" ? $("deviceSerial").value.trim() : null,
     serviceLocation: null, serviceDate: null,
-    serviceDescription: quote.items.filter(x => x.description).map(x => x.description).join("; "),
-    otherServiceNotes: JSON.stringify({ type: "quotation", ...quote })
+    serviceDescription: type === "Repair" ? $("deviceFault").value.trim() : quote.items.filter(x => x.description).map(x => x.description).join("; "),
+    otherServiceNotes: type === "Repair" ? JSON.stringify({ type: "repair_device", accessories: [...document.querySelectorAll('input[name="deviceAccessories"]:checked')].map(el => el.value) }) : JSON.stringify({ type: type === "Sales" ? "invoice" : "quotation", ...quote })
   };
 }
 function validate(data) {
@@ -89,19 +114,23 @@ function validate(data) {
   if (!data.customerName) missing.push("Customer Name");
   if (!data.contactNumber) missing.push("Contact Number");
   if (!data.subcategory || data.subcategory === "No subcategories") missing.push("Service / Subcategory");
-  if (!quoteItems.some(item => item.description.trim())) missing.push("At least one quotation description");
+  if (data.businessType !== "Repair" && !quoteItems.some(item => item.description.trim())) missing.push(data.businessType === "Sales" ? "At least one invoice item" : "At least one quotation description");
   return missing;
 }
 function fillReceipt(customer) {
+  const receiptTitle = document.querySelector(".receipt-title");
+  if (receiptTitle) receiptTitle.textContent = customer.business_type === "Sales" ? "SALES INVOICE" : customer.business_type === "Service" ? "SERVICE QUOTATION" : "PRODUCT COLLECTION RECEIPT";
   const data = {
     rId: customer.customer_code || "—", rDate: customer.created_at ? new Date(customer.created_at).toLocaleString() : new Date().toLocaleString(),
     rName: customer.customer_name || $("customerName").value, rPhone: customer.contact_number || $("contactNumber").value,
     rOther: customer.second_phone || "—", rNic: customer.nic || "—", rCategory: customer.business_type || $("businessType").value,
-    rSub: customer.subcategory || $("subcategory").value, rProduct: "—", rBrand: "—", rModel: "—", rSerial: "—",
-    rDescription: $("serviceDescription").value || calculateQuote().items.filter(x=>x.description).map(x=>`${x.description} — ${money(x.amount)}`).join("\n")
+    rSub: customer.subcategory || $("subcategory").value, rProduct: customer.product_type || "—", rBrand: customer.brand || "—", rModel: customer.model || "—", rSerial: customer.serial_number || "—",
+    rDescription: customer.service_description || calculateQuote().items.filter(x=>x.description).map(x=>`${x.description} — ${money(x.amount)}`).join("\n")
   };
   Object.entries(data).forEach(([id, value]) => { if ($(id)) $(id).textContent = value || "—"; });
-  if ($("rAccessories")) { $("rAccessories").innerHTML = ""; const li = document.createElement("li"); li.textContent = "Quotation items listed in customer quotation record"; $("rAccessories").append(li); }
+  if ($("rAccessories")) { $("rAccessories").innerHTML = ""; const li = document.createElement("li"); let notes = {}; try { notes = JSON.parse(customer.service_notes || "{}"); } catch {} const accessoryList = Array.isArray(notes.accessories) ? notes.accessories : (notes.accessories ? String(notes.accessories).split(",").map(x => x.trim()).filter(Boolean) : []);
+    if (accessoryList.length) accessoryList.forEach(item => { const itemLi = document.createElement("li"); itemLi.textContent = item; $("rAccessories").append(itemLi); });
+    else { li.textContent = customer.business_type === "Repair" ? "No accessories specified" : "Items listed in the saved document"; $("rAccessories").append(li); } }
 }
 async function saveCustomer() {
   const data = collectCustomer(), missing = validate(data);
