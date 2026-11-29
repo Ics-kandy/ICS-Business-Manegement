@@ -10,6 +10,9 @@ let quoteItems = [{ description: "", qty: 1, rate: 0 }];
 const money = value => `Rs. ${Number(value || 0).toLocaleString("en-LK", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
 
 function renderSubs() {
+  // The quotation is shared by Repair, Service and Sales. Never hide it on type changes.
+  const quotationPanel = $("quotationPanel");
+  if (quotationPanel) { quotationPanel.hidden = false; quotationPanel.style.display = "block"; }
   const list = categories[$("businessType").value] || [];
   $("subcategory").innerHTML = "";
   (list.length ? list : ["No subcategories"]).forEach(v => $("subcategory").add(new Option(v, v)));

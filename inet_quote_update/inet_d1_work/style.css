@@ -220,3 +220,6 @@ textarea#serviceDescription {
 .quote-actions-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
 @media(max-width:900px){.quotation-body{grid-template-columns:1fr}.quote-summary{width:100%}}
 @media(max-width:600px){.quotation-panel>h2{font-size:17px;padding:11px 13px}.quotation-body{padding:9px;gap:10px}.quote-summary{padding:10px}.summary-line{font-size:13px}.summary-line input{width:115px}.summary-final{font-size:15px}.summary-final strong{font-size:18px}.quote-actions-bottom{align-items:stretch}.quote-actions-bottom>div{display:flex;gap:8px;width:100%}.quote-actions-bottom button{flex:1}}
+
+/* Shared quotation section: visible for Repair, Service and Sales. */
+#quotationPanel { display: block !important; }
