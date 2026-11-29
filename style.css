@@ -195,3 +195,28 @@ textarea#serviceDescription {
   .sidebar { top: 54px; height: 42px; }
   main { padding-top: 108px; }
 }
+
+/* Universal quotation section */
+.quotation-panel{border:1px solid #174b80;border-radius:12px;overflow:hidden;background:#fff;margin-top:16px;box-shadow:0 3px 12px rgba(12,48,83,.08)}
+.quotation-panel>h2{margin:0;padding:13px 18px;background:linear-gradient(100deg,#073765,#0c4d8e);color:#fff;font-size:20px}
+.quotation-body{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);gap:14px;padding:14px}
+.quote-table-wrap{min-width:0;overflow-x:auto}
+.quote-table{width:100%;border-collapse:separate;border-spacing:0;min-width:540px}
+.quote-table th{background:#124b83;color:#fff;padding:10px 8px;font-size:12px;text-align:center}
+.quote-table th:first-child{border-radius:7px 0 0 0}.quote-table th:last-child{border-radius:0 7px 0 0}
+.quote-table td{padding:6px;border-bottom:1px solid #dce6f2;background:#f8fbff}
+.quote-table input{width:100%;min-width:0;padding:9px 8px;border:1px solid #c6d7ea;border-radius:7px;background:#fff;color:#15324f}
+.quote-table .qty-input{max-width:74px;text-align:center}.quote-table .rate-input{max-width:130px;text-align:right}
+.quote-amount{text-align:right;font-weight:700;white-space:nowrap;padding:8px}
+.quote-actions{display:flex;gap:6px;justify-content:center}
+.quote-actions button{border:1px solid #d5e1ef;border-radius:7px;background:#fff;padding:7px 9px;cursor:pointer}
+.quote-actions .delete-item{color:#d93030}
+.add-quote-item{margin-top:12px;border:0;border-radius:8px;background:#0874d1;color:white;padding:10px 17px;font-weight:700;cursor:pointer}
+.quote-summary{border:1px solid #c9d8e9;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:11px;align-self:start}
+.summary-line{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#183957;font-size:14px}
+.summary-line strong{white-space:nowrap}.summary-line input{width:130px;max-width:52%;padding:8px;border:1px solid #c6d7ea;border-radius:7px;text-align:right}
+.summary-final{background:#104b84;color:#fff;padding:12px;border-radius:8px;font-size:17px;font-weight:800}
+.summary-final strong{font-size:20px}
+.quote-actions-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+@media(max-width:900px){.quotation-body{grid-template-columns:1fr}.quote-summary{width:100%}}
+@media(max-width:600px){.quotation-panel>h2{font-size:17px;padding:11px 13px}.quotation-body{padding:9px;gap:10px}.quote-summary{padding:10px}.summary-line{font-size:13px}.summary-line input{width:115px}.summary-final{font-size:15px}.summary-final strong{font-size:18px}.quote-actions-bottom{align-items:stretch}.quote-actions-bottom>div{display:flex;gap:8px;width:100%}.quote-actions-bottom button{flex:1}}

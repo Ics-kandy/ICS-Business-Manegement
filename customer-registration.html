@@ -15,29 +15,24 @@
 <div><label>Customer ID Card Number</label><input id="nic" placeholder="Enter NIC / ID number"></div>
 <div><label>3. Customer System ID</label><div class="readonly" id="customerId"></div><small>Generated automatically when the customer is saved.</small></div>
 </div></section>
-<section class="panel product"><h2 id="detailsHeading">Product Details</h2>
-<div id="deviceFields"><div class="product-layout"><div class="product-grid">
-<div><label>4. Product <em>*</em></label><select id="productType"><option>Laptop</option><option>Desktop</option></select></div>
-<div class="autocomplete"><label>5. Brand <em>*</em></label><input id="brand" placeholder="Type brand name" autocomplete="off"><div id="suggestions" class="suggestions hidden"></div></div>
-<div><label>Model</label><input id="model" placeholder="Enter model"></div>
-<div class="wide"><label>Serial Number</label><input id="serial" placeholder="Enter serial number"></div>
-<div class="wide"><label>Customer Complaint / Required Work</label><textarea id="serviceDescription" rows="3" placeholder="Describe the issue or required work"></textarea></div></div>
-<aside class="accessories"><h3>7. Accessories</h3><div id="accessoryList"></div><div class="addrow"><input id="newAccessory" placeholder="New accessory"><button id="addAccessory" type="button">+ Add</button></div></aside></div></div>
-<div id="otherServiceFields" class="hidden"><div class="product-grid">
-<div><label id="servicePlaceLabel">Service Location</label><input id="serviceLocation" placeholder="Enter location"></div>
-<div><label id="serviceDateLabel">Preferred Date</label><input id="serviceDate" type="date"></div>
-<div class="wide"><label id="serviceDescriptionLabel">Service Details</label><textarea id="otherServiceDescription" rows="3" placeholder="Describe the requested service"></textarea></div>
-<div class="wide"><label>Additional Notes</label><textarea id="otherServiceNotes" rows="2" placeholder="Additional notes"></textarea></div>
-</div></div>
-<div id="starlinkFields" class="hidden"><div class="product-grid">
-<div><label>Starlink Kit / Dish Serial Number</label><input id="starlinkSerial" placeholder="Enter kit or dish serial"></div>
-<div><label>Router Serial Number</label><input id="routerSerial" placeholder="Enter router serial"></div>
-<div><label>Starlink Plan</label><input id="starlinkPlan" placeholder="Enter plan"></div>
-<div><label>Installation Date</label><input id="starlinkDate" type="date"></div>
-<div class="wide"><label>Installation Address / Location</label><input id="starlinkAddress" placeholder="Enter installation address"></div>
-<div class="wide"><label>Installation / Service Details</label><textarea id="starlinkDescription" rows="3" placeholder="Describe installation or service requirements"></textarea></div>
-</div></div></section>
-<div class="actions"><button class="receipt" id="printReceipt">▣　Print Collection Receipt</button><div><button class="outline" id="saveNew">Save &amp; New</button><button class="save" id="save">Save</button></div></div><p id="status" aria-live="polite"></p>
+<section class="quotation-panel" aria-labelledby="quotationHeading">
+<h2 id="quotationHeading">▤　Quotation Details</h2>
+<div class="quotation-body">
+  <div class="quote-table-wrap">
+    <table class="quote-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate (LKR)</th><th>Amount (LKR)</th><th>Action</th></tr></thead>
+    <tbody id="quotationItems"></tbody></table>
+    <button type="button" class="add-quote-item" id="addQuoteItem">＋ Add Item</button>
+  </div>
+  <div class="quote-summary">
+    <div class="summary-line"><span>Subtotal</span><strong id="quoteSubtotal">Rs. 0.00</strong></div>
+    <label class="summary-line"><span>Discount (LKR)</span><input id="quoteDiscount" type="number" min="0" step="0.01" value="0"></label>
+    <div class="summary-line summary-final"><span>Final Total</span><strong id="quoteFinal">Rs. 0.00</strong></div>
+    <label class="summary-line"><span>Advance Payment (LKR)</span><input id="quoteAdvance" type="number" min="0" step="0.01" value="0"></label>
+    <div class="summary-line"><span>Balance Amount</span><strong id="quoteBalance">Rs. 0.00</strong></div>
+  </div>
+</div>
+</section>
+<div class="actions quote-actions-bottom"><button class="receipt" id="printReceipt">▣　Print Collection Receipt</button><div><button class="outline" id="saveNew">Save as Draft</button><button class="save" id="save">Save Quotation</button></div></div><p id="status" aria-live="polite"></p>
 </div></main>
 <section id="receipt" class="receipt-paper">
   <div class="receipt-head">

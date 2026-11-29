@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INET | Customer Registration</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar"><div class="brand"><img class="brand-logo" src="inet-logo.png" alt="INET ICS logo"><div><strong>INET</strong><span>Business Management System</span></div></div>
+<div class="account"><button id="accountButton">◉ Operator⌄</button><div id="accountMenu" class="menu"><button>My Profile</button><button>Change Password</button><button>Audit Log</button><button class="logout">Logout</button></div></div></header>
+<aside class="sidebar"><a href="index.html">⌂　Dashboard</a><a class="active" href="customers.html">♧　Customers</a><a>⚒　Repair Jobs</a><a>▤　Quotations</a><a>▤　Invoices</a><a>⬡　Inventory</a><a>🛒　Purchases</a><a>▣　Payments</a><a>▥　Finance</a><a>▧　Reports</a><a>⚙　Settings</a></aside>
+<main><p class="crumb">⌂　Customers　›　New Customer / Repair</p><h1>♧ Customer &amp; Repair Registration</h1>
+<div class="shell">
+<div class="business"><label>1. Business Type <em>*</em></label><div><select id="businessType"><option>Repair</option><option>Service</option><option>Sales</option></select><select id="subcategory"></select></div>
+<div class="manage"><input id="newSubcategory" placeholder="New subcategory"><button id="addSubcategory">Add +</button><button id="removeSubcategory" class="remove">−</button></div></div>
+<section class="panel"><h2>Customer Details</h2><div class="grid">
+<div><label>Customer Name <em>*</em></label><input id="customerName" placeholder="Enter customer name"></div>
+<div><label>Customer Contact Number <em>*</em></label><input id="contactNumber" placeholder="Enter contact number" type="tel"><label class="check"><input type="checkbox" id="addPhone"> 2. Add Another Number</label><input id="secondPhone" class="hidden" placeholder="Enter another contact number" type="tel"></div>
+<div><label>Customer ID Card Number</label><input id="nic" placeholder="Enter NIC / ID number"></div>
+<div><label>3. Customer System ID</label><div class="readonly" id="customerId"></div><small>Generated automatically when the customer is saved.</small></div>
+</div></section>
+<section class="quotation-panel" aria-labelledby="quotationHeading">
+<h2 id="quotationHeading">▤　Quotation Details</h2>
+<div class="quotation-body">
+  <div class="quote-table-wrap">
+    <table class="quote-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate (LKR)</th><th>Amount (LKR)</th><th>Action</th></tr></thead>
+    <tbody id="quotationItems"></tbody></table>
+    <button type="button" class="add-quote-item" id="addQuoteItem">＋ Add Item</button>
+  </div>
+  <div class="quote-summary">
+    <div class="summary-line"><span>Subtotal</span><strong id="quoteSubtotal">Rs. 0.00</strong></div>
+    <label class="summary-line"><span>Discount (LKR)</span><input id="quoteDiscount" type="number" min="0" step="0.01" value="0"></label>
+    <div class="summary-line summary-final"><span>Final Total</span><strong id="quoteFinal">Rs. 0.00</strong></div>
+    <label class="summary-line"><span>Advance Payment (LKR)</span><input id="quoteAdvance" type="number" min="0" step="0.01" value="0"></label>
+    <div class="summary-line"><span>Balance Amount</span><strong id="quoteBalance">Rs. 0.00</strong></div>
+  </div>
+</div>
+</section>
+<div class="actions quote-actions-bottom"><button class="receipt" id="printReceipt">▣　Print Collection Receipt</button><div><button class="outline" id="saveNew">Save as Draft</button><button class="save" id="save">Save Quotation</button></div></div><p id="status" aria-live="polite"></p>
+</div></main>
+<section id="receipt" class="receipt-paper">
+  <div class="receipt-head">
+    <img src="inet-logo.png" alt="INET logo">
+    <div><h2>INET COMPUTER SYSTEMS</h2><p>Phone: 077 236 3599 &nbsp; | &nbsp; Email: mail4inets@gmail.com</p></div>
+  </div>
+  <h3 class="receipt-title">PRODUCT COLLECTION RECEIPT</h3>
+  <div class="receipt-meta"><span>Receipt ID: <b id="rId"></b></span><span>Date: <b id="rDate"></b></span></div>
+  <div class="receipt-section">
+    <h4>Customer Details</h4>
+    <div class="receipt-grid"><p>Customer Name: <b id="rName"></b></p><p>Contact Number: <b id="rPhone"></b></p><p>Other Number: <b id="rOther"></b></p><p>NIC / ID: <b id="rNic"></b></p></div>
+  </div>
+  <div class="receipt-section">
+    <h4>Service / Product Details</h4>
+    <div class="receipt-grid"><p>Business Type: <b id="rCategory"></b></p><p>Service: <b id="rSub"></b></p><p>Product: <b id="rProduct"></b></p><p>Brand: <b id="rBrand"></b></p><p>Model: <b id="rModel"></b></p><p>Serial Number: <b id="rSerial"></b></p></div>
+    <p class="receipt-label">Complaint / Required Work / Items:</p><p id="rDescription" class="receipt-value"></p>
+    <p class="receipt-label">Accessories:</p><ul id="rAccessories"></ul>
+  </div>
+  <div class="receipt-terms">
+    <h4>කොන්දේසි හා නියමයන්</h4>
+    <p>මෙම කුවිතාන්සිය වලංගු වන්නේ මාස 03 ක කාලයක් සදහා පමණි. අලුත්වැඩියාව සදහා වන ඇස්තමේන්තු ගත මුදල වලංගු වන්නේ සතියක කාලයක් සදහා පමණි. (අමතර කොටස් සදහා යන වියදම් විටින් විට වෙනස් වන බැවිනි.) ඇස්තමේන්තු ගත මුදල සම්පූර්ණයෙන් ගෙවීමෙන් පසු අදාල අලුත්වැඩියා කටයුතු සිදු කරනු ලැබේ. එම අලුත්වැඩියා කරන ලද භාණ්ඩ සති 03 ක් ඇතුලත රැගෙන යා යුතු අතර අලුත්වැඩියා නොකරන භාණ්ඩ දින 30 ක් ඇතුලත රැගෙන යා යුතුය. එසේ රැගෙන නොයන භාණ්ඩ සදහා කිසිදු (හානි හා අස්ථානගත වීම් සම්බන්දව) වගකීමක් ආයතනය විසින් දරනු නොලැබේ. භාණ්ඩ ලබා ගැනීමේදී මෙම කුවිතාන්සිය අනිවාර්ය වන අතර මෙම කුවිතාන්සිය නොමැතිව කිසිදු භාණ්ඩයක් අප ආයතනය විසින් නිකුත් කරනු නොලැබේ.</p>
+  </div>
+  <div class="receipt-sign"><span>Customer Signature: ____________________</span><span>Received By: ____________________</span></div>
+  <p class="receipt-thanks">Thank you for choosing INET COMPUTER SYSTEMS</p>
+</section>
+<script src="app.js"></script></body></html>
