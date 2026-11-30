@@ -85,3 +85,19 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
   .main { padding-top: 112px; }
 }
 .empty-module{padding:18px;color:var(--muted);font-size:13px;line-height:1.6}
+
+
+/* Mobile only: show Quick Actions above Today's Finance.
+   Desktop layout and ordering remain unchanged. */
+@media (max-width: 760px) {
+  .middle-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .middle-grid .quick-panel {
+    order: -1;
+  }
+  .middle-grid .finance-panel {
+    order: 0;
+  }
+}
