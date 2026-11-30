@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INET | Quotations</title>
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="quotations.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><img src="inet-logo.png" alt="INET ICS Logo"><div><strong>INET</strong><span>Business Management System</span></div></div>
+<div class="top-actions"><button class="round-btn" title="Notifications">♧</button><button class="round-btn" title="Help">?</button><div class="account-wrap">
+<button class="account-btn" id="accountButton"><i class="fa-solid fa-circle-user"></i><span>Operator</span><i class="fa-solid fa-chevron-down"></i></button>
+<div class="account-menu" id="accountMenu"><button>My Profile</button><button>Change Password</button><button>Audit Log</button><button class="logout">Logout</button></div></div></div></header>
+<aside class="sidebar"><nav><a href="index.html"><span>⌂</span> Dashboard</a><a href="customers.html"><span>♧</span> Customers</a><a class="active" href="quotations.html"><span>▤</span> Quotations</a><a href="#"><span>▧</span> Invoices</a><a href="#"><span>⬡</span> Inventory</a><a href="#"><span>🛒</span> Purchases</a><a href="#"><span>▣</span> Payments</a><a href="#"><span>▥</span> Finance</a><a href="#"><span>▧</span> Reports</a><a href="#"><span>⚙</span> Settings</a></nav><div class="sidebar-footer">INET COMPUTER SYSTEMS<br><small>Management Portal</small></div></aside>
+<main class="main">
+<div class="page-heading no-print"><div><p class="breadcrumb">⌂　Home　›　Quotations</p><h1>Quotations</h1><p class="subtitle">Prepare and print a quotation using the standard INET template.</p></div><div class="date-chip">Quotation Management</div></div>
+<section class="editor-panel no-print">
+<h2>Quotation Information</h2>
+<div class="editor-grid">
+<label>Quotation Number<input id="quoteNumber" placeholder="Enter quotation number"></label>
+<label>Quotation Date<input id="quoteDate" type="date"></label>
+<label class="customer-picker">Find Customer<input id="customerSearch" list="customerOptions" placeholder="Search by name, ID or phone"><datalist id="customerOptions"></datalist><small>Customer records are loaded from the connected D1 database.</small></label>
+<label>Customer Name<input id="customerName" placeholder="Customer name"></label>
+<label>Contact Number<input id="customerPhone" placeholder="Contact number"></label>
+</div>
+<p id="customerStatus" class="status" role="status">Loading customers…</p>
+</section>
+<section class="quotation-document" id="quotationDocument">
+<div class="doc-header"><div><h1>INET COMPUTER SYSTEMS</h1><p>COMPUTER • LAPTOP • NETWORK SERVICES</p><p>Phone: 077 236 3599　 |　 Email: mail4inets@gmail.com</p></div><div class="doc-label">QUOTATION</div><strong class="screen-editor-title">▤　Quotation Details</strong></div>
+<div class="doc-meta"><div><strong>QUOTATION NO.</strong><span id="printQuoteNumber">________________</span><strong>DATE</strong><span id="printQuoteDate">____ / ____ / ______</span></div>
+<div><strong>CUSTOMER DETAILS</strong><span>Customer Name: <b id="printCustomerName">__________________________________</b></span><span>Contact Number: <b id="printCustomerPhone">________________________</b></span></div></div>
+<p class="dear">Dear Customer,</p><p class="intro">Thank you for your inquiry. Please find below our quotation for the requested items / services.</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate (LKR)</th><th>Amount (LKR)</th><th class="no-print">Action</th></tr></thead><tbody id="quotationItems"></tbody></table></div>
+<div class="document-controls no-print"><button type="button" id="addQuoteItem">＋ Add Item</button></div>
+<div class="doc-bottom"><div class="bank"><strong>BANK DETAILS</strong><p>Sampath Bank – Menikhinna</p><p>Account Name: E G B Ellepola</p><p>Current Account: 0184 5000 5238</p></div>
+<div class="totals"><div><span>Subtotal</span><strong id="quoteSubtotal">Rs. 0.00</strong></div><label><span>Discount (LKR)</span><input id="quoteDiscount" type="number" min="0" step=".01" value="0"></label><div class="final-total"><span>Final Total</span><strong id="quoteFinal">Rs. 0.00</strong></div><div class="advance-row"><span>Advance Payment (LKR)</span><input id="quoteAdvance" type="number" min="0" step=".01" value="0"></div><div class="balance"><span>Balance Amount</span><strong id="quoteBalance">Rs. 0.00</strong></div></div></div>
+<div class="terms"><h3>TERMS &amp; CONDITIONS</h3><p>• Warranty period: 6 months less 14 working days. Saturdays, Sundays and public holidays are excluded from working days. Warranty covers manufacturing defects only.</p><p>• Warranty does not cover damage caused by power fluctuations, lightning or environmental defects. Keyboard, mouse, speaker, software and virus attacks are not covered under warranty claims.</p></div>
+<div class="doc-footer"><p class="thanks">Thank you for choosing INET COMPUTER SYSTEMS</p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
+</section>
+<div class="quote-actions-bottom no-print"><p id="quoteStatus" role="status">Select a customer and enter quotation items.</p><div><button type="button" class="outline" id="clearQuotation">Clear</button><button type="button" class="save" id="printQuotation">Print Quotation</button></div></div>
+<footer class="no-print">© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
+</main><script src="quotations.js"></script></body></html>

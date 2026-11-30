@@ -27,3 +27,17 @@
 .customer-row.hidden{display:none}
 @media(max-width:900px){.customer-tools{flex-wrap:wrap}.customer-tools input{order:3;flex-basis:100%}}
 .loading-note{padding:18px;margin:0;color:#64758b;font-size:14px}.customer-row{min-width:0}.customer-row span{overflow-wrap:anywhere}.customer-row strong{overflow-wrap:anywhere}
+
+.customer-row{width:100%;text-align:left;font-family:inherit;cursor:pointer}
+.customer-detail{margin:18px 0 4px;padding:20px;border:1px solid #cbd9e8;border-radius:12px;background:#fff;box-shadow:0 5px 18px #15395a0d}
+.detail-heading{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e4ebf3;padding-bottom:13px;margin-bottom:15px}
+.detail-heading h2{margin:0 0 5px;color:#123e68;font-size:18px}.detail-heading p{margin:0;color:#71849a;font-size:12px}
+.detail-close{border:1px solid #d7e2ed;background:#fff;color:#52677e;border-radius:7px;width:30px;height:30px;font-size:20px;cursor:pointer}
+.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.detail-field{padding:10px 12px;border:1px solid #e7edf4;border-radius:8px;min-width:0;background:#fbfdff}
+.detail-field span{display:block;font-size:10px;color:#71849a;margin-bottom:5px}.detail-field strong{display:block;font-size:12px;color:#183b5b;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:15px;border-top:1px solid #e4ebf3}
+.create-quotation,.create-invoice{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700}
+.create-quotation{background:#0875e8;color:#fff;border:1px solid #0875e8}.create-invoice{background:#fff;color:#087b62;border:1px solid #8bcbb9}
+.create-quotation:hover{background:#0665ca}.create-invoice:hover{background:#f0faf7}
+@media(max-width:850px){.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.detail-grid{grid-template-columns:1fr}.detail-actions>*{width:100%}}
