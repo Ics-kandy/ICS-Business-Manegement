@@ -23,3 +23,13 @@ async function loadDashboardCustomers() {
   }
 }
 loadDashboardCustomers();
+
+
+// Secure logout: clear the server-side session cookie before returning to login.
+document.querySelectorAll(".logout").forEach(button => {
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); }
+    finally { window.location.replace("/login.html"); }
+  });
+});

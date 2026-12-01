@@ -21,10 +21,14 @@
     </div>
     <div class="field">
       <label for="password">Password</label>
-      <div class="field-wrap"><span class="field-icon">▣</span><input id="password" type="password" placeholder="Enter your password" autocomplete="off"><button class="password-eye" type="button" aria-label="Password visibility preview">◉</button></div>
+      <div class="field-wrap"><span class="field-icon">▣</span><input id="password" type="password" placeholder="Enter your password" autocomplete="off"><button class="password-eye" id="togglePassword" type="button"
+          aria-label="Show password" aria-pressed="false" title="Show password">
+          <span id="passwordEyeIcon" aria-hidden="true">◉</span>
+        </button></div>
     </div>
     <button class="login-button" type="button">LOGIN</button>
     <p class="login-foot">SECURE ACCESS · <b>INET COMPUTER SYSTEMS</b></p>
   </section>
 </main>
+<script src="login.js"></script>
 </body></html>

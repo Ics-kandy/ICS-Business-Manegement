@@ -20,8 +20,10 @@ body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;backg
 .field-wrap .field-icon{width:18px;color:#e6c477;text-align:center;font-size:16px}
 .field-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font:15px inherit}
 .field-wrap input::placeholder{color:#b8c7d5}
-.password-eye{border:0;background:transparent;color:#d7e3ed;font-size:17px;cursor:default;padding:5px}
-.login-button{width:100%;height:54px;margin-top:9px;border:0;border-radius:12px;background:linear-gradient(105deg,#c99b45,#f0d28b);color:#142a40;font-size:15px;font-weight:800;letter-spacing:1.1px;box-shadow:0 9px 24px #0003;cursor:default}
+.password-eye{flex:0 0 auto;border:0;background:transparent;color:#d7e3ed;font-size:17px;cursor:pointer;padding:7px;border-radius:7px;line-height:1}
+.password-eye:hover{color:#f4d48a;background:rgba(255,255,255,.08)}
+.password-eye:focus-visible{outline:2px solid #f4d48a;outline-offset:2px}
+.login-button{width:100%;height:54px;margin-top:9px;border:0;border-radius:12px;background:linear-gradient(105deg,#c99b45,#f0d28b);color:#142a40;font-size:15px;font-weight:800;letter-spacing:1.1px;box-shadow:0 9px 24px #0003;cursor:pointer}
 .login-foot{margin:27px 0 0;text-align:center;color:#c2d0dc;font-size:11px;letter-spacing:.7px}
 .login-foot b{color:#edcf8d;font-weight:650}
 @media(max-width:600px){.login-page{padding:110px 17px 30px;align-items:center}.login-brand{top:20px;left:20px;gap:11px}.login-brand img{width:56px;height:56px}.login-brand strong{font-size:19px}.login-brand span{font-size:9px;letter-spacing:1.4px}.login-card{margin:18px 0 0;padding:32px 24px 28px;border-radius:19px}.login-card h1{font-size:26px}.login-card .intro{margin-bottom:24px}}

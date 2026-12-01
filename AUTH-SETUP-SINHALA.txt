@@ -1,0 +1,24 @@
+INET COMPUTER SYSTEMS - LOGIN SYSTEM SETUP
+==========================================
+
+මෙම Version 14 update එකේ Login API, signed session cookie, logout සහ protected pages ඇතුළත්ය.
+
+1. දැනට ඇති Cloudflare D1 database එකේ auth_users table එක සහ Bishara account එක දැනටමත් create කර තිබේ නම් නැවත SQL ධාවනය කිරීමට අවශ්‍ය නැත.
+2. Cloudflare Dashboard > Workers & Pages > ඔබගේ Pages project > Settings > Variables and Secrets වෙත යන්න.
+3. SESSION_SECRET නමින් Secret එකක් add කරන්න. අවම වශයෙන් අහඹු අක්ෂර 32ක් (preferably 64+) යොදන්න. උදාහරණයක් ලෙස password එකක් නොව, password manager එකකින් generate කළ random secret එකක් භාවිතා කරන්න.
+4. D1 binding එකේ නම DB බව තහවුරු කරන්න; database එක inet-business-db විය යුතුය.
+5. මෙම ZIP එකේ සියලු files/folders Cloudflare Pages project එකට deploy කරන්න. functions folder එක root එකේ තිබිය යුතුය.
+6. Deploy වූ පසු root URL එකෙන් Login page එක විවෘත කර පරීක්ෂා කරන්න.
+
+Login:
+Username: Bishara
+Password: Inet@2026
+
+Password එක database එකේ plaintext ලෙස ගබඩා නොවේ; දැනට ඇති PBKDF2-SHA256 hash එක verify කරයි.
+
+වැදගත්:
+- SESSION_SECRET එක client-side HTML/JS තුළ නොදමන්න. Cloudflare Secret එකක් ලෙස පමණක් තබන්න.
+- මෙහි session එක පැය 8කින් කල් ඉකුත් වේ.
+- Login නොවූ විට Dashboard, Customers, Quotations, Invoices සහ Customer Registration pages/API requests අවහිර කරයි.
+- Forgot Password සහ Change Password features ඇතුළත් නොවේ.
+- Production deploy කිරීමට පෙර තාවකාලික password එක වෙනස් කිරීම අවශ්‍ය නම්, ආරක්ෂිත server-side password provisioning ක්‍රමයක් වෙනම සකස් කළ යුතුය. මෙම update එක password change screen එකක් සපයන්නේ නැත.

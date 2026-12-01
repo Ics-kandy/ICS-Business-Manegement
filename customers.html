@@ -25,7 +25,7 @@
             <span>Operator</span>
             <i class="fa-solid fa-chevron-down"></i>
         </button>
-        <div class="account-menu" id="accountMenu"><button>My Profile</button><button>Change Password</button><button>Audit Log</button><button class="logout">Logout</button></div>
+        <div class="account-menu" id="accountMenu"><button>My Profile</button><button>Audit Log</button><button class="logout">Logout</button></div>
     </div></div></header>
 <aside class="sidebar"><nav><a href="index.html"><span>⌂</span> Dashboard</a><a class="active" href="customers.html"><span>♧</span> Customers</a><a href="quotations.html"><span>▤</span> Quotations</a><a href="invoices.html"><span>▧</span> Invoices</a><a href="#"><span>⬡</span> Inventory</a><a href="#"><span>🛒</span> Purchases</a><a href="#"><span>▣</span> Payments</a><a href="#"><span>▥</span> Finance</a><a href="#"><span>▧</span> Reports</a><a href="#"><span>⚙</span> Settings</a></nav><div class="sidebar-footer">INET COMPUTER SYSTEMS<br><small>Management Portal</small></div></aside>
 <main class="main"><div class="page-heading"><div><p class="breadcrumb">⌂　Home　›　Customers</p><h1>Customers</h1><p class="subtitle">Create a new customer or find an existing customer.</p></div><div class="date-chip">Customer Management</div></div>
@@ -34,4 +34,5 @@
 <div class="customer-actions"><a class="add-customer" href="customer-registration.html"><span>＋</span> Add Customer</a><button class="search-view" id="searchView"><span>⌕</span> Search / View Customers</button></div>
 <div class="customer-tools" id="customerTools"><label for="customerSearch">Search customers</label><input id="customerSearch" type="search" placeholder="Search by customer name, phone number or customer ID..."><span id="resultCount">Loading customers…</span></div>
 <div class="customer-list" id="customerList"><p class="loading-note">Loading customer records…</p></div><section class="customer-detail" id="customerDetail" hidden aria-live="polite"></section><p class="demo-note" id="customerMessage" aria-live="polite">Customer records are loaded from the connected database.</p></section><footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer></main>
-<script src="customers.js"></script></body></html>
+<script src="customers.js"></script><script src="auth-ui.js"></script>
+</body></html>
