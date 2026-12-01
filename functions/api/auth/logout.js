@@ -1,4 +1,4 @@
-import { clearSessionCookie, json } from "./_session.js";
+import { clearSessionCookie } from "./_session.js";
 export async function onRequestPost() {
   return new Response(JSON.stringify({ success: true }), {
     status: 200,
