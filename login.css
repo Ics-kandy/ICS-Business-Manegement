@@ -26,6 +26,3 @@ body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;backg
 .login-foot b{color:#edcf8d;font-weight:650}
 @media(max-width:600px){.login-page{padding:110px 17px 30px;align-items:center}.login-brand{top:20px;left:20px;gap:11px}.login-brand img{width:56px;height:56px}.login-brand strong{font-size:19px}.login-brand span{font-size:9px;letter-spacing:1.4px}.login-card{margin:18px 0 0;padding:32px 24px 28px;border-radius:19px}.login-card h1{font-size:26px}.login-card .intro{margin-bottom:24px}}
 
-.forgot-row{display:flex;justify-content:flex-end;margin: -7px 0 12px}
-.forgot-row a{color:#f4d48a;font-size:12px;font-weight:650;text-decoration:none}
-.forgot-row a:hover{text-decoration:underline;color:#fff}

@@ -1,4 +1,7 @@
--- INET authentication migration; safe additive migration.
+-- INET COMPUTER SYSTEMS - OWNER LOGIN ACCOUNT
+-- Run this entire script in Cloudflare D1 > inet-business-db > Console.
+-- Do not include the terminal prompt character (>) when pasting.
+
 CREATE TABLE IF NOT EXISTS auth_users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -8,22 +11,13 @@ CREATE TABLE IF NOT EXISTS auth_users (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
-CREATE TABLE IF NOT EXISTS auth_security_questions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
-  question_order INTEGER NOT NULL CHECK (question_order BETWEEN 1 AND 3),
-  question_text TEXT NOT NULL,
-  answer_salt TEXT NOT NULL,
-  answer_hash TEXT NOT NULL,
-  UNIQUE(user_id, question_order),
-  UNIQUE(user_id, question_text)
-);
+-- Owner account: username Bishara
+-- Password hash: PBKDF2-HMAC-SHA256, 210000 iterations.
+-- The plain password is not stored in the database.
+INSERT INTO auth_users (username, password_salt, password_hash)
+SELECT 'Bishara',
+       '0c71fd9ad5301d7b8f024b1435de7129',
+       '179d4df5634d5924d3e306341889e13e368d0962edb986966667a83e6bec6295'
+WHERE NOT EXISTS (SELECT 1 FROM auth_users WHERE username = 'Bishara');
 
-CREATE TABLE IF NOT EXISTS auth_recovery_attempts (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
-  succeeded INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_auth_recovery_attempts_user_time
-  ON auth_recovery_attempts(user_id, created_at);
+SELECT id, username, created_at FROM auth_users WHERE username = 'Bishara';
