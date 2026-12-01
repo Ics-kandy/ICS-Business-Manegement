@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>INET | Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="inet-logo.png" alt="INET ICS Logo">
+    <div><strong>INET</strong><span>Business Management System</span></div>
+  </div>
+  <div class="top-actions">
+    <button class="round-btn" title="Notifications">♧</button>
+    <button class="round-btn" title="Help">?</button>
+    <div class="account-wrap">
+        <button class="account-btn" id="accountButton">
+            <i class="fa-solid fa-circle-user"></i>
+            <span>Operator</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      <div class="account-menu" id="accountMenu">
+        <button>My Profile</button><button>Change Password</button>
+        <button>Audit Log</button><button class="logout">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <nav>
+    <a class="active" href="dashboard.html"><span>⌂</span> Dashboard</a>
+    <a href="customers.html"><span>♧</span> Customers</a>
+    <a href="quotations.html"><span>▤</span> Quotations</a>
+    <a href="invoices.html"><span>▧</span> Invoices</a>
+    <a href="#"><span>⬡</span> Inventory</a>
+    <a href="#"><span>🛒</span> Purchases</a>
+    <a href="#"><span>▣</span> Payments & Income</a>
+    <a href="#"><span>▥</span> Finance</a>
+    <a href="#"><span>▧</span> Reports</a>
+    <a href="#"><span>⚙</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">INET COMPUTER SYSTEMS<br><small>Management Portal</small></div>
+</aside>
+
+<main class="main">
+  <div class="page-heading">
+    <div><p class="breadcrumb">⌂　Home　›　Dashboard</p><h1>Dashboard</h1><p class="subtitle">Welcome back, Operator. Here's your business overview.</p></div>
+    <div class="date-chip" id="todayDate">Today</div>
+  </div>
+
+  <section class="stats-grid">
+    <article class="stat-card blue"><div class="stat-top"><span>Total Customers</span><span class="stat-icon">♧</span></div><strong id="totalCustomers">—</strong><small>All registered customers</small></article>
+    <article class="stat-card teal"><div class="stat-top"><span>Active Repair Jobs</span><span class="stat-icon">⚒</span></div><strong>—</strong><small>Repair module not connected</small></article>
+    <article class="stat-card orange"><div class="stat-top"><span>Pending Quotations</span><span class="stat-icon">▤</span></div><strong>—</strong><small>Quotation module not connected</small></article>
+    <article class="stat-card purple"><div class="stat-top"><span>Unpaid Invoices</span><span class="stat-icon">▧</span></div><strong>—</strong><small>Invoice module not connected</small></article>
+  </section>
+
+  <section class="middle-grid">
+    <article class="panel finance-panel">
+      <div class="panel-heading"><div><h2>Today's Finance</h2><p>Daily income and expenses overview</p></div><span class="period">Today</span></div>
+      <div class="finance-cards">
+        <div class="finance-box income"><span>Today's Income</span><strong>—</strong><small>Received payments</small></div>
+        <div class="finance-box expense"><span>Today's Expenses</span><strong>—</strong><small>Recorded expenses</small></div>
+      </div>
+      <div class="net-row"><span>Net Cash Movement</span><strong>—</strong></div>
+      <p class="demo-note">Finance records will appear here after the Finance module is connected.</p>
+    </article>
+
+    <article class="panel quick-panel">
+      <div class="panel-heading"><div><h2>Quick Actions</h2><p>Start a common task</p></div></div>
+      <div class="quick-grid">
+        <a class="quick-action" href="customer-registration.html"><span class="quick-icon customer">＋</span><span><b>New Customer</b><small>Register customer / device</small></span><i>›</i></a>
+        <a class="quick-action" href="#"><span class="quick-icon repair">⚒</span><span><b>New Repair Job</b><small>Create a repair task</small></span><i>›</i></a>
+        <a class="quick-action" href="quotations.html"><span class="quick-icon quote">▤</span><span><b>New Quotation</b><small>Prepare a price estimate</small></span><i>›</i></a>
+        <a class="quick-action" href="#"><span class="quick-icon invoice">▧</span><span><b>New Invoice</b><small>Create a customer bill</small></span><i>›</i></a>
+      </div>
+    </article>
+  </section>
+
+  <section class="bottom-grid">
+    <article class="panel activity-panel">
+      <div class="panel-heading"><div><h2>Recent Activities</h2><p>Latest customer registrations</p></div><button class="text-btn" id="viewActivities">View all　›</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Activity</th><th>Reference</th><th>Date / Time</th><th>Status</th></tr></thead>
+      <tbody id="recentCustomerRows"><tr><td colspan="4">Loading real customer records…</td></tr></tbody></table></div>
+      <p class="demo-note" id="activityNote">Only saved customer records are shown here.</p>
+    </article>
+    <article class="panel repair-panel">
+      <div class="panel-heading"><div><h2>Repair Job Status</h2><p>Repair module is not connected yet</p></div></div>
+      <p class="empty-module">No repair job records yet. The Repair Jobs module will be connected in a later stage.</p>
+    </article>
+  </section>
+  <footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="dashboard.js"></script>
+</body></html>
