@@ -103,19 +103,48 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 }
 
 
-/* FINAL MOBILE-ONLY ORDER OVERRIDE:
-   Quick Actions appears before Today's Finance on phone-sized screens only. */
+/* Mobile-only dashboard sequence:
+   1) Quick Actions
+   2) Dashboard heading and date
+   3) Statistics cards
+   4) Today's Finance
+   Desktop order remains unchanged. */
 @media screen and (max-width: 760px) {
-  .middle-grid {
+  main.main {
     display: flex !important;
     flex-direction: column !important;
   }
-  .middle-grid > article.quick-panel {
+
+  main.main > .middle-grid {
+    display: contents !important;
+  }
+
+  main.main > .middle-grid > .quick-panel {
     order: -1 !important;
     width: 100%;
   }
-  .middle-grid > article.finance-panel {
+
+  main.main > .page-heading {
     order: 0 !important;
     width: 100%;
+  }
+
+  main.main > .stats-grid {
+    order: 1 !important;
+    width: 100%;
+  }
+
+  main.main > .middle-grid > .finance-panel {
+    order: 2 !important;
+    width: 100%;
+  }
+
+  main.main > .bottom-grid {
+    order: 3 !important;
+    width: 100%;
+  }
+
+  main.main > footer {
+    order: 4 !important;
   }
 }

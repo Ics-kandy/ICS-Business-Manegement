@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INET | First-Time Security Setup</title>
+<link rel="stylesheet" href="forgot-password.css">
+</head>
+<body>
+<header class="brand">
+  <img class="brand-logo" src="inet-logo.png" alt="INET ICS Logo">
+  <div><h1>INET COMPUTER SYSTEMS</h1><p>BUSINESS MANAGEMENT SYSTEM</p></div>
+</header>
+<main class="card">
+  <div class="icon">🔐</div>
+  <h2>First-Time Security Setup</h2>
+  <p class="intro">Set your owner password and choose three recovery questions. This setup can only be completed once.</p>
+  <form id="setupForm">
+    <h3>Owner Account</h3>
+    <label for="username">Username</label>
+    <input id="username" value="Bishara" readonly>
+    <label for="initialPassword">Initial Password</label>
+    <input id="initialPassword" type="password" placeholder="Enter the initial owner password">
+    <label for="newPassword">Create New Password</label>
+    <input id="newPassword" type="password" placeholder="At least 10 characters">
+    <label for="confirmPassword">Confirm New Password</label>
+    <input id="confirmPassword" type="password" placeholder="Re-enter new password">
+    <h3 style="margin-top:22px">Recovery Questions</h3>
+    <p class="helper">Choose three different questions and provide answers you can remember. Answers are saved as secure hashes.</p>
+    <label for="q1">Security Question 01</label>
+    <select id="q1"><option value="">Select a question</option></select>
+    <input id="a1" type="text" placeholder="Your answer">
+    <label for="q2">Security Question 02</label>
+    <select id="q2"><option value="">Select a question</option></select>
+    <input id="a2" type="text" placeholder="Your answer">
+    <label for="q3">Security Question 03</label>
+    <select id="q3"><option value="">Select a question</option></select>
+    <input id="a3" type="text" placeholder="Your answer">
+    <p id="setupStatus" class="status" role="status" aria-live="polite"></p>
+    <button id="saveSetup" type="submit">SAVE SECURITY SETTINGS</button>
+  </form>
+  <footer>SECURE ACCOUNT SETUP · <b>INET COMPUTER SYSTEMS</b></footer>
+</main>
+<script src="security-setup.js"></script>
+</body>
+</html>
