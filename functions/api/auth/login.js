@@ -1,26 +1,31 @@
 
-import { hashSecret, safeEqual, json, readJson } from "./_crypto.js";
-import { createSession, sessionCookie } from "./_session.js";
+import {
+  hashSecret,
+  safeEqual,
+  json,
+  readJson
+} from "./_crypto.js";
+
+import {
+  createSession,
+  sessionCookie
+} from "./_session.js";
 
 export async function onRequestPost({ request, env }) {
-  // 1. Check D1 database binding
   if (!env.DB) {
     return json({
-      error: "Database binding DB is not configured.",
-      stage: "binding"
+      error: "Database binding DB is not configured."
     }, 500);
   }
 
-  // 2. Check session secret
   if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
     return json({
-      error: "SESSION_SECRET is not configured.",
-      stage: "session_secret"
+      error: "SESSION_SECRET is not configured."
     }, 500);
   }
 
-  // 3. Read login details
   const body = await readJson(request);
+
   const username = String(body?.username || "").trim();
   const password = String(body?.password || "");
 
@@ -31,12 +36,10 @@ export async function onRequestPost({ request, env }) {
     password.length > 200
   ) {
     return json({
-      error: "Enter your username and password.",
-      stage: "input"
+      error: "Enter your username and password."
     }, 400);
   }
 
-  // 4. Find user in D1 database
   let user;
 
   try {
@@ -50,31 +53,17 @@ export async function onRequestPost({ request, env }) {
       .first();
 
   } catch (error) {
-    console.error(
-      "INET_AUTH_D1_QUERY_FAILED",
-      error?.stack || error
-    );
-
+    console.error("INET_AUTH_D1_QUERY_FAILED", error);
     return json({
-      error: "Could not read the login account from D1.",
-      stage: "d1_query",
-      debug: {
-        name: error?.name || "UnknownError",
-        message: error?.message || String(error)
-      }
+      error: "Could not read login account."
     }, 500);
   }
 
-  // 5. Verify password
   try {
     if (!user) {
       return json({
         error: "Username or password is incorrect."
       }, 401);
-    }
-
-    if (!user.password_salt || !user.password_hash) {
-      throw new Error("Password salt or hash is missing in D1.");
     }
 
     const candidate = await hashSecret(
@@ -89,22 +78,12 @@ export async function onRequestPost({ request, env }) {
     }
 
   } catch (error) {
-    console.error(
-      "INET_AUTH_PASSWORD_VERIFY_FAILED",
-      error?.stack || error
-    );
-
+    console.error("INET_AUTH_PASSWORD_VERIFY_FAILED", error);
     return json({
-      error: "Password verification failed.",
-      stage: "password_verify",
-      debug: {
-        name: error?.name || "UnknownError",
-        message: error?.message || String(error)
-      }
+      error: "Password verification failed on the server."
     }, 500);
   }
 
-  // 6. Create secure login session
   try {
     const token = await createSession(
       user.username,
@@ -128,18 +107,10 @@ export async function onRequestPost({ request, env }) {
     );
 
   } catch (error) {
-    console.error(
-      "INET_AUTH_SESSION_CREATE_FAILED",
-      error?.stack || error
-    );
+    console.error("INET_AUTH_SESSION_CREATE_FAILED", error);
 
     return json({
-      error: "The account was verified, but the secure login session could not be created.",
-      stage: "session_create",
-      debug: {
-        name: error?.name || "UnknownError",
-        message: error?.message || String(error)
-      }
+      error: "Secure login session could not be created."
     }, 500);
   }
 }
