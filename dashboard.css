@@ -101,3 +101,21 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
     order: 0;
   }
 }
+
+
+/* FINAL MOBILE-ONLY ORDER OVERRIDE:
+   Quick Actions appears before Today's Finance on phone-sized screens only. */
+@media screen and (max-width: 760px) {
+  .middle-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .middle-grid > article.quick-panel {
+    order: -1 !important;
+    width: 100%;
+  }
+  .middle-grid > article.finance-panel {
+    order: 0 !important;
+    width: 100%;
+  }
+}
