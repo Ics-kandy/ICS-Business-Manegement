@@ -1,5 +1,5 @@
 const encoder = new TextEncoder();
-const ITERATIONS = 210000;
+const ITERATIONS = 100000;
 
 function toHex(bytes) {
   return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
