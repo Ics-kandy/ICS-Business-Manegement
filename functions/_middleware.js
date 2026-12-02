@@ -1,7 +1,7 @@
 import { getCookie, verifySession } from "./api/auth/_session.js";
 
 const PUBLIC_FILES = new Set([
-  "/", "/index.html", "/login.html", "/login.css", "/login.js", "/inet-logo.png",
+  "/", "/login.html", "/login.css", "/login.js", "/inet-logo.png",
   "/favicon.ico"
 ]);
 const PROTECTED_FILES = new Set([
