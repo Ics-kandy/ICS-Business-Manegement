@@ -768,6 +768,51 @@ body.authenticated #appMain > .customer-panel {
   }
 }
 
+
+
+/* LOGIN FULL-VIEWPORT FIX — prevent the app header/sidebar grid from shrinking the login screen */
+html, body {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body:not(.authenticated) {
+  display: block !important;
+  place-items: initial !important;
+  overflow-x: hidden !important;
+}
+#inetLoginOverlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-width: 0 !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#inetLoginOverlay .login-page {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#inetLoginOverlay .login-brand {
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  #inetLoginOverlay .login-page {
+    overflow-y: auto !important;
+  }
+}
+
 </style>
 </head><body>
 <div id="inetLoginOverlay"><main class="login-page">
