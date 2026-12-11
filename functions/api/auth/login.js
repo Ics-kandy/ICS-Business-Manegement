@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const token = await createSession(user.username, env.SESSION_SECRET);
-    return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html" }), {
+    return new Response(JSON.stringify({ success: true, redirect: "/#dashboard" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",

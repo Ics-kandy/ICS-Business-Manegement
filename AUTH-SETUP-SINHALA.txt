@@ -11,8 +11,7 @@ INET COMPUTER SYSTEMS - LOGIN SYSTEM SETUP
 6. Deploy වූ පසු root URL එකෙන් Login page එක විවෘත කර පරීක්ෂා කරන්න.
 
 Login:
-Username: Bishara
-Password: Inet@2026
+Use the existing owner account credentials already provisioned in your D1 database.
 
 Password එක database එකේ plaintext ලෙස ගබඩා නොවේ; දැනට ඇති PBKDF2-SHA256 hash එක verify කරයි.
 

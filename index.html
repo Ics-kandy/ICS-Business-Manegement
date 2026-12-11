@@ -813,6 +813,36 @@ body:not(.authenticated) {
   }
 }
 
+
+
+/* Inventory module */
+.inv-wrap{width:100%;max-width:none}.inv-heading-actions{display:flex;gap:9px;flex-wrap:wrap}
+.inv-wrap button{cursor:pointer}.inv-wrap .btn-primary,.inv-wrap .btn-secondary{border:0;border-radius:9px;padding:11px 16px;font-weight:700}
+.inv-wrap .btn-primary{background:#0879d1;color:#fff}.inv-wrap .btn-secondary{background:#e8f1fa;color:#15517e;border:1px solid #cbdced}
+.inv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}
+.inv-stat{background:#fff;border:1px solid #e3eaf1;border-radius:13px;padding:17px 19px;box-shadow:0 4px 16px #17324d08;min-width:0}
+.inv-stat span{display:block;color:#5b6c7e;font-size:13px;font-weight:650}.inv-stat strong{display:block;font-size:27px;color:#123c61;margin:7px 0}.inv-stat small{color:#8593a2;font-size:11px}.inv-stat.warning strong{color:#c27a13}
+.inv-tabs{display:flex;gap:7px;overflow-x:auto;margin:18px 0 0;padding:0 2px;border-bottom:1px solid #dce5ee}
+.inv-tabs button{white-space:nowrap;background:transparent;border:0;padding:13px 16px;color:#53677a;font-weight:700;border-bottom:3px solid transparent}
+.inv-tabs button.active{color:#07578d;border-bottom-color:#0879d1}
+.inv-panel{background:#fff;border:1px solid #e0e8f0;border-radius:0 0 13px 13px;padding:20px;margin-bottom:15px;box-shadow:0 4px 16px #17324d08}
+.inv-panel-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px;flex-wrap:wrap}
+.inv-panel-head h2{font-size:18px;margin:0 0 5px;color:#163b5d}.inv-panel-head p{margin:0;color:#718295;font-size:12px}
+.inv-search{width:min(100%,340px);padding:10px 12px;border:1px solid #ccd8e3;border-radius:8px;font:inherit}
+.inv-table-wrap{width:100%;overflow:auto}.inv-table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}
+.inv-table th{background:#124f7e;color:#fff;text-align:left;padding:12px 10px;white-space:nowrap}
+.inv-table td{padding:12px 10px;border-bottom:1px solid #e9eef3;color:#344b60;vertical-align:middle}
+.inv-table tbody tr:hover{background:#f7fbff}.inv-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#e9f6ee;color:#217344}
+.inv-pill.low{background:#fff2dc;color:#a56509}.inv-pill.pending{background:#eaf2fb;color:#24608e}.inv-pill.rejected{background:#fdeaea;color:#a63e3e}
+.inv-action{border:1px solid #cbd9e6;background:#f6faff;color:#15547f;border-radius:7px;padding:6px 9px;font-weight:700;font-size:11px}
+.inv-footnote{font-size:11px;color:#738497;margin:12px 2px}
+.inv-modal[hidden]{display:none!important}.inv-modal{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:18px}
+.inv-modal-backdrop{position:absolute;inset:0;background:#06182bcc}.inv-modal-card{position:relative;width:min(100%,620px);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 24px 80px #0005;padding:22px}
+.inv-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.inv-modal-head h2{margin:0;color:#123e62;font-size:20px}.inv-close{border:0;background:#eef3f8;border-radius:50%;width:32px;height:32px;font-size:22px;color:#294c68}
+.inv-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.inv-field{display:flex;flex-direction:column;gap:6px;min-width:0}.inv-field.full{grid-column:1/-1}.inv-field label{font-size:12px;font-weight:700;color:#40566b}.inv-field input,.inv-field select,.inv-field textarea{width:100%;box-sizing:border-box;border:1px solid #ccd8e3;border-radius:8px;padding:10px 11px;font:13px inherit;background:#fff;color:#18344d}.inv-field textarea{min-height:74px;resize:vertical}.inv-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#435b70}.inv-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.inv-message{margin:0 0 13px;padding:10px 12px;border-radius:8px;background:#fff5e7;color:#89570c;font-size:12px}.inv-empty{text-align:center;color:#718295;padding:25px!important}
+@media(max-width:900px){.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.inv-stats{gap:9px}.inv-stat{padding:13px}.inv-stat strong{font-size:22px}.inv-panel{padding:13px}.inv-heading-actions{width:100%}.inv-heading-actions button{flex:1}.inv-form-grid{grid-template-columns:1fr}.inv-field.full{grid-column:auto}.inv-modal-card{padding:16px}}
+
 </style>
 </head><body>
 <div id="inetLoginOverlay"><main class="login-page">
@@ -1303,7 +1333,49 @@ body:not(.authenticated) {
 <div class="invoice-actions-bottom no-print"><p id="invoiceStatus" role="status">Select a customer and enter invoice items.</p><div><button class="outline" id="clearInvoice" type="button">Clear</button><button class="save" id="printInvoice" type="button">Print Invoice</button></div></div>
 <footer class="no-print">© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
 </template>
-<template id="tpl-inventory"><div class="page-heading"><div><p class="breadcrumb">⌂　Home　›　Inventory</p><h1>Inventory</h1><p class="subtitle">Inventory section is reserved for the next development step.</p></div></div><section class="panel" style="padding:24px"><h2>Inventory</h2><p>This section is included in the single-page application. Inventory records and actions have not yet been connected.</p></section></template>
+<template id="tpl-inventory">
+<section class="inv-wrap">
+  <div class="page-heading">
+    <div><p class="breadcrumb">⌂　Home　›　Inventory</p><h1>Inventory Management</h1><p class="subtitle">Manage products, stock levels, adjustments, returns and stock history.</p></div>
+    <div class="inv-heading-actions"><button class="btn-primary" id="invAddProduct">＋ Add Product</button><button class="btn-secondary" id="invAdjustStock">± Stock Adjustment</button></div>
+  </div>
+  <div class="inv-stats">
+    <article class="inv-stat"><span>Total Products</span><strong id="invTotalProducts">—</strong><small>Registered products</small></article>
+    <article class="inv-stat"><span>Total Stock Units</span><strong id="invTotalUnits">—</strong><small>Current quantity on hand</small></article>
+    <article class="inv-stat warning"><span>Low Stock</span><strong id="invLowStock">—</strong><small>At or below reorder level</small></article>
+    <article class="inv-stat"><span>Stock Value</span><strong id="invStockValue">—</strong><small>Based on weighted average cost</small></article>
+  </div>
+  <div class="inv-tabs" role="tablist">
+    <button class="active" data-inv-tab="products">Products</button>
+    <button data-inv-tab="movements">Stock History</button>
+    <button data-inv-tab="adjustments">Adjustments</button>
+    <button data-inv-tab="returns">Customer Returns</button>
+  </div>
+  <section class="inv-panel" id="invPanelProducts">
+    <div class="inv-panel-head"><div><h2>Product Collection</h2><p>Search products and monitor available stock.</p></div><input id="invProductSearch" class="inv-search" placeholder="Search by code, name, brand or category"></div>
+    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Code</th><th>Product</th><th>Category</th><th>On Hand</th><th>Reorder Level</th><th>Avg. Cost</th><th>Stock Value</th><th>Status</th><th>Action</th></tr></thead><tbody id="invProductRows"><tr><td colspan="9">Loading products…</td></tr></tbody></table></div>
+  </section>
+  <section class="inv-panel" id="invPanelMovements" hidden>
+    <div class="inv-panel-head"><div><h2>Stock Movement History</h2><p>Stock records are kept as history and are not deleted.</p></div></div>
+    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Date</th><th>Product</th><th>Movement</th><th>Qty</th><th>Unit Cost</th><th>Reference</th><th>Note</th></tr></thead><tbody id="invMovementRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+  </section>
+  <section class="inv-panel" id="invPanelAdjustments" hidden>
+    <div class="inv-panel-head"><div><h2>Stock Adjustments</h2><p>Record physical stock corrections with a reason.</p></div><button class="btn-primary" id="invAdjustStock2">＋ New Adjustment</button></div>
+    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Date</th><th>Product</th><th>Change</th><th>Previous</th><th>New Stock</th><th>Reason</th><th>Recorded By</th></tr></thead><tbody id="invAdjustmentRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+  </section>
+  <section class="inv-panel" id="invPanelReturns" hidden>
+    <div class="inv-panel-head"><div><h2>Customer Returns</h2><p>Returned goods must be inspected before they are added to sellable stock.</p></div><button class="btn-primary" id="invNewReturn">＋ Record Return</button></div>
+    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Date</th><th>Product</th><th>Customer</th><th>Qty</th><th>Reason</th><th>Inspection</th><th>Action</th></tr></thead><tbody id="invReturnRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+  </section>
+  <div class="inv-modal" id="invModal" hidden>
+    <div class="inv-modal-backdrop" data-inv-close></div><div class="inv-modal-card" role="dialog" aria-modal="true" aria-labelledby="invModalTitle">
+      <div class="inv-modal-head"><h2 id="invModalTitle">Inventory Action</h2><button type="button" class="inv-close" data-inv-close aria-label="Close">×</button></div>
+      <div id="invModalBody"></div>
+    </div>
+  </div>
+  <p class="inv-footnote">Inventory changes are recorded in stock history. Weighted average cost is used for stock valuation. Sales and repair-job automatic stock deductions will be connected when those modules are integrated.</p>
+</section>
+</template>
 <script>
 /* login.js */
 (() => {
@@ -1353,7 +1425,7 @@ body:not(.authenticated) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Login failed. Please try again.");
-      window.location.replace(result.redirect || "dashboard.html");
+      window.location.replace(result.redirect || "/#dashboard");
     } catch (error) {
       message.textContent = error.message || "Unable to connect. Please try again.";
       message.style.display = "block";
@@ -1869,7 +1941,7 @@ renderItems(); syncPrintDetails(); loadCustomers();
     state.currentView=view; state.customerId=customerId; app.innerHTML=""; app.appendChild(tpl.content.cloneNode(true));
     setActive(view); initShared();
     if(updateHash && location.hash!=="#"+view)history.pushState({view,customerId},"","#"+view);
-    const init={dashboard:window.initDashboard,customers:window.initCustomers,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
+    const init={dashboard:window.initDashboard,customers:window.initCustomers,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices,inventory:window.initInventory}[view];
     if(typeof init==="function")init();
   }
   document.addEventListener("click",e=>{
@@ -1880,6 +1952,117 @@ renderItems(); syncPrintDetails(); loadCustomers();
   window.addEventListener("popstate",()=>render(location.hash.slice(1)||"dashboard",null,false));
   render(location.hash.slice(1)||"dashboard",null,false);
 })();
+
+
+
+window.initInventory = function () {
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = value => "Rs. " + Number(value || 0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const modal = $("invModal"), modalBody = $("invModalBody");
+  let inventory = {products:[],movements:[],adjustments:[],returns:[],summary:{}};
+  let categories = [];
+  async function api(method="GET", body=null, query="") {
+    const response = await fetch("/api/inventory"+query,{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+    const data = await response.json().catch(()=>({error:"Invalid server response"}));
+    if(!response.ok) throw new Error(data.error || "Inventory request failed");
+    return data;
+  }
+  function notify(message){ if(typeof toast==="function")toast(message); else alert(message); }
+  function openModal(title, body){ $("invModalTitle").textContent=title;modalBody.innerHTML=body;modal.hidden=false; }
+  function closeModal(){modal.hidden=true;modalBody.innerHTML="";}
+  modal.querySelectorAll("[data-inv-close]").forEach(el=>el.addEventListener("click",closeModal));
+  document.querySelectorAll("[data-inv-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+    document.querySelectorAll("[data-inv-tab]").forEach(b=>b.classList.toggle("active",b===btn));
+    ["products","movements","adjustments","returns"].forEach(key=>$("invPanel"+key[0].toUpperCase()+key.slice(1)).hidden=key!==btn.dataset.invTab);
+  }));
+  function renderProducts(){
+    const q=($("invProductSearch").value||"").trim().toLowerCase();
+    const rows=inventory.products.filter(p=>[p.product_code,p.product_name,p.brand,p.category].some(v=>String(v||"").toLowerCase().includes(q)));
+    $("invProductRows").innerHTML=rows.length?rows.map(p=>{
+      const low=Number(p.quantity_on_hand)<=Number(p.reorder_level);
+      return `<tr><td><b>${esc(p.product_code)}</b></td><td>${esc(p.product_name)}${p.brand?`<small style="display:block;color:#8291a0">${esc(p.brand)} ${esc(p.model||"")}</small>`:""}</td><td>${esc(p.category||"—")}</td><td><b>${Number(p.quantity_on_hand)}</b></td><td>${Number(p.reorder_level)}</td><td>${money(p.average_cost)}</td><td>${money(Number(p.quantity_on_hand)*Number(p.average_cost))}</td><td><span class="inv-pill ${low?"low":""}">${low?"Low stock":"In stock"}</span></td><td><button class="inv-action" data-inv-product-adjust="${p.id}">Adjust</button></td></tr>`;
+    }).join(""):'<tr><td colspan="9" class="inv-empty">No products found. Add your first product.</td></tr>';
+    $("invTotalProducts").textContent=inventory.summary.total_products??inventory.products.length;
+    $("invTotalUnits").textContent=inventory.summary.total_units??0;
+    $("invLowStock").textContent=inventory.summary.low_stock??0;
+    $("invStockValue").textContent=money(inventory.summary.stock_value??0);
+    $("invProductRows").querySelectorAll("[data-inv-product-adjust]").forEach(b=>b.addEventListener("click",()=>showAdjustment(Number(b.dataset.invProductAdjust))));
+  }
+  function renderMovements(){
+    $("invMovementRows").innerHTML=inventory.movements.length?inventory.movements.map(m=>`<tr><td>${m.created_at?new Date(m.created_at).toLocaleString():"—"}</td><td>${esc(m.product_name)}<small style="display:block;color:#8291a0">${esc(m.product_code)}</small></td><td>${esc(m.movement_type)}</td><td>${Number(m.quantity)}</td><td>${money(m.unit_cost)}</td><td>${esc(m.reference||"—")}</td><td>${esc(m.note||"—")}</td></tr>`).join(""):'<tr><td colspan="7" class="inv-empty">No stock movements recorded yet.</td></tr>';
+  }
+  function renderAdjustments(){
+    $("invAdjustmentRows").innerHTML=inventory.adjustments.length?inventory.adjustments.map(a=>`<tr><td>${a.created_at?new Date(a.created_at).toLocaleString():"—"}</td><td>${esc(a.product_name)}</td><td>${a.change_quantity>0?"+":""}${Number(a.change_quantity)}</td><td>${Number(a.previous_quantity)}</td><td>${Number(a.new_quantity)}</td><td>${esc(a.reason)}</td><td>${esc(a.recorded_by||"Operator")}</td></tr>`).join(""):'<tr><td colspan="7" class="inv-empty">No adjustments recorded yet.</td></tr>';
+  }
+  function renderReturns(){
+    $("invReturnRows").innerHTML=inventory.returns.length?inventory.returns.map(r=>`<tr><td>${r.created_at?new Date(r.created_at).toLocaleString():"—"}</td><td>${esc(r.product_name)}</td><td>${esc(r.customer_name||"—")}</td><td>${Number(r.quantity)}</td><td>${esc(r.reason)}</td><td><span class="inv-pill ${r.status==="PENDING"?"pending":r.status==="REJECTED"?"rejected":""}">${esc(r.status)}</span></td><td>${r.status==="PENDING"?`<button class="inv-action" data-inv-inspect="${r.id}">Inspect</button>`:"—"}</td></tr>`).join(""):'<tr><td colspan="7" class="inv-empty">No customer returns recorded yet.</td></tr>';
+    $("invReturnRows").querySelectorAll("[data-inv-inspect]").forEach(b=>b.addEventListener("click",()=>showInspection(Number(b.dataset.invInspect))));
+  }
+  async function refresh(){
+    try{inventory=await api();categories=inventory.categories||[];renderProducts();renderMovements();renderAdjustments();renderReturns();}
+    catch(e){$("invProductRows").innerHTML=`<tr><td colspan="9" class="inv-empty">${esc(e.message)}<br><small>Run inventory-migration.sql on the connected D1 database if this is the first setup.</small></td></tr>`;notify(e.message);}
+  }
+  function productForm(){
+    const options=categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+    openModal("Add Product",`<form id="invProductForm"><div class="inv-form-grid">
+      <div class="inv-field"><label>Product Code *</label><input name="product_code" required maxlength="40" placeholder="e.g. RAM-8GB"></div>
+      <div class="inv-field"><label>Product Name *</label><input name="product_name" required maxlength="120"></div>
+      <div class="inv-field"><label>Category</label><input name="category" list="invCategoryOptions" maxlength="80" placeholder="Select or type category"><datalist id="invCategoryOptions">${options}</datalist></div>
+      <div class="inv-field"><label>Brand</label><input name="brand" maxlength="80"></div>
+      <div class="inv-field"><label>Model</label><input name="model" maxlength="100"></div>
+      <div class="inv-field"><label>Unit</label><select name="unit"><option>Unit</option><option>Piece</option><option>Box</option><option>Meter</option><option>Set</option><option>Pack</option></select></div>
+      <div class="inv-field"><label>Opening Stock</label><input name="opening_stock" type="number" min="0" step="0.001" value="0"></div>
+      <div class="inv-field"><label>Unit Cost (LKR)</label><input name="unit_cost" type="number" min="0" step="0.01" value="0"></div>
+      <div class="inv-field"><label>Reorder Level</label><input name="reorder_level" type="number" min="0" step="0.001" value="0"></div>
+      <div class="inv-field"><label>Barcode (optional)</label><input name="barcode" maxlength="100"></div>
+      <div class="inv-field full"><label class="inv-check"><input type="checkbox" name="track_serials"> Track individual serial numbers for this product</label></div>
+      <div class="inv-field full"><label>Description</label><textarea name="description" maxlength="500"></textarea></div>
+    </div><div class="inv-form-actions"><button type="button" class="btn-secondary" data-inv-cancel>Cancel</button><button class="btn-primary">Save Product</button></div></form>`);
+    modalBody.querySelector("[data-inv-cancel]").addEventListener("click",closeModal);
+    $("invProductForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const data=Object.fromEntries(f.entries());data.track_serials=f.has("track_serials");try{await api("POST",{action:"create_product",...data});closeModal();await refresh();notify("Product saved.");}catch(err){notify(err.message);}});
+  }
+  function showAdjustment(productId=null){
+    const p=inventory.products.find(x=>x.id===productId);
+    const opts=inventory.products.map(x=>`<option value="${x.id}" ${x.id===productId?"selected":""}>${esc(x.product_code)} — ${esc(x.product_name)} (Stock: ${Number(x.quantity_on_hand)})</option>`).join("");
+    openModal("Stock Adjustment",`<form id="invAdjustmentForm"><div class="inv-form-grid">
+      <div class="inv-field full"><label>Product *</label><select name="product_id" required>${opts}</select></div>
+      <div class="inv-field"><label>Adjustment Type *</label><select name="direction"><option value="INCREASE">Increase stock</option><option value="DECREASE">Decrease stock</option><option value="SET">Set actual stock count</option></select></div>
+      <div class="inv-field"><label>Quantity *</label><input name="quantity" type="number" min="0.001" step="0.001" required></div>
+      <div class="inv-field"><label>Unit Cost (for increase)</label><input name="unit_cost" type="number" min="0" step="0.01" value="${p?Number(p.average_cost):0}"></div>
+      <div class="inv-field"><label>Reference</label><input name="reference" maxlength="80"></div>
+      <div class="inv-field full"><label>Reason *</label><textarea name="reason" required maxlength="300" placeholder="Physical count correction, damaged stock, opening balance…"></textarea></div>
+      <div class="inv-field full"><label class="inv-check"><input type="checkbox" name="allow_negative"> Allow negative stock (warning override)</label></div>
+    </div><div class="inv-form-actions"><button type="button" class="btn-secondary" data-inv-cancel>Cancel</button><button class="btn-primary">Save Adjustment</button></div></form>`);
+    modalBody.querySelector("[data-inv-cancel]").addEventListener("click",closeModal);
+    $("invAdjustmentForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const d=Object.fromEntries(f.entries());d.allow_negative=f.has("allow_negative");try{await api("POST",{action:"adjust_stock",...d});closeModal();await refresh();notify("Stock adjustment recorded.");}catch(err){notify(err.message);}});
+  }
+  function returnForm(){
+    const opts=inventory.products.map(x=>`<option value="${x.id}">${esc(x.product_code)} — ${esc(x.product_name)}</option>`).join("");
+    openModal("Record Customer Return",`<form id="invReturnForm"><div class="inv-form-grid">
+      <div class="inv-field full"><label>Product *</label><select name="product_id" required>${opts}</select></div>
+      <div class="inv-field"><label>Quantity *</label><input name="quantity" type="number" min="0.001" step="0.001" required></div>
+      <div class="inv-field"><label>Customer Name</label><input name="customer_name" maxlength="120"></div>
+      <div class="inv-field"><label>Reference (invoice/receipt)</label><input name="reference" maxlength="80"></div>
+      <div class="inv-field"><label>Return Unit Cost (LKR)</label><input name="unit_cost" type="number" min="0" step="0.01" value="0"></div>
+      <div class="inv-field full"><label>Return Reason *</label><textarea name="reason" required maxlength="300"></textarea></div>
+    </div><p class="inv-message">Returned goods will remain outside sellable stock until inspection is approved.</p><div class="inv-form-actions"><button type="button" class="btn-secondary" data-inv-cancel>Cancel</button><button class="btn-primary">Save Return</button></div></form>`);
+    modalBody.querySelector("[data-inv-cancel]").addEventListener("click",closeModal);
+    $("invReturnForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());try{await api("POST",{action:"record_return",...d});closeModal();await refresh();notify("Return saved for inspection.");}catch(err){notify(err.message);}});
+  }
+  function showInspection(id){
+    const r=inventory.returns.find(x=>x.id===id);if(!r)return;
+    openModal("Inspect Returned Item",`<p class="inv-message"><b>${esc(r.product_name)}</b> · Qty ${Number(r.quantity)} · ${esc(r.reason)}</p><form id="invInspectForm"><input type="hidden" name="return_id" value="${id}"><div class="inv-field"><label>Inspection Decision *</label><select name="decision"><option value="APPROVED">Approved — add to sellable stock</option><option value="REJECTED">Rejected — do not add to stock</option></select></div><div class="inv-field" style="margin-top:12px"><label>Inspection Note</label><textarea name="inspection_note" maxlength="300"></textarea></div><div class="inv-form-actions"><button type="button" class="btn-secondary" data-inv-cancel>Cancel</button><button class="btn-primary">Save Inspection</button></div></form>`);
+    modalBody.querySelector("[data-inv-cancel]").addEventListener("click",closeModal);
+    $("invInspectForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());try{await api("POST",{action:"inspect_return",...d});closeModal();await refresh();notify("Inspection saved.");}catch(err){notify(err.message);}});
+  }
+  $("invAddProduct").addEventListener("click",productForm);
+  $("invAdjustStock").addEventListener("click",()=>showAdjustment());
+  $("invAdjustStock2").addEventListener("click",()=>showAdjustment());
+  $("invNewReturn").addEventListener("click",returnForm);
+  $("invProductSearch").addEventListener("input",renderProducts);
+  refresh();
+};
 
 </script><script>
 (async function(){
