@@ -716,7 +716,59 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>#inetLoginOverlay{position:fixed;inset:0;z-index:99999;background:#0b1220;overflow:auto}body.authenticated #inetLoginOverlay{display:none}body:not(.authenticated)>header,body:not(.authenticated)>aside,body:not(.authenticated)>main,body:not(.authenticated)>.toast{visibility:hidden}[hidden]{display:none!important} .sidebar nav a{cursor:pointer} #appMain{min-height:calc(100vh - 72px)} .spa-loading{padding:28px;color:#64748b}</style>
+<style>#inetLoginOverlay{position:fixed;inset:0;z-index:99999;background:#0b1220;overflow:auto}body.authenticated #inetLoginOverlay{display:none}body:not(.authenticated)>header,body:not(.authenticated)>aside,body:not(.authenticated)>main,body:not(.authenticated)>.toast{visibility:hidden}[hidden]{display:none!important} .sidebar nav a{cursor:pointer} #appMain{min-height:calc(100vh - 72px)} .spa-loading{padding:28px;color:#64748b}
+
+/* FINAL LAYOUT FIX — remove login-page grid behaviour from authenticated app */
+body.authenticated {
+  display: block !important;
+  place-items: initial !important;
+  min-height: 100vh;
+  width: 100%;
+}
+body.authenticated > header.topbar,
+body.authenticated > aside.sidebar {
+  box-sizing: border-box;
+}
+body.authenticated > main#appMain.main {
+  display: block !important;
+  box-sizing: border-box;
+  margin: 78px 0 0 225px !important;
+  padding: 24px 27px 28px !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  min-height: calc(100vh - 78px);
+}
+body.authenticated #appMain > * {
+  max-width: none;
+}
+body.authenticated #appMain > .panel,
+body.authenticated #appMain > .customer-panel {
+  width: 100%;
+}
+@media (max-width: 1024px) {
+  body.authenticated > main#appMain.main {
+    margin-left: 190px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}
+@media (max-width: 760px) {
+  body.authenticated > main#appMain.main {
+    margin: 120px 0 0 0 !important;
+    padding: 18px 12px 22px !important;
+    min-height: calc(100vh - 120px);
+  }
+}
+@media (max-width: 480px) {
+  body.authenticated > main#appMain.main {
+    margin-top: 110px !important;
+    padding: 16px 10px 20px !important;
+    min-height: calc(100vh - 110px);
+  }
+}
+
+</style>
 </head><body>
 <div id="inetLoginOverlay"><main class="login-page">
   <header class="login-brand">
