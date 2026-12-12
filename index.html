@@ -899,6 +899,37 @@ body.authenticated #appMain > .customer-panel {
 @media(max-width:620px){.profile-actions button{flex:1 1 100%;min-height:40px}}
 </style>
 
+
+<style>
+/* INET themed Edit Customer modal */
+.customer-edit-overlay{position:fixed;inset:0;z-index:9999;background:rgba(4,24,45,.58);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+.customer-edit-modal{width:min(100%,520px);background:#fff;border:1px solid #d7e5f4;border-radius:18px;box-shadow:0 24px 70px rgba(4,28,54,.28);overflow:hidden;color:#10294b}
+.customer-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 18px;background:linear-gradient(120deg,#f4f9ff,#e6f2ff);border-bottom:1px solid #dce9f7}
+.customer-edit-kicker{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#1474c8}
+.customer-edit-head h2{margin:5px 0 4px;font-size:23px;color:#0b3156}
+.customer-edit-head p{margin:0;color:#71849a;font-size:13px}
+.customer-edit-close{border:0;background:#fff;color:#31516f;border-radius:10px;width:34px;height:34px;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 1px 4px #1232}
+.customer-edit-form{padding:22px 24px 24px;display:grid;gap:15px}
+.customer-edit-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#284866}
+.customer-edit-form input{width:100%;height:43px;border:1px solid #cbdced;border-radius:9px;padding:0 12px;background:#fbfdff;color:#183653;font:14px Arial,sans-serif;outline:none}
+.customer-edit-form input:focus{border-color:#1684e8;box-shadow:0 0 0 3px rgba(22,132,232,.13)}
+.customer-edit-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:5px}
+.customer-edit-actions button{min-height:40px;padding:0 18px;border-radius:9px;font-weight:700;cursor:pointer}
+.customer-edit-cancel{border:1px solid #cbd9e8;background:#fff;color:#34536f}
+.customer-edit-save{border:1px solid #0866c8;background:linear-gradient(110deg,#168cf5,#075fc4);color:#fff}
+.customer-edit-save:disabled{opacity:.65;cursor:wait}
+.customer-edit-error{margin:0;padding:10px 12px;border-radius:8px;background:#fff0f0;color:#b42318;border:1px solid #ffd0d0;font-size:13px}
+@media(max-width:520px){.customer-edit-overlay{padding:12px;align-items:center}.customer-edit-head{padding:18px}.customer-edit-form{padding:18px}.customer-edit-head h2{font-size:20px}}
+</style>
+
+
+<style>
+#saveQuotation,#saveInvoice{background:#0875e8;border:1px solid #0875e8;color:#fff}
+#saveQuotation:disabled,#saveInvoice:disabled{opacity:.65;cursor:wait}
+.quote-actions-bottom > div,.invoice-actions-bottom > div{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.quote-actions-bottom > div,.invoice-actions-bottom > div{width:100%}.quote-actions-bottom button,.invoice-actions-bottom button{flex:1}}
+</style>
+
 </head><body>
 <div id="inetLoginOverlay"><main class="login-page">
   <header class="login-brand">
@@ -1367,7 +1398,7 @@ body.authenticated #appMain > .customer-panel {
 <div class="terms"><h3>TERMS &amp; CONDITIONS</h3><p>• Warranty period: 6 months less 14 working days. Saturdays, Sundays and public holidays are excluded from working days. Warranty covers manufacturing defects only.</p><p>• Warranty does not cover damage caused by power fluctuations, lightning or environmental defects. Keyboard, mouse, speaker, software and virus attacks are not covered under warranty claims.</p></div>
 <div class="doc-footer"><p class="thanks">Thank you for choosing INET COMPUTER SYSTEMS</p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
 </section>
-<div class="quote-actions-bottom no-print"><p id="quoteStatus" role="status">Select a customer and enter quotation items.</p><div><button class="outline" id="clearQuotation" type="button">Clear</button><button class="save" id="printQuotation" type="button">Print Quotation</button></div></div>
+<div class="quote-actions-bottom no-print"><p id="quoteStatus" role="status">Select a customer and enter quotation items.</p><div><button class="save" id="saveQuotation" type="button">Save Quotation</button><button class="outline" id="clearQuotation" type="button">Clear</button><button class="save" id="printQuotation" type="button">Print Quotation</button></div></div>
 <footer class="no-print">© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
 </template>
 <template id="tpl-invoices">
@@ -1395,7 +1426,7 @@ body.authenticated #appMain > .customer-panel {
 <div class="terms"><h3>TERMS &amp; CONDITIONS</h3><p>• Warranty period: 6 months less 14 working days. Saturdays, Sundays and public holidays are excluded from working days. Warranty covers manufacturing defects only.</p><p>• Warranty does not cover damage caused by power fluctuations, lightning or environmental defects. Keyboard, mouse, speaker, software and virus attacks are not covered under warranty claims.</p></div>
 <div class="doc-footer"><p class="thanks">Thank you for choosing INET COMPUTER SYSTEMS</p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
 </section>
-<div class="invoice-actions-bottom no-print"><p id="invoiceStatus" role="status">Select a customer and enter invoice items.</p><div><button class="outline" id="clearInvoice" type="button">Clear</button><button class="save" id="printInvoice" type="button">Print Invoice</button></div></div>
+<div class="invoice-actions-bottom no-print"><p id="invoiceStatus" role="status">Select a customer and enter invoice items.</p><div><button class="save" id="saveInvoice" type="button">Save Invoice</button><button class="outline" id="clearInvoice" type="button">Clear</button><button class="save" id="printInvoice" type="button">Print Invoice</button></div></div>
 <footer class="no-print">© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
 </template>
 <template id="tpl-inventory"><div class="page-heading"><div><p class="breadcrumb">⌂　Home　›　Inventory</p><h1>Inventory</h1><p class="subtitle">Inventory section is reserved for the next development step.</p></div></div><section class="panel" style="padding:24px"><h2>Inventory</h2><p>This section is included in the single-page application. Inventory records and actions have not yet been connected.</p></section></template>
@@ -1551,15 +1582,69 @@ function showCustomer(key) {
   const device = deviceRows.length ? `<div class="device-table-wrap"><table class="device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>S/N (Serial Number)</th></tr></thead><tbody>${deviceRows.map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.brand || '—')}</td><td>${esc(d.device_type || d.product_type || '—')}</td><td>${esc(d.model || '—')}</td><td>${esc(d.serial_number || '—')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="device-empty">No device information was saved for this customer.</div>`;
   detail.innerHTML = `<div class="profile-title"><span class="profile-icon">♙</span><div><h2>Customer Details</h2><p>${esc(c.customer_code || `#${c.id}`)} · ${esc(c.customer_name || '')}</p></div></div><div class="profile-fields">${fields.map(([label,value,icon]) => `<div class="profile-field ${label === 'System ID' ? 'system-id' : ''}"><span class="field-icon">${icon}</span><div><span>${label}</span><strong>${esc(value || '—')}</strong></div></div>`).join('')}</div><div class="device-heading"><h3>▱　Customer Devices</h3><span>Device information captured during registration</span></div>${device}<div class="profile-actions"><button type="button" class="create-quotation" data-view="quotations" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create a Quotation</button><button type="button" class="create-invoice" data-view="invoices" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create an Invoice</button><button type="button" class="edit-customer" data-edit-customer="${esc(c.customer_code || c.id)}">✎ Edit Customer</button><button type="button" class="edit-repair-job" data-edit-repair="${esc(c.customer_code || c.id)}">✎ Edit Repair Job</button><button type="button" class="add-device" data-add-device="${esc(c.customer_code || c.id)}">＋ Add a New Device Instead</button></div>`;
   detail.hidden = false;
-  detail.querySelector('[data-edit-customer]')?.addEventListener('click', async () => {
-    const name = prompt('Customer Name:', c.customer_name || ''); if (name === null) return;
-    const phone = prompt('Phone Number:', c.contact_number || ''); if (phone === null) return;
-    const nic = prompt('NIC Number:', c.nic || ''); if (nic === null) return;
-    try {
-      const response = await fetch(`/api/customers/${encodeURIComponent(c.customer_code || c.id)}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:name,contactNumber:phone,nic})});
-      const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Customer update failed.');
-      message.textContent = 'Customer details updated successfully.'; selectedKey = keyOf(c); await loadCustomers();
-    } catch (error) { alert(error.message); }
+  detail.querySelector('[data-edit-customer]')?.addEventListener('click', () => {
+    document.querySelector('.customer-edit-overlay')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'customer-edit-overlay';
+    overlay.innerHTML = `
+      <section class="customer-edit-modal" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle">
+        <div class="customer-edit-head">
+          <div><span class="customer-edit-kicker">CUSTOMER MANAGEMENT</span><h2 id="customerEditTitle">Edit Customer</h2><p>Update the selected customer's information.</p></div>
+          <button type="button" class="customer-edit-close" aria-label="Close">×</button>
+        </div>
+        <form class="customer-edit-form">
+          <label>Customer Name<input name="customerName" type="text" value="${esc(c.customer_name || '')}" required maxlength="160"></label>
+          <label>Phone Number<input name="contactNumber" type="tel" value="${esc(c.contact_number || '')}" required maxlength="30"></label>
+          <label>NIC Number<input name="nic" type="text" value="${esc(c.nic || '')}" maxlength="30"></label>
+          <div class="customer-edit-actions">
+            <button type="button" class="customer-edit-cancel">Cancel</button>
+            <button type="submit" class="customer-edit-save">Save Changes</button>
+          </div>
+          <p class="customer-edit-error" role="alert" hidden></p>
+        </form>
+      </section>`;
+    document.body.appendChild(overlay);
+    const closeModal = () => overlay.remove();
+    overlay.querySelector('.customer-edit-close').addEventListener('click', closeModal);
+    overlay.querySelector('.customer-edit-cancel').addEventListener('click', closeModal);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+    overlay.querySelector('[name="customerName"]').focus();
+    overlay.querySelector('.customer-edit-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const save = form.querySelector('.customer-edit-save');
+      const errorBox = form.querySelector('.customer-edit-error');
+      const formData = new FormData(form);
+      const customerName = String(formData.get('customerName') || '').trim();
+      const contactNumber = String(formData.get('contactNumber') || '').trim();
+      const nic = String(formData.get('nic') || '').trim();
+      if (!customerName || !contactNumber) {
+        errorBox.textContent = 'Customer Name and Phone Number are required.';
+        errorBox.hidden = false;
+        return;
+      }
+      save.disabled = true;
+      save.textContent = 'Saving...';
+      errorBox.hidden = true;
+      try {
+        const response = await fetch(`/api/customers/${encodeURIComponent(c.customer_code || c.id)}`, {
+          method:'PUT',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({customerName,contactNumber,nic})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Customer update failed.');
+        closeModal();
+        message.textContent = 'Customer details updated successfully.';
+        selectedKey = keyOf(c);
+        await loadCustomers();
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.hidden = false;
+        save.disabled = false;
+        save.textContent = 'Save Changes';
+      }
+    });
   });
   detail.querySelector('[data-edit-repair]')?.addEventListener('click', () => alert('Repair Jobs module is not connected yet.'));
   detail.querySelector('[data-add-device]')?.addEventListener('click', async () => {
@@ -1861,6 +1946,47 @@ $("quoteAdvance").addEventListener("input", calculate);
 ["quoteNumber","quoteDate","customerName","customerPhone"].forEach(id => $(id).addEventListener("input", syncPrintDetails));
 $("customerSearch").addEventListener("input", syncCustomer);
 $("customerSearch").addEventListener("change", syncCustomer);
+
+async function saveQuotationRecord() {
+  const status = $("quoteStatus");
+  const button = $("saveQuotation");
+  const validItems = items.filter(item => item.description.trim()).map(item => ({
+    description: item.description.trim(), qty: Number(item.qty) || 0, rate: Number(item.rate) || 0
+  }));
+  if (!validItems.length) { status.textContent = "Please enter at least one item or service description."; return; }
+  if (!$("customerName").value.trim()) { status.textContent = "Please enter or select a customer."; return; }
+  if (!$("customerPhone").value.trim()) { status.textContent = "Please enter a contact number."; return; }
+  button.disabled = true; button.textContent = "Saving...";
+  status.textContent = "Saving quotation to the D1 database...";
+  try {
+    const customer = selectedCustomer();
+    const response = await fetch("/api/documents", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        documentType: "QUOTATION",
+        documentNumber: $("quoteNumber").value.trim(),
+        documentDate: $("quoteDate").value,
+        customerCode: customer?.customer_code || "",
+        customerName: $("customerName").value.trim(),
+        contactNumber: $("customerPhone").value.trim(),
+        items: validItems,
+        discount: Number($("quoteDiscount").value) || 0,
+        advance: Number($("quoteAdvance").value) || 0
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not save quotation.");
+    $("quoteNumber").value = result.document.document_number;
+    syncPrintDetails();
+    status.textContent = `Quotation ${result.document.document_number} saved successfully to D1.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false; button.textContent = "Save Quotation";
+  }
+}
+$("saveQuotation").addEventListener("click", saveQuotationRecord);
+
 $("clearQuotation").addEventListener("click", () => {
   items = [{description:"",qty:1,rate:0}];
   ["quoteNumber","customerSearch","customerName","customerPhone"].forEach(id => $(id).value = "");
@@ -1971,6 +2097,47 @@ $("invoiceAdvance").addEventListener("input", calculate);
 ["invoiceNumber","invoiceDate","customerName","customerPhone"].forEach(id => $(id).addEventListener("input", syncPrintDetails));
 $("customerSearch").addEventListener("input", syncCustomer);
 $("customerSearch").addEventListener("change", syncCustomer);
+
+async function saveInvoiceRecord() {
+  const status = $("invoiceStatus");
+  const button = $("saveInvoice");
+  const validItems = items.filter(item => item.description.trim()).map(item => ({
+    description: item.description.trim(), qty: Number(item.qty) || 0, rate: Number(item.rate) || 0
+  }));
+  if (!validItems.length) { status.textContent = "Please enter at least one item or service description."; return; }
+  if (!$("customerName").value.trim()) { status.textContent = "Please enter or select a customer."; return; }
+  if (!$("customerPhone").value.trim()) { status.textContent = "Please enter a contact number."; return; }
+  button.disabled = true; button.textContent = "Saving...";
+  status.textContent = "Saving invoice to the D1 database...";
+  try {
+    const customer = selectedCustomer();
+    const response = await fetch("/api/documents", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        documentType: "INVOICE",
+        documentNumber: $("invoiceNumber").value.trim(),
+        documentDate: $("invoiceDate").value,
+        customerCode: customer?.customer_code || "",
+        customerName: $("customerName").value.trim(),
+        contactNumber: $("customerPhone").value.trim(),
+        items: validItems,
+        discount: Number($("invoiceDiscount").value) || 0,
+        advance: Number($("invoiceAdvance").value) || 0
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not save invoice.");
+    $("invoiceNumber").value = result.document.document_number;
+    syncPrintDetails();
+    status.textContent = `Invoice ${result.document.document_number} saved successfully to D1.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false; button.textContent = "Save Invoice";
+  }
+}
+$("saveInvoice").addEventListener("click", saveInvoiceRecord);
+
 $("clearInvoice").addEventListener("click", () => {
   items = [{description:"",qty:1,rate:0}];
   ["invoiceNumber","customerSearch","customerName","customerPhone"].forEach(id => $(id).value = "");
