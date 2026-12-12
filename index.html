@@ -847,6 +847,58 @@ body.authenticated #appMain > .customer-panel {
 }
 
 </style>
+
+
+/* PHONE DASHBOARD ORDER FIX
+   Mobile only: keep the page heading first, then show Quick Actions
+   before the statistics and finance panels. Desktop layout is unchanged. */
+@media screen and (max-width: 760px) {
+  body.authenticated > main#appMain.main {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  body.authenticated > main#appMain.main > .middle-grid {
+    display: contents !important;
+  }
+
+  body.authenticated > main#appMain.main > .page-heading {
+    order: 0 !important;
+    width: 100%;
+  }
+
+  body.authenticated > main#appMain.main > .middle-grid > .quick-panel {
+    order: 1 !important;
+    width: 100%;
+  }
+
+  body.authenticated > main#appMain.main > .stats-grid {
+    order: 2 !important;
+    width: 100%;
+  }
+
+  body.authenticated > main#appMain.main > .middle-grid > .finance-panel {
+    order: 3 !important;
+    width: 100%;
+  }
+
+  body.authenticated > main#appMain.main > .bottom-grid {
+    order: 4 !important;
+    width: 100%;
+  }
+}
+
+
+<style>
+/* Dashboard/customer correction updates */
+.recent-customer-row{cursor:pointer;transition:background .15s ease}
+.recent-customer-row:hover,.recent-customer-row:focus{background:#eaf4ff;outline:2px solid #9bc8f5;outline-offset:-2px}
+.profile-actions .edit-customer{background:#eaf3ff;color:#075db5;border:1px solid #b9d8f7}
+.profile-actions .edit-repair-job{background:#fff7e8;color:#9a5a00;border:1px solid #f4d59a}
+.profile-actions .add-device{background:#eaf7f2;color:#087b62;border:1px solid #b9e3d4}
+@media(max-width:620px){.profile-actions button{flex:1 1 100%;min-height:40px}}
+</style>
+
 </head><body>
 <div id="inetLoginOverlay"><main class="login-page">
   <header class="login-brand">
@@ -916,7 +968,7 @@ body.authenticated #appMain > .customer-panel {
 </div>
 <section class="stats-grid">
 <article class="stat-card blue"><div class="stat-top"><span>Total Customers</span><span class="stat-icon">♧</span></div><strong id="totalCustomers">—</strong><small>All registered customers</small></article>
-<article class="stat-card teal"><div class="stat-top"><span>Active Repair Jobs</span><span class="stat-icon">⚒</span></div><strong>—</strong><small>Repair module not connected</small></article>
+<article class="stat-card teal"><div class="stat-top"><span>Active Jobs</span><span class="stat-icon">⚒</span></div><strong>—</strong><small>Repair module not connected</small></article>
 <article class="stat-card orange"><div class="stat-top"><span>Pending Quotations</span><span class="stat-icon">▤</span></div><strong>—</strong><small>Quotation module not connected</small></article>
 <article class="stat-card purple"><div class="stat-top"><span>Unpaid Invoices</span><span class="stat-icon">▧</span></div><strong>—</strong><small>Invoice module not connected</small></article>
 </section>
@@ -934,7 +986,7 @@ body.authenticated #appMain > .customer-panel {
 <div class="panel-heading"><div><h2>Quick Actions</h2><p>Start a common task</p></div></div>
 <div class="quick-grid">
 <a class="quick-action" href="#registration" data-view="registration"><span class="quick-icon customer">＋</span><span><b>New Customer</b><small>Register customer / device</small></span><i>›</i></a>
-<a class="quick-action" href="#"><span class="quick-icon repair">⚒</span><span><b>New Repair Job</b><small>Create a repair task</small></span><i>›</i></a>
+
 <a class="quick-action" href="#quotations" data-view="quotations"><span class="quick-icon quote">▤</span><span><b>New Quotation</b><small>Prepare a price estimate</small></span><i>›</i></a>
 <a class="quick-action" href="#"><span class="quick-icon invoice">▧</span><span><b>New Invoice</b><small>Create a customer bill</small></span><i>›</i></a>
 </div>
@@ -1454,7 +1506,8 @@ async function loadDashboardCustomers() {
     $("totalCustomers").textContent = data.total ?? 0;
     renderMonthlyCustomers(data.customers || []);
     if (!data.customers?.length) { rows.innerHTML = '<tr><td colspan="4">No customer records have been saved yet.</td></tr>'; return; }
-    rows.innerHTML = data.customers.slice(0, 5).map(c => `<tr><td><b>Customer registered</b><small>${esc(c.customer_name)}</small></td><td>${esc(c.customer_code)}</td><td>${c.created_at ? new Date(c.created_at).toLocaleString() : "—"}</td><td><span class="pill green">Registered</span></td></tr>`).join("");
+    rows.innerHTML = data.customers.slice(0, 5).map(c => `<tr class="recent-customer-row" role="button" tabindex="0" data-customer-id="${esc(c.customer_code || c.id)}" title="Open customer details"><td><b>Customer registered</b><small>${esc(c.customer_name)}</small></td><td>${esc(c.customer_code)}</td><td>${c.created_at ? new Date(c.created_at).toLocaleString() : "—"}</td><td><span class="pill green">Registered</span></td></tr>`).join("");
+    rows.querySelectorAll(".recent-customer-row").forEach(row => { const open = () => window.INETNavigate && window.INETNavigate("customers", row.dataset.customerId); row.addEventListener("click", open); row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }); });
   } catch (error) {
     $("totalCustomers").textContent = "—";
     rows.innerHTML = `<tr><td colspan="4">Could not load database records: ${esc(error.message)}</td></tr>`;
@@ -1466,7 +1519,7 @@ loadDashboardCustomers();
 
 };
 
-window.initCustomers = function() {
+window.initCustomers = function(openCustomerId = null) {
 document.getElementById('year').textContent = new Date().getFullYear();
 const search = document.getElementById('customerSearch');
 const list = document.getElementById('customerList');
@@ -1494,10 +1547,33 @@ function showCustomer(key) {
     ['Customer Name', c.customer_name, '♙'], ['Phone Number', c.contact_number, '☎'],
     ['NIC Number', c.nic, '▤'], ['System ID', c.customer_code || `#${c.id}`, '◇']
   ];
-  const hasDevice = [c.brand,c.product_type,c.model,c.serial_number].some(v => String(v || '').trim());
-  const device = hasDevice ? `<div class="device-table-wrap"><table class="device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>S/N (Serial Number)</th></tr></thead><tbody><tr><td>1</td><td>${esc(c.brand || '—')}</td><td>${esc(c.product_type || '—')}</td><td>${esc(c.model || '—')}</td><td>${esc(c.serial_number || '—')}</td></tr></tbody></table></div>` : `<div class="device-empty">No device information was saved for this customer.</div>`;
-  detail.innerHTML = `<div class="profile-title"><span class="profile-icon">♙</span><div><h2>Customer Details</h2><p>${esc(c.customer_code || `#${c.id}`)} · ${esc(c.customer_name || '')}</p></div></div><div class="profile-fields">${fields.map(([label,value,icon]) => `<div class="profile-field ${label === 'System ID' ? 'system-id' : ''}"><span class="field-icon">${icon}</span><div><span>${label}</span><strong>${esc(value || '—')}</strong></div></div>`).join('')}</div><div class="device-heading"><h3>▱　Customer Devices</h3><span>Device information captured during registration</span></div>${device}<div class="profile-actions"><button type="button" class="create-quotation" data-view="quotations" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create a Quotation</button><button type="button" class="create-invoice" data-view="invoices" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create an Invoice</button></div>`;
+  const deviceRows = Array.isArray(c.devices) && c.devices.length ? c.devices : ([c.brand,c.product_type,c.model,c.serial_number].some(v => String(v || '').trim()) ? [{brand:c.brand,device_type:c.product_type,model:c.model,serial_number:c.serial_number}] : []);
+  const device = deviceRows.length ? `<div class="device-table-wrap"><table class="device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>S/N (Serial Number)</th></tr></thead><tbody>${deviceRows.map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.brand || '—')}</td><td>${esc(d.device_type || d.product_type || '—')}</td><td>${esc(d.model || '—')}</td><td>${esc(d.serial_number || '—')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="device-empty">No device information was saved for this customer.</div>`;
+  detail.innerHTML = `<div class="profile-title"><span class="profile-icon">♙</span><div><h2>Customer Details</h2><p>${esc(c.customer_code || `#${c.id}`)} · ${esc(c.customer_name || '')}</p></div></div><div class="profile-fields">${fields.map(([label,value,icon]) => `<div class="profile-field ${label === 'System ID' ? 'system-id' : ''}"><span class="field-icon">${icon}</span><div><span>${label}</span><strong>${esc(value || '—')}</strong></div></div>`).join('')}</div><div class="device-heading"><h3>▱　Customer Devices</h3><span>Device information captured during registration</span></div>${device}<div class="profile-actions"><button type="button" class="create-quotation" data-view="quotations" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create a Quotation</button><button type="button" class="create-invoice" data-view="invoices" data-customer-id="${esc(c.customer_code || c.id)}">＋ Create an Invoice</button><button type="button" class="edit-customer" data-edit-customer="${esc(c.customer_code || c.id)}">✎ Edit Customer</button><button type="button" class="edit-repair-job" data-edit-repair="${esc(c.customer_code || c.id)}">✎ Edit Repair Job</button><button type="button" class="add-device" data-add-device="${esc(c.customer_code || c.id)}">＋ Add a New Device Instead</button></div>`;
   detail.hidden = false;
+  detail.querySelector('[data-edit-customer]')?.addEventListener('click', async () => {
+    const name = prompt('Customer Name:', c.customer_name || ''); if (name === null) return;
+    const phone = prompt('Phone Number:', c.contact_number || ''); if (phone === null) return;
+    const nic = prompt('NIC Number:', c.nic || ''); if (nic === null) return;
+    try {
+      const response = await fetch(`/api/customers/${encodeURIComponent(c.customer_code || c.id)}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:name,contactNumber:phone,nic})});
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Customer update failed.');
+      message.textContent = 'Customer details updated successfully.'; selectedKey = keyOf(c); await loadCustomers();
+    } catch (error) { alert(error.message); }
+  });
+  detail.querySelector('[data-edit-repair]')?.addEventListener('click', () => alert('Repair Jobs module is not connected yet.'));
+  detail.querySelector('[data-add-device]')?.addEventListener('click', async () => {
+    const brand = prompt('Device Brand (e.g. HP, Dell):'); if (brand === null) return;
+    const deviceType = prompt('Device Type (e.g. Laptop, Desktop):'); if (deviceType === null) return;
+    const model = prompt('Device Model:'); if (model === null) return;
+    const serialNumber = prompt('Serial Number (optional):'); if (serialNumber === null) return;
+    if (!brand.trim() && !deviceType.trim() && !model.trim() && !serialNumber.trim()) { alert('Enter at least one device detail.'); return; }
+    try {
+      const response = await fetch(`/api/customers/${encodeURIComponent(c.customer_code || c.id)}/devices`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Could not add device.');
+      message.textContent = 'New device added to customer record.'; await loadCustomers();
+    } catch (error) { alert(error.message); }
+  });
 }
 async function loadCustomers() {
   list.innerHTML = '<p class="loading-note">Loading customer records…</p>';
@@ -1506,8 +1582,9 @@ async function loadCustomers() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Database request failed.');
     allCustomers = data.customers || [];
-    selectedKey = allCustomers.length ? keyOf(allCustomers[0]) : '';
+    selectedKey = openCustomerId && allCustomers.some(c => keyOf(c) === String(openCustomerId)) ? String(openCustomerId) : (allCustomers.length ? keyOf(allCustomers[0]) : '');
     renderCustomers();
+    if (openCustomerId) { const target = detail; target.scrollIntoView({behavior:'smooth',block:'start'}); }
     message.textContent = 'Customer records are loaded from the connected D1 database.';
   } catch (error) {
     list.innerHTML = `<p class="loading-note">Could not load customers: ${esc(error.message)}. Check the D1 binding and database migration.</p>`;
@@ -1663,7 +1740,16 @@ async function saveCustomer() {
   try {
     const response = await fetch("/api/customers", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Database save failed.");
+    if (!response.ok) {
+      if (response.status === 409 && result.duplicate) {
+        const duplicate = result.duplicate;
+        const details = `\n\nExisting Customer: ${duplicate.customer_code || ''}\nName: ${duplicate.customer_name || '—'}\nPhone: ${duplicate.contact_number || '—'}\nNIC: ${duplicate.nic || '—'}`;
+        alert("This customer was already added" + details);
+        $("status").textContent = "This customer was already added. Please open the existing customer record.";
+        return null;
+      }
+      throw new Error(result.error || "Database save failed.");
+    }
     savedCustomer = result.customer;
     $("customerId").textContent = savedCustomer.customer_code;
     $("status").textContent = `Customer and quotation saved. Customer ID: ${savedCustomer.customer_code}`;
@@ -1932,8 +2018,9 @@ renderItems(); syncPrintDetails(); loadCustomers();
     setActive(view); initShared();
     if(updateHash && location.hash!=="#"+view)history.pushState({view,customerId},"","#"+view);
     const init={dashboard:window.initDashboard,customers:window.initCustomers,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
-    if(typeof init==="function")init();
+    if(typeof init==="function")init(customerId);
   }
+  window.INETNavigate = (view, customerId = null) => render(view, customerId);
   document.addEventListener("click",e=>{
     const trigger=e.target.closest("[data-view]"); if(!trigger)return;
     const view=trigger.dataset.view; if(!allowed.has(view))return;

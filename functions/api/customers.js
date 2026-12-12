@@ -20,8 +20,22 @@ export async function onRequest(context) {
       } else {
         result = await env.DB.prepare(`SELECT id, customer_code, customer_name, contact_number, second_phone, nic, business_type, subcategory, brand, model, serial_number, created_at FROM customers ORDER BY id DESC LIMIT ?`).bind(limit).all();
       }
+      const customers = result.results || [];
+      if (customers.length) {
+        try {
+          const ids = customers.map(c => c.id);
+          const marks = ids.map(() => "?").join(",");
+          const deviceRows = await env.DB.prepare(`SELECT id, customer_id, brand, device_type, model, serial_number, created_at FROM customer_devices WHERE customer_id IN (${marks}) ORDER BY id ASC`).bind(...ids).all();
+          const byCustomer = new Map();
+          for (const device of (deviceRows.results || [])) {
+            if (!byCustomer.has(device.customer_id)) byCustomer.set(device.customer_id, []);
+            byCustomer.get(device.customer_id).push(device);
+          }
+          for (const customer of customers) customer.devices = byCustomer.get(customer.id) || [];
+        } catch { for (const customer of customers) customer.devices = []; }
+      }
       const countRow = await env.DB.prepare("SELECT COUNT(*) AS total FROM customers").first();
-      return json({ customers: result.results || [], total: countRow?.total || 0 });
+      return json({ customers, total: countRow?.total || 0 });
     } catch (error) { return json({ error: "Could not load customers.", detail: error.message }, 500); }
   }
 
@@ -33,8 +47,16 @@ export async function onRequest(context) {
     const type = String(data.businessType || "").trim();
     const sub = String(data.subcategory || "").trim();
     if (!name || !phone || !type || !sub) return json({ error: "Customer name, contact number, business type and service are required." }, 400);
-    const accessories = Array.isArray(data.accessories) ? data.accessories.map(x => String(x).slice(0, 100)).slice(0, 50) : [];
+    const nic = String(data.nic || "").trim();
+    const phoneDigits = value => String(value || "").replace(/\D/g, "");
     try {
+      const duplicate = await env.DB.prepare(`SELECT id, customer_code, customer_name, contact_number, nic FROM customers
+        WHERE lower(trim(customer_name)) = lower(?)
+           OR replace(replace(replace(replace(replace(trim(contact_number), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ?
+           OR (? <> '' AND upper(trim(nic)) = upper(?))
+        ORDER BY id DESC LIMIT 1`).bind(name, phoneDigits(phone), nic, nic).first();
+      if (duplicate) return json({ error: "This customer was already added", duplicate }, 409);
+      const accessories = Array.isArray(data.accessories) ? data.accessories.map(x => String(x).slice(0, 100)).slice(0, 50) : [];
       const result = await env.DB.prepare(`INSERT INTO customers (
         customer_name, contact_number, second_phone, nic, business_type, subcategory,
         product_type, brand, model, serial_number, service_location, service_date,

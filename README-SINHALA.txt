@@ -9,3 +9,13 @@ Cloudflare Pages Functions සහ Authentication functions/ තුළ තබා 
 Website එකේ root URL එකෙන් Login කරන්න. Login සාර්ථක වූ විට එකම SPA එකට යයි.
 
 සටහන: Inventory menu/section එක දැනට placeholder එකකි. ලබාදුන් V18 source එකේ Inventory database හෝ actions නොතිබූ නිසා ඒවා අලුතින් උපකල්පනය කර එකතු කර නැත.
+
+
+DASHBOARD / CUSTOMER CORRECTIONS
+- Quick Actions වලින් New Repair Job ඉවත් කර ඇත.
+- Active Repair Jobs label එක Active Jobs ලෙස වෙනස් කර ඇත.
+- Recent Activities customer rows click කළ විට අදාළ Customer Details විවෘත වේ.
+- Customer Details තුළ Edit Customer, Edit Repair Job සහ Add a New Device buttons ඇත.
+- Duplicate customer check: Name / Phone / NIC එකක් හෝ ගැළපුණොත් save කිරීම නවතා warning පෙන්වයි.
+- Add a New Device සඳහා customer-devices-migration.sql එක D1 වෙත එක් වරක් apply කරන්න.
+- Edit Repair Job button එක දැනට Repair Jobs module සම්බන්ධ නොමැති බව දන්වයි; Repair Jobs module එක පසුව සම්බන්ධ කළ යුතුය.
