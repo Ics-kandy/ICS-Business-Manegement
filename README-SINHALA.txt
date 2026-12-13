@@ -29,3 +29,25 @@ CUSTOMER DETAILS PAGE UPDATE
 - Edit This Job updates the selected device record in customer_devices.
 - No new SQL migration is required for this update. The existing customer-devices-migration.sql must already have been applied for device features.
 - Previous Jobs is informational only because a Repair Jobs database module/table is not included in this version.
+
+
+JOB STATUS UPDATE (NEW)
+-----------------------
+Run job-status-migration.sql ONCE against the same Cloudflare D1 database bound as DB.
+This adds a status field to each customer device. Existing devices default to Pending.
+Available statuses:
+1. Pending
+2. Customer not received
+3. Completed / Done
+
+After the migration succeeds, deploy the updated ZIP.
+Do not run job-status-migration.sql more than once; SQLite will report a duplicate column if repeated.
+
+CUSTOMER DUPLICATE PREVENTION (UPDATED)
+---------------------------------------
+New customer registration is blocked when an existing record has a matching
+Customer Name OR Phone Number OR NIC Number. Matching ignores name letter case
+and surrounding spaces, phone formatting characters, and NIC letter case/spaces.
+The API returns HTTP 409 and the message "This customer was already added".
+This prevents duplicate records from being saved. Existing duplicate records
+already in D1 are not automatically deleted or merged.

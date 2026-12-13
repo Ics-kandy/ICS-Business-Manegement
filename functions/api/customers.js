@@ -50,12 +50,30 @@ export async function onRequest(context) {
     const nic = String(data.nic || "").trim();
     const phoneDigits = value => String(value || "").replace(/\D/g, "");
     try {
-      const duplicate = await env.DB.prepare(`SELECT id, customer_code, customer_name, contact_number, nic FROM customers
-        WHERE lower(trim(customer_name)) = lower(?)
-           OR replace(replace(replace(replace(replace(trim(contact_number), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ?
-           OR (? <> '' AND upper(trim(nic)) = upper(?))
-        ORDER BY id DESC LIMIT 1`).bind(name, phoneDigits(phone), nic, nic).first();
-      if (duplicate) return json({ error: "This customer was already added", duplicate }, 409);
+      // Strict duplicate prevention: block registration if ANY one of the
+      // customer's name, phone number, or NIC already exists.
+      const existingRows = await env.DB.prepare(
+        "SELECT id, customer_code, customer_name, contact_number, nic FROM customers"
+      ).all();
+      const normalizeName = value => String(value || "").trim().toLocaleLowerCase();
+      const normalizePhone = value => String(value || "").replace(/\\D/g, "");
+      const normalizeNic = value => String(value || "").replace(/\\s+/g, "").toUpperCase();
+      const duplicate = (existingRows.results || []).find(row =>
+        normalizeName(row.customer_name) === normalizeName(name) ||
+        (normalizePhone(phone) && normalizePhone(row.contact_number) === normalizePhone(phone)) ||
+        (normalizeNic(nic) && normalizeNic(row.nic) === normalizeNic(nic))
+      );
+      if (duplicate) {
+        const matched = [];
+        if (normalizeName(duplicate.customer_name) === normalizeName(name)) matched.push("Customer Name");
+        if (normalizePhone(phone) && normalizePhone(duplicate.contact_number) === normalizePhone(phone)) matched.push("Phone Number");
+        if (normalizeNic(nic) && normalizeNic(duplicate.nic) === normalizeNic(nic)) matched.push("NIC Number");
+        return json({
+          error: "This customer was already added. A matching Customer Name, Phone Number, or NIC already exists.",
+          duplicate,
+          matchedFields: matched
+        }, 409);
+      }
       const accessories = Array.isArray(data.accessories) ? data.accessories.map(x => String(x).slice(0, 100)).slice(0, 50) : [];
       const result = await env.DB.prepare(`INSERT INTO customers (
         customer_name, contact_number, second_phone, nic, business_type, subcategory,

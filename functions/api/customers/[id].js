@@ -8,7 +8,7 @@ export async function onRequest({ request, env, params }) {
       if (!customer) return json({ error: "Customer not found." }, 404);
       try { customer.accessories = JSON.parse(customer.accessories_json || "[]"); } catch { customer.accessories = []; }
       try {
-        const devices = await env.DB.prepare("SELECT id, brand, device_type, model, serial_number, created_at FROM customer_devices WHERE customer_id = ? ORDER BY id ASC").bind(customer.id).all();
+        const devices = await env.DB.prepare("SELECT id, brand, device_type, model, serial_number, job_status, created_at FROM customer_devices WHERE customer_id = ? ORDER BY id ASC").bind(customer.id).all();
         customer.devices = devices.results || [];
       } catch { customer.devices = []; }
       return json({ customer });
