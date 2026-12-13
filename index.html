@@ -71,6 +71,12 @@ body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;backg
 @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.main{padding:96px 14px 22px}.page-heading{align-items:flex-start;gap:12px;flex-direction:column}.middle-grid,.bottom-grid{grid-template-columns:1fr}.stats-grid{gap:10px}.stat-card{padding:14px}.monthly-chart{height:190px}.chart-bar-track{height:130px}}
 @media(max-width:420px){.stats-grid{grid-template-columns:1fr 1fr}.stat-card>strong{font-size:25px}.stat-top{font-size:12px}.panel{padding:14px}.quick-grid,.finance-cards{grid-template-columns:1fr}}
+
+/* Separate customer details tab */
+.customer-detail-page-heading{align-items:center}.customer-detail-top-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.customer-detail-top-actions button{min-height:40px;padding:0 15px;border-radius:9px;font-weight:700;cursor:pointer}.customer-detail-top-actions .btn-secondary{background:#fff;border:1px solid #c9d9eb;color:#14558f}.customer-detail-top-actions .btn-primary{background:#0875e8;border:1px solid #0875e8;color:#fff}
+.customer-summary-card,.customer-device-panel,.customer-job-panel,.selected-device-panel{background:#fff;border:1px solid #dce7f4;border-radius:15px;box-shadow:0 5px 18px rgba(20,55,95,.07)}.customer-summary-card{display:grid;grid-template-columns:100px minmax(0,1fr) minmax(220px,1fr);align-items:center;gap:18px;padding:20px 24px;margin-bottom:16px}.customer-summary-avatar{width:88px;height:88px;border-radius:50%;background:#eaf4ff;color:#0875e8;display:grid;place-items:center;font-size:42px}.customer-summary-main .customer-code-pill{display:inline-block;padding:5px 11px;border-radius:7px;background:#e6f2ff;color:#0759bd;font-weight:800;font-size:13px}.customer-summary-main h2{margin:8px 0 7px;color:#102f53;font-size:25px}.customer-status-pill,.device-status-pill,.job-status-pill{display:inline-block;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800;background:#d9f8e9;color:#087a42}.customer-summary-contact{border-left:1px solid #dce7f4;padding-left:28px;display:grid;gap:14px;color:#102f53;font-weight:700}.customer-summary-contact div{display:flex;align-items:center;gap:12px}.customer-summary-contact span{color:#0875e8;font-size:20px}.customer-detail-tabs{display:flex;gap:8px;margin:0 0 10px}.customer-detail-tab{border:1px solid #d6e4f4;background:#edf5ff;color:#123e68;border-radius:10px 10px 0 0;padding:13px 22px;font-weight:800;cursor:pointer}.customer-detail-tab.active{background:#0875e8;border-color:#0875e8;color:#fff}.customer-detail-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:14px;align-items:start}.customer-device-panel,.selected-device-panel,.customer-job-panel{padding:14px}.customer-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 12px;border-bottom:1px solid #e6eef8;margin-bottom:10px}.customer-panel-title h3{margin:0;color:#12365b;font-size:16px}.customer-panel-title .title-icon{color:#0875e8;font-size:21px;margin-right:8px}.customer-panel-title button{border:0;background:#0875e8;color:#fff;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}.customer-device-table{width:100%;border-collapse:collapse;min-width:590px;font-size:12px}.customer-device-table th{background:#eaf2fc;color:#173653;text-align:left;padding:10px}.customer-device-table td{padding:11px 10px;border-bottom:1px solid #e8eef5;color:#183b5b}.customer-device-table tr[data-device-row]{cursor:pointer}.customer-device-table tr[data-device-row]:hover,.customer-device-table tr[data-device-row].selected{background:#e5f2ff;outline:1px solid #1686ed;outline-offset:-1px}.customer-device-table-wrap{overflow:auto}.customer-device-empty{padding:20px;border:1px dashed #cbd9e8;border-radius:9px;color:#778ba1;background:#fbfdff;font-size:12px}.selected-device-card{display:flex;align-items:center;gap:12px;padding:13px;background:#f6faff;border:1px solid #e0eaf6;border-radius:10px;margin-bottom:14px}.selected-device-icon{width:55px;height:48px;display:grid;place-items:center;border-radius:8px;background:#e4f1ff;color:#0875e8;font-size:26px}.selected-device-card h4{margin:0 0 5px;color:#12365b;font-size:15px}.selected-device-card p{margin:0;color:#526a84;font-size:12px}.selected-device-card .device-status-pill{margin-left:auto;white-space:nowrap}.job-action-title{margin:0 0 10px;color:#12365b;font-size:14px}.job-action-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.job-action-buttons button{min-height:78px;border-radius:10px;padding:9px 7px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.job-action-buttons .job-quote{background:#e5f1ff;border:1px solid #1686ed;color:#0759bd}.job-action-buttons .job-invoice{background:#e6f8f0;border:1px solid #27a66d;color:#087a42}.job-action-buttons .job-edit{background:#fff3e4;border:1px solid #ed9b36;color:#a95b08}.job-action-buttons button span{font-size:21px}.customer-job-panel{margin-top:15px}.customer-jobs-empty{padding:15px;color:#778ba1;font-size:12px;background:#fbfdff;border:1px dashed #cbd9e8;border-radius:8px}.customer-edit-overlay{z-index:10000}
+@media(max-width:900px){.customer-summary-card{grid-template-columns:75px 1fr}.customer-summary-avatar{width:68px;height:68px}.customer-summary-contact{grid-column:1/-1;border-left:0;border-top:1px solid #e3edf7;padding:13px 0 0;display:flex;flex-wrap:wrap}.customer-detail-workspace{grid-template-columns:1fr}}
+@media(max-width:620px){.customer-detail-top-actions{justify-content:flex-start}.customer-detail-top-actions button{flex:1}.customer-summary-card{padding:14px;gap:10px}.customer-summary-main h2{font-size:20px}.customer-summary-contact{font-size:12px}.job-action-buttons{grid-template-columns:1fr}.job-action-buttons button{min-height:58px;flex-direction:row}.customer-detail-tab{flex:1;padding:11px 8px;font-size:12px}}
 </style>
 <style>
 /* style.css */
@@ -1053,6 +1059,14 @@ body.authenticated #appMain > .customer-panel {
 </section>
 <footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
 </template>
+<template id="tpl-customer-details">
+<div class="page-heading customer-detail-page-heading">
+  <div><p class="breadcrumb">⌂　Home　›　<a href="#customers" data-view="customers">Customers</a>　›　Customer Details</p><h1>Customer Details</h1><p class="subtitle">View customer information, registered devices and previous jobs.</p></div>
+  <div class="customer-detail-top-actions"><button type="button" class="btn-secondary" id="backToCustomers">← Back to Customers</button><button type="button" class="btn-secondary" id="editCustomerPage">✎ Edit Customer</button><button type="button" class="btn-primary" id="addCustomerDevice">＋ Add Device</button></div>
+</div>
+<div id="customerDetailPageContent"><p class="loading-note">Loading customer details…</p></div>
+<footer>© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
+</template>
 <template id="tpl-registration">
 <p class="crumb">
                 ⌂　Customers　›　New Customer / Repair
@@ -1568,8 +1582,8 @@ function renderCustomers() {
   if (!rows.length) { list.innerHTML = `<p class="loading-note">${q ? 'No matching customers found.' : 'No customer records yet. Select “Add Customer” to register the first customer.'}</p>`; detail.hidden = true; return; }
   if (!rows.some(c => keyOf(c) === selectedKey)) selectedKey = keyOf(rows[0]);
   list.innerHTML = rows.map(c => `<button type="button" class="customer-row ${keyOf(c) === selectedKey ? 'selected' : ''}" data-customer="${esc(keyOf(c))}"><span class="customer-avatar">♟</span><span class="customer-code"><strong>${esc(c.customer_code || `#${c.id}`)}</strong><span>Customer Record</span></span><span class="customer-name"><i>♙</i><b>${esc(c.customer_name || '—')}</b></span><span class="customer-phone"><i>☎</i>${esc(c.contact_number || '—')}</span><span class="view-details">◉　View Details</span><span class="row-arrow">›</span></button>`).join('');
-  list.querySelectorAll('[data-customer]').forEach(button => button.addEventListener('click', () => { selectedKey = button.dataset.customer; renderCustomers(); showCustomer(selectedKey); }));
-  showCustomer(selectedKey);
+  list.querySelectorAll('[data-customer]').forEach(button => button.addEventListener('click', () => { const target = `${location.pathname}#customer-details?customer=${encodeURIComponent(button.dataset.customer)}`; window.open(target, '_blank', 'noopener'); }));
+  detail.hidden = true;
 }
 function showCustomer(key) {
   const c = allCustomers.find(x => keyOf(x) === String(key));
@@ -1669,7 +1683,7 @@ async function loadCustomers() {
     allCustomers = data.customers || [];
     selectedKey = openCustomerId && allCustomers.some(c => keyOf(c) === String(openCustomerId)) ? String(openCustomerId) : (allCustomers.length ? keyOf(allCustomers[0]) : '');
     renderCustomers();
-    if (openCustomerId) { const target = detail; target.scrollIntoView({behavior:'smooth',block:'start'}); }
+    
     message.textContent = 'Customer records are loaded from the connected D1 database.';
   } catch (error) {
     list.innerHTML = `<p class="loading-note">Could not load customers: ${esc(error.message)}. Check the D1 binding and database migration.</p>`;
@@ -1680,6 +1694,69 @@ async function loadCustomers() {
 search.addEventListener('input', renderCustomers);
 loadCustomers();
 
+};
+
+window.initCustomerDetails = async function(customerId) {
+  const $ = id => document.getElementById(id);
+  const host = $('customerDetailPageContent');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const key = String(customerId || new URLSearchParams(location.hash.split('?')[1] || '').get('customer') || '');
+  $('year').textContent = new Date().getFullYear();
+  $('backToCustomers')?.addEventListener('click', () => window.INETNavigate('customers'));
+  if (!key) { host.innerHTML = '<p class="loading-note">Customer ID is missing. Return to Customers and select a customer.</p>'; return; }
+  let customer;
+  try {
+    const response = await fetch(`/api/customers/${encodeURIComponent(key)}`, {credentials:'same-origin',cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load customer details.');
+    customer = data.customer;
+  } catch (error) { host.innerHTML = `<p class="loading-note">${esc(error.message)}</p>`; return; }
+  const devices = Array.isArray(customer.devices) ? customer.devices : [];
+  if (!devices.length && [customer.brand, customer.product_type, customer.model, customer.serial_number].some(v => String(v || '').trim())) { devices.push({id:'legacy', brand:customer.brand||'', device_type:customer.product_type||'', model:customer.model||'', serial_number:customer.serial_number||''}); }
+  let selectedDeviceId = devices.length ? String(devices[0].id) : '';
+  const deviceSummary = d => [d.brand,d.device_type,d.model,d.serial_number ? `S/N: ${d.serial_number}` : ''].filter(Boolean).join(' · ');
+  const render = () => {
+    const selected = devices.find(d => String(d.id) === selectedDeviceId) || null;
+    const deviceTable = devices.length ? `<div class="customer-device-table-wrap"><table class="customer-device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>Serial Number</th><th>Status</th></tr></thead><tbody>${devices.map((d,i)=>`<tr data-device-row="${esc(d.id)}" class="${String(d.id)===selectedDeviceId?'selected':''}"><td>${i+1}</td><td>${esc(d.brand||'—')}</td><td>${esc(d.device_type||'—')}</td><td>${esc(d.model||'—')}</td><td>${esc(d.serial_number||'—')}</td><td><span class="device-status-pill">Registered</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="customer-device-empty">No device information was saved for this customer yet. Use “Add Device” to register a device.</div>';
+    const selectedCard = selected ? `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div><h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-action-buttons"><button type="button" class="job-quote"><span>▤</span>＋ Add Quotation<br/>For This Job</button><button type="button" class="job-invoice"><span>▧</span>＋ Add Invoice<br/>For This Job</button><button type="button" class="job-edit"><span>✎</span>Edit This Job</button></div>` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
+    host.innerHTML = `<section class="customer-summary-card"><div class="customer-summary-avatar">♟</div><div class="customer-summary-main"><span class="customer-code-pill">${esc(customer.customer_code||`#${customer.id}`)}</span><h2>${esc(customer.customer_name||'—')}</h2><span class="customer-status-pill">Active</span></div><div class="customer-summary-contact"><div><span>☎</span>${esc(customer.contact_number||'—')}</div><div><span>▤</span>NIC: ${esc(customer.nic||'N/A')}</div></div></section><div class="customer-detail-tabs"><button type="button" class="customer-detail-tab active" data-detail-tab="devices">▱　Devices (${devices.length})</button><button type="button" class="customer-detail-tab" data-detail-tab="jobs">⚒　Previous Jobs (0)</button></div><section class="customer-detail-workspace"><article class="customer-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Customer Devices</h3><button type="button" id="detailAddDevice">＋ Add Device</button></div>${deviceTable}</article><aside class="selected-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Selected Device</h3></div>${selectedCard}</aside></section><section class="customer-job-panel"><div class="customer-panel-title"><h3><span class="title-icon">⚒</span>Previous Jobs</h3></div><div class="customer-jobs-empty">The Repair Jobs module is not connected yet. Previous job records will appear here when that module is available.</div></section>`;
+    host.querySelectorAll('[data-device-row]').forEach(row => row.addEventListener('click',()=>{selectedDeviceId=String(row.dataset.deviceRow);render();}));
+    host.querySelectorAll('[data-detail-tab]').forEach(tab => tab.addEventListener('click',()=>{host.querySelectorAll('[data-detail-tab]').forEach(x=>x.classList.toggle('active',x===tab));const jobs=tab.dataset.detailTab==='jobs';host.querySelector('.customer-detail-workspace').hidden=jobs;(jobs?host.querySelector('.customer-job-panel'):host.querySelector('.customer-detail-workspace')).scrollIntoView({behavior:'smooth',block:'nearest'});}));
+    host.querySelector('.job-quote')?.addEventListener('click',()=>openDocument('quotations',selected));
+    host.querySelector('.job-invoice')?.addEventListener('click',()=>openDocument('invoices',selected));
+    host.querySelector('.job-edit')?.addEventListener('click',()=>editDevice(selected));
+    host.querySelector('#detailAddDevice')?.addEventListener('click',addDevice);
+  };
+  const openDocument = (view, device) => {
+    if (!device) return;
+    window.INET_SPA.jobContext = {customerCode:customer.customer_code, device:{brand:device.brand||'',deviceType:device.device_type||'',model:device.model||'',serialNumber:device.serial_number||''}};
+    window.INETNavigate(view, customer.customer_code || String(customer.id));
+  };
+  const addDevice = async () => {
+    const brand=prompt('Device Brand (e.g. HP, Dell):'); if(brand===null)return;
+    const deviceType=prompt('Device Type (e.g. Laptop, Desktop):'); if(deviceType===null)return;
+    const model=prompt('Device Model:'); if(model===null)return;
+    const serialNumber=prompt('Serial Number (optional):'); if(serialNumber===null)return;
+    if(![brand,deviceType,model,serialNumber].some(v=>String(v).trim()))return alert('Enter at least one device detail.');
+    try{const r=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not add device.');const fresh=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));selectedDeviceId=String(devices.at(-1)?.id||'');render();}catch(e){alert(e.message);}
+  };
+  const editDevice = async device => {
+    if(!device)return;
+    if (device.id === 'legacy') { alert('This older device is stored in the original customer record. Please use Edit Customer for now; newly added devices can be edited here.'); return; }
+    const brand=prompt('Edit Device Brand:',device.brand||'');if(brand===null)return;
+    const deviceType=prompt('Edit Device Type:',device.device_type||'');if(deviceType===null)return;
+    const model=prompt('Edit Device Model:',device.model||'');if(model===null)return;
+    const serialNumber=prompt('Edit Serial Number:',device.serial_number||'');if(serialNumber===null)return;
+    try{const r=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:device.id,brand,deviceType,model,serialNumber})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not update device.');const fresh=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));render();}catch(e){alert(e.message);}
+  };
+  $('editCustomerPage')?.addEventListener('click',()=>{
+    const name=prompt('Customer Name:',customer.customer_name||'');if(name===null)return;
+    const phone=prompt('Phone Number:',customer.contact_number||'');if(phone===null)return;
+    const nic=prompt('NIC Number:',customer.nic||'');if(nic===null)return;
+    fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:name,contactNumber:phone,nic})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Update failed');customer=d.customer;render();}).catch(e=>alert(e.message));
+  });
+  $('addCustomerDevice')?.addEventListener('click',addDevice);
+  render();
 };
 
 window.initRegistration = function() {
@@ -1896,8 +1973,15 @@ async function loadCustomers() {
     $("customerStatus").textContent = `Loaded ${customers.length} customer record(s) from D1.`;
     const initial = window.INET_SPA?.customerId || new URLSearchParams(location.search).get("customer");
     if (initial) {
-      const c = customers.find(x => x.customer_code === initial);
-      if (c) { $("customerSearch").value = c.customer_code; syncCustomer(); }
+      const c = customers.find(x => x.customer_code === initial || String(x.id) === String(initial));
+      if (c) { $("customerSearch").value = c.customer_code || c.customer_name; syncCustomer(); }
+    }
+    const jobContext = window.INET_SPA?.jobContext;
+    if (jobContext?.device && (!jobContext.customerCode || jobContext.customerCode === initial)) {
+      const d = jobContext.device;
+      const description = [d.brand, d.deviceType, d.model, d.serialNumber ? `S/N ${d.serialNumber}` : ''].filter(Boolean).join(' ');
+      if (description) { items[0].description = description; renderItems(); }
+      window.INET_SPA.jobContext = null;
     }
   } catch (error) {
     $("customerStatus").textContent = `Could not load customers: ${error.message}. You can still enter customer details manually.`;
@@ -2047,8 +2131,15 @@ async function loadCustomers() {
     $("customerStatus").textContent = `Loaded ${customers.length} customer record(s) from D1.`;
     const initial = window.INET_SPA?.customerId || new URLSearchParams(location.search).get("customer");
     if (initial) {
-      const c = customers.find(x => x.customer_code === initial);
-      if (c) { $("customerSearch").value = c.customer_code; syncCustomer(); }
+      const c = customers.find(x => x.customer_code === initial || String(x.id) === String(initial));
+      if (c) { $("customerSearch").value = c.customer_code || c.customer_name; syncCustomer(); }
+    }
+    const jobContext = window.INET_SPA?.jobContext;
+    if (jobContext?.device && (!jobContext.customerCode || jobContext.customerCode === initial)) {
+      const d = jobContext.device;
+      const description = [d.brand, d.deviceType, d.model, d.serialNumber ? `S/N ${d.serialNumber}` : ''].filter(Boolean).join(' ');
+      if (description) { items[0].description = description; renderItems(); }
+      window.INET_SPA.jobContext = null;
     }
   } catch (error) {
     $("customerStatus").textContent = `Could not load customers: ${error.message}. You can still enter customer details manually.`;
@@ -2160,42 +2251,30 @@ renderItems(); syncPrintDetails(); loadCustomers();
 
 
 (function(){
-  const allowed = new Set(["dashboard","customers","registration","quotations","invoices","inventory"]);
+  const allowed = new Set(["dashboard","customers","customer-details","registration","quotations","invoices","inventory"]);
   const app = document.getElementById("appMain");
   const navLinks = [...document.querySelectorAll(".sidebar nav a[data-view]")];
-  const state = window.INET_SPA = { customerId: null, currentView: "dashboard" };
-  function setActive(view){ navLinks.forEach(a => a.classList.toggle("active", a.dataset.view === view)); }
+  const state = window.INET_SPA = { customerId: null, currentView: "dashboard", jobContext: null };
+  function setActive(view){ navLinks.forEach(a => a.classList.toggle("active", view === "customer-details" ? a.dataset.view === "customers" : a.dataset.view === view)); }
   function initShared(){
-    const accountButton=document.getElementById("accountButton");
-    const accountMenu=document.getElementById("accountMenu");
-    if(accountButton && accountMenu && !accountButton.dataset.bound){
-      accountButton.dataset.bound="1";
-      accountButton.addEventListener("click",e=>{e.stopPropagation();accountMenu.classList.toggle("open");});
-      document.addEventListener("click",e=>{if(!e.target.closest(".account-wrap"))accountMenu.classList.remove("open");});
-    }
-    document.querySelectorAll(".logout").forEach(btn=>{
-      if(btn.dataset.bound)return; btn.dataset.bound="1";
-      btn.addEventListener("click",async()=>{btn.disabled=true;try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});}finally{location.replace("/");}});
-    });
+    const accountButton=document.getElementById("accountButton"); const accountMenu=document.getElementById("accountMenu");
+    if(accountButton && accountMenu && !accountButton.dataset.bound){accountButton.dataset.bound="1";accountButton.addEventListener("click",e=>{e.stopPropagation();accountMenu.classList.toggle("open");});document.addEventListener("click",e=>{if(!e.target.closest(".account-wrap"))accountMenu.classList.remove("open");});}
+    document.querySelectorAll(".logout").forEach(btn=>{if(btn.dataset.bound)return;btn.dataset.bound="1";btn.addEventListener("click",async()=>{btn.disabled=true;try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});}finally{location.replace("/");}});});
   }
+  function parseHash(){const raw=location.hash.slice(1)||"dashboard";const [view,query=""]=raw.split("?");const params=new URLSearchParams(query);return {view,customerId:params.get("customer")};}
   function render(view,customerId=null,updateHash=true){
     if(!allowed.has(view))view="dashboard";
-    const tpl=document.getElementById("tpl-"+view); if(!tpl)return;
-    state.currentView=view; state.customerId=customerId; app.innerHTML=""; app.appendChild(tpl.content.cloneNode(true));
-    setActive(view); initShared();
-    if(updateHash && location.hash!=="#"+view)history.pushState({view,customerId},"","#"+view);
-    const init={dashboard:window.initDashboard,customers:window.initCustomers,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
+    const tpl=document.getElementById("tpl-"+view);if(!tpl)return;
+    state.currentView=view;state.customerId=customerId;app.innerHTML="";app.appendChild(tpl.content.cloneNode(true));setActive(view);initShared();
+    if(updateHash){const hash=view+(customerId&&view==="customer-details"?"?customer="+encodeURIComponent(customerId):"");if(location.hash!=="#"+hash)history.pushState({view,customerId},"","#"+hash);}
+    const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
     if(typeof init==="function")init(customerId);
   }
-  window.INETNavigate = (view, customerId = null) => render(view, customerId);
-  document.addEventListener("click",e=>{
-    const trigger=e.target.closest("[data-view]"); if(!trigger)return;
-    const view=trigger.dataset.view; if(!allowed.has(view))return;
-    e.preventDefault(); render(view,trigger.dataset.customerId||null);
-  });
-  window.addEventListener("popstate",()=>render(location.hash.slice(1)||"dashboard",null,false));
-  render(location.hash.slice(1)||"dashboard",null,false);
-})();
+  window.INETNavigate=(view,customerId=null)=>render(view,customerId);
+  document.addEventListener("click",e=>{const trigger=e.target.closest("[data-view]");if(!trigger)return;const view=trigger.dataset.view;if(!allowed.has(view))return;e.preventDefault();render(view,trigger.dataset.customerId||null);});
+  window.addEventListener("popstate",()=>{const parsed=parseHash();render(parsed.view,parsed.customerId,false);});
+  render(...(()=>{const p=parseHash();return [p.view,p.customerId,false];})());
+})();;
 
 </script><script>
 (async function(){

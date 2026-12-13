@@ -19,3 +19,13 @@ DASHBOARD / CUSTOMER CORRECTIONS
 - Duplicate customer check: Name / Phone / NIC එකක් හෝ ගැළපුණොත් save කිරීම නවතා warning පෙන්වයි.
 - Add a New Device සඳහා customer-devices-migration.sql එක D1 වෙත එක් වරක් apply කරන්න.
 - Edit Repair Job button එක දැනට Repair Jobs module සම්බන්ධ නොමැති බව දන්වයි; Repair Jobs module එක පසුව සම්බන්ධ කළ යුතුය.
+
+
+CUSTOMER DETAILS PAGE UPDATE
+- Clicking a customer row or View Details opens that customer in a separate browser tab.
+- The separate page shows a compact customer summary, device list, selected-device actions, and previous-jobs area.
+- Selecting a device shows Add Quotation For This Job, Add Invoice For This Job, and Edit This Job.
+- Quotation and invoice actions prefill the customer and add the selected device description as the first line item.
+- Edit This Job updates the selected device record in customer_devices.
+- No new SQL migration is required for this update. The existing customer-devices-migration.sql must already have been applied for device features.
+- Previous Jobs is informational only because a Repair Jobs database module/table is not included in this version.
