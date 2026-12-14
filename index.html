@@ -1004,6 +1004,59 @@ body.authenticated #appMain > .customer-panel {
 .previous-job-open{border:1px solid #c7dced;background:#eef6ff;color:#145b91;border-radius:7px;padding:7px 11px;font-weight:700;cursor:pointer}
 .previous-job-open:hover{background:#dceeff}
 .customer-job-panel[hidden]{display:none!important}
+
+/* FINAL: print ONLY the Product Collection Receipt when its print button is used */
+@media print {
+  @page { size: A5 landscape; margin: 7mm; }
+  html, body {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  /* Keep the receipt's SPA ancestors printable; hide their contents instead. */
+  body.receipt-print-mode > * {
+    display: block !important;
+    visibility: hidden !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.receipt-print-mode #receipt,
+  body.receipt-print-mode #receipt * {
+    visibility: visible !important;
+  }
+  body.receipt-print-mode #receipt {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #142b43 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.receipt-print-mode #receipt .receipt-section,
+  body.receipt-print-mode #receipt .receipt-terms,
+  body.receipt-print-mode #receipt .receipt-sign {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
 </style></head><body>
 <div id="inetLoginOverlay"><main class="login-page">
   <header class="login-brand">
