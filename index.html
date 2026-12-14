@@ -1620,7 +1620,7 @@ async function loadDashboardCustomers() {
     renderMonthlyCustomers(data.customers || []);
     if (!data.customers?.length) { rows.innerHTML = '<tr><td colspan="4">No customer records have been saved yet.</td></tr>'; return; }
     rows.innerHTML = data.customers.slice(0, 5).map(c => `<tr class="recent-customer-row" role="button" tabindex="0" data-customer-id="${esc(c.customer_code || c.id)}" title="Open customer details"><td><b>Customer registered</b><small>${esc(c.customer_name)}</small></td><td>${esc(c.customer_code)}</td><td>${c.created_at ? new Date(c.created_at).toLocaleString() : "—"}</td><td><span class="pill green">Registered</span></td></tr>`).join("");
-    rows.querySelectorAll(".recent-customer-row").forEach(row => { const open = () => window.INETNavigate && window.INETNavigate("customers", row.dataset.customerId); row.addEventListener("click", open); row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }); });
+    rows.querySelectorAll(".recent-customer-row").forEach(row => { const open = () => window.INETNavigate && window.INETNavigate("customer-details", row.dataset.customerId); row.addEventListener("click", open); row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }); });
   } catch (error) {
     $("totalCustomers").textContent = "—";
     rows.innerHTML = `<tr><td colspan="4">Could not load database records: ${esc(error.message)}</td></tr>`;
@@ -1651,9 +1651,7 @@ function renderCustomers() {
   if (!rows.some(c => keyOf(c) === selectedKey)) selectedKey = keyOf(rows[0]);
   list.innerHTML = rows.map(c => `<button type="button" class="customer-row ${keyOf(c) === selectedKey ? 'selected' : ''}" data-customer="${esc(keyOf(c))}"><span class="customer-avatar">♟</span><span class="customer-code"><strong>${esc(c.customer_code || `#${c.id}`)}</strong><span>Customer Record</span></span><span class="customer-name"><i>♙</i><b>${esc(c.customer_name || '—')}</b></span><span class="customer-phone"><i>☎</i>${esc(c.contact_number || '—')}</span><span class="view-details">◉　View Details</span><span class="row-arrow">›</span></button>`).join('');
   list.querySelectorAll('[data-customer]').forEach(button => button.addEventListener('click', () => {
-    selectedKey = button.dataset.customer;
-    renderCustomers();
-    showCustomer(selectedKey);
+    if (window.INETNavigate) window.INETNavigate('customer-details', button.dataset.customer);
   }));
   detail.hidden = true;
 }
@@ -1774,7 +1772,6 @@ async function loadCustomers() {
     allCustomers = data.customers || [];
     selectedKey = openCustomerId && allCustomers.some(c => keyOf(c) === String(openCustomerId)) ? String(openCustomerId) : (allCustomers.length ? keyOf(allCustomers[0]) : '');
     renderCustomers();
-    if (openCustomerId && selectedKey) showCustomer(selectedKey);
     
     message.textContent = 'Customer records are loaded from the connected D1 database.';
   } catch (error) {
