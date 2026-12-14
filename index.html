@@ -1564,7 +1564,45 @@ body.authenticated #appMain > .customer-panel {
 <div class="invoice-actions-bottom no-print"><p id="invoiceStatus" role="status">Select a customer and enter invoice items.</p><div><button class="save" id="saveInvoice" type="button">Save Invoice</button><button class="outline" id="clearInvoice" type="button">Clear</button><button class="save" id="printInvoice" type="button">Print Invoice</button></div></div>
 <footer class="no-print">© <span id="year"></span> INET COMPUTER SYSTEMS · Business Management System</footer>
 </template>
-<template id="tpl-inventory"><div class="page-heading"><div><p class="breadcrumb">⌂　Home　›　Inventory</p><h1>Inventory</h1><p class="subtitle">Inventory section is reserved for the next development step.</p></div></div><section class="panel" style="padding:24px"><h2>Inventory</h2><p>This section is included in the single-page application. Inventory records and actions have not yet been connected.</p></section></template>
+<template id="tpl-inventory">
+<style>
+.inv-page{display:grid;gap:20px;color:var(--text,#202735)}
+.inv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.inv-head h1{margin:3px 0 5px;font-size:27px}.inv-head p{margin:0;color:var(--muted,#718096);font-size:13px}
+.inv-actions{display:flex;gap:9px;flex-wrap:wrap}.inv-btn{border:1px solid #d9bd70;background:#fffaf0;color:#6e5010;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.inv-btn.primary{background:#b88a24;color:white;border-color:#b88a24}
+.inv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.inv-stat,.inv-panel{background:var(--card,#fff);border:1px solid var(--line,#e7eaf0);border-radius:13px;padding:17px;box-shadow:0 3px 12px rgba(20,30,50,.035)}
+.inv-stat-top{display:flex;justify-content:space-between;align-items:center;color:#6f7785;font-size:12px}.inv-stat strong{display:block;font-size:26px;margin:9px 0 3px;color:var(--text,#202735)}.inv-stat small{color:#8992a0;font-size:11px}.inv-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fbf3df;color:#a47716;font-size:17px}
+.inv-content{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.85fr);gap:15px}.inv-panel h3{margin:0 0 14px;font-size:15px}.inv-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.inv-shortcut{border:1px solid var(--line,#e7eaf0);border-radius:10px;padding:14px 10px;text-align:left;background:var(--card,#fff);color:var(--text,#202735);font-weight:700;min-height:82px}.inv-shortcut span{display:block;font-size:19px;color:#b18420;margin-bottom:8px}.inv-alert{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#edf0f4);font-size:12px}.inv-alert:last-child{border:0}.inv-alert b{color:#b47713}.inv-table-wrap{overflow:auto}.inv-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}.inv-table th,.inv-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line,#edf0f4)}.inv-table th{color:#7b8492;font-weight:700;background:var(--soft,#fafbfc)}.inv-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#e9f7ef;color:#23804c}.inv-pill.low{background:#fff2df;color:#a7670d}.inv-search{width:min(260px,100%);border:1px solid var(--line,#dfe3e9);border-radius:8px;padding:9px 11px;background:var(--card,#fff);color:var(--text,#202735)}
+@media(max-width:900px){.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-content{grid-template-columns:1fr}}
+@media(max-width:520px){.inv-stats{gap:8px}.inv-stat{padding:12px}.inv-stat strong{font-size:22px}.inv-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-head h1{font-size:23px}}
+</style>
+<div class="inv-page">
+ <div class="inv-head"><div><p class="breadcrumb">⌂　Home　›　Inventory</p><h1>Inventory Management</h1><p>Manage products, stock levels and inventory activity.</p></div><div class="inv-actions"><button class="inv-btn" type="button">＋ Add Product</button><button class="inv-btn primary" type="button">＋ Stock Receiving</button></div></div>
+ <section class="inv-stats">
+  <article class="inv-stat"><div class="inv-stat-top">Total Products <span class="inv-icon">▣</span></div><strong>248</strong><small>Registered products</small></article>
+  <article class="inv-stat"><div class="inv-stat-top">Available Stock <span class="inv-icon">▦</span></div><strong>1,245</strong><small>Total quantity on hand</small></article>
+  <article class="inv-stat"><div class="inv-stat-top">Low Stock Items <span class="inv-icon">⚠</span></div><strong>12</strong><small>Products need restocking</small></article>
+  <article class="inv-stat"><div class="inv-stat-top">Stock Value <span class="inv-icon">Rs.</span></div><strong>485,000</strong><small>Estimated inventory value</small></article>
+ </section>
+ <div class="inv-content">
+  <section class="inv-panel"><h3>Inventory Actions</h3><div class="inv-shortcuts"><button class="inv-shortcut" type="button"><span>＋</span>Add Product</button><button class="inv-shortcut" type="button"><span>▤</span>Product Categories</button><button class="inv-shortcut" type="button"><span>⇧</span>Stock Receiving</button><button class="inv-shortcut" type="button"><span>⇄</span>Stock Adjustment</button><button class="inv-shortcut" type="button"><span>▥</span>Serial Numbers</button><button class="inv-shortcut" type="button"><span>▧</span>Stock Reports</button></div></section>
+  <section class="inv-panel"><h3>Stock Alerts</h3><div class="inv-alert"><span>Low stock products</span><b>12 items</b></div><div class="inv-alert"><span>Out of stock</span><b>3 items</b></div><div class="inv-alert"><span>Pending stock checks</span><b>2 items</b></div><p style="font-size:11px;color:#8992a0;margin:13px 0 0">Alerts will update when live inventory records are connected.</p></section>
+ </div>
+ <section class="inv-panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px"><h3 style="margin:0">Recent Products</h3><input class="inv-search" id="invDesignSearch" type="search" placeholder="Search products..."></div><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product Name</th><th>Product Code</th><th>Category</th><th>Quantity</th><th>Stock Status</th></tr></thead><tbody id="invDesignRows"><tr><td>SSD 256GB</td><td>SSD-001</td><td>Storage</td><td>15</td><td><span class="inv-pill">In Stock</span></td></tr><tr><td>DDR4 RAM 8GB</td><td>RAM-002</td><td>Memory</td><td>8</td><td><span class="inv-pill">In Stock</span></td></tr><tr><td>Laptop Charger</td><td>CHG-003</td><td>Accessories</td><td>3</td><td><span class="inv-pill low">Low Stock</span></td></tr><tr><td>HDMI Cable</td><td>CBL-004</td><td>Cables</td><td>0</td><td><span class="inv-pill low">Out of Stock</span></td></tr></tbody></table></div><p style="font-size:11px;color:#8992a0;margin:12px 0 0">Design preview with sample records. Live stock data and actions are not connected yet.</p></section>
+</div>
+</template>
+<script>
+/* Inventory design preview: client-side sample row filter only. */
+(() => {
+ const originalAddEvent = window.INETInventoryDesignInit;
+ window.INETInventoryDesignInit = function(){
+  const input=document.getElementById('invDesignSearch');
+  const rows=document.querySelectorAll('#invDesignRows tr');
+  if(input) input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();rows.forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
+  if(typeof originalAddEvent==='function') originalAddEvent();
+ };
+})();
+</script>
 <script>
 /* login.js */
 (() => {
@@ -2592,6 +2630,7 @@ renderItems(); syncPrintDetails(); loadCustomers();
     const tpl=document.getElementById("tpl-"+view);if(!tpl)return;
     state.currentView=view;state.customerId=customerId;app.innerHTML="";app.appendChild(tpl.content.cloneNode(true));setActive(view);initShared();
     if(updateHash){const hash=view+(customerId&&view==="customer-details"?"?customer="+encodeURIComponent(customerId):"");if(location.hash!=="#"+hash)history.pushState({view,customerId},"","#"+hash);}
+    if(view==="inventory" && typeof window.INETInventoryDesignInit==="function") window.INETInventoryDesignInit();
     const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
     if(typeof init==="function")init(customerId);
   }
