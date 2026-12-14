@@ -51,3 +51,30 @@ and surrounding spaces, phone formatting characters, and NIC letter case/spaces.
 The API returns HTTP 409 and the message "This customer was already added".
 This prevents duplicate records from being saved. Existing duplicate records
 already in D1 are not automatically deleted or merged.
+
+INVENTORY MODULE – D1 API CONNECTION (NEW IN V39)
+-------------------------------------------------
+Inventory placeholder එක වෙනුවට live D1 Inventory module එකක් එක් කර ඇත.
+
+1. Cloudflare Dashboard > Workers & Pages > D1 > ඔබගේ දැනට භාවිතා කරන database එක තෝරන්න.
+2. Console එකේ inventory-migration.sql file එකේ SQL එක සම්පූර්ණයෙන් එක් වරක් run කරන්න.
+3. දැනට ඇති D1 binding නම DB ලෙසම තබන්න. අලුත් database එකක් හෝ binding එකක් සාදන්න එපා.
+4. ZIP එක extract කර සියලු files GitHub repository root එකට upload/commit කර deploy කරන්න.
+5. Login වී Inventory වෙත යන්න. Add Product මගින් product එකක් සහ opening stock එකක් save කරන්න.
+6. Stock Receiving මගින් දැනට ඇති product එකකට ලැබුණු stock ප්‍රමාණය එක් කරන්න.
+
+Inventory API endpoints:
+- GET /api/inventory                 – D1 statistics සහ product list
+- POST /api/inventory/products       – Add product + optional opening stock
+- POST /api/inventory/stock          – Receive stock for an existing product
+
+Product fields: Product Name, Category, Brand, Model/Variant, Unit, Cost Price,
+Selling Price, Opening Stock සහ Low Stock Alert Level.
+
+Stock movements OPENING / RECEIVE ලෙස සටහන් වේ. Stock value එක Cost Price ×
+Available Quantity ලෙස ගණනය වේ. Stock receiving විට product එකේ Cost Price
+අලුත් received unit cost එකට update වේ; පෙර stock movements වෙනස් නොවේ.
+
+IMPORTANT: inventory-migration.sql එක පමණක් අලුත් migration එකයි. එය එකම D1
+Database එකට එක් වරක් පමණක් run කරන්න. Existing customer/auth/document tables
+වෙනස් නොකරයි. DB binding සහ SESSION_SECRET වෙනස් නොකරන්න.
