@@ -78,3 +78,25 @@ Available Quantity ලෙස ගණනය වේ. Stock receiving විට prod
 IMPORTANT: inventory-migration.sql එක පමණක් අලුත් migration එකයි. එය එකම D1
 Database එකට එක් වරක් පමණක් run කරන්න. Existing customer/auth/document tables
 වෙනස් නොකරයි. DB binding සහ SESSION_SECRET වෙනස් නොකරන්න.
+
+SETTINGS MODULE – CLOUDFLARE D1 CONNECTION (NEW)
+------------------------------------------------
+Settings data දැන් browser localStorage වෙනුවට දැනට භාවිතා කරන D1 database එකේ app_settings table එකට save/load වේ.
+
+1. Cloudflare Dashboard > Workers & Pages > D1 වෙත යන්න.
+2. දැනට INET System එක භාවිතා කරන D1 database එකම තෝරන්න (අලුත් database එකක් සාදන්න එපා).
+3. settings-migration.sql file එකේ SQL එක සම්පූර්ණයෙන් එක් වරක් පමණක් Run කරන්න.
+4. දැනට තිබෙන D1 binding නම DB ලෙසම තබන්න.
+5. ZIP එක Extract කර සියලු files GitHub repository root එකට upload/commit කර Cloudflare Pages deploy කරන්න.
+6. Login වී Settings වෙත ගොස් Business Profile, General Settings, Payment Methods සහ Theme save කර පරීක්ෂා කරන්න.
+
+API:
+- GET /api/settings  – D1 settings load කිරීම
+- PUT /api/settings  – Settings D1 වෙත save කිරීම
+
+සටහන්:
+- Settings API එක දැනට ඇති authentication middleware යටතේ ආරක්ෂා කර ඇත.
+- Business profile, logo, general preferences, payment methods සහ theme D1 තුළ save වේ.
+- User Management තවම informational only වේ; මෙය user accounts/permissions වෙනස් නොකරයි.
+- Backup & Restore මෙම update එකට ඇතුළත් නොවේ.
+- settings-migration.sql එක එකම D1 database එකට එක් වරක් පමණක් run කරන්න.

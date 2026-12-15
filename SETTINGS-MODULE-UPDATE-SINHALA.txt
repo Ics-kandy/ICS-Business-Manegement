@@ -1,0 +1,23 @@
+INET SETTINGS MODULE - VERSION 41
+
+Added to the main navigation:
+- Settings page route and active menu state
+- Business Profile (business name, phone, email, logo preview/upload)
+- User Management role overview (informational only; no inactive Add/Edit controls)
+- General Settings (currency, date format, language)
+- Payment Methods (Cash, Bank Transfer, Card, Cheque, Bank Payment shared method)
+- Change Theme (Blue + White default, Ocean Blue, Dark Mode, Emerald, Purple, Teal)
+- Restore Default Theme button
+- System Information
+
+Current functionality/storage:
+- Basic settings and selected theme are saved in this browser's localStorage.
+- Theme selection is applied across the application shell and selected module surfaces, and is restored on page load.
+- Business profile logo is stored locally as an image data URL (maximum 1.5 MB).
+- User management is informational only in this UI version. Actual user CRUD/permissions require the authentication API.
+- Settings are not yet synchronized through Cloudflare D1/API across devices/users.
+- Database Backup & Restore is intentionally not shown until its real API functionality is implemented.
+
+Validation performed:
+- ZIP integrity check
+- Inline JavaScript syntax checks with Node.js
