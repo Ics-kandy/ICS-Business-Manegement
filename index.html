@@ -1109,10 +1109,8 @@ body.authenticated #appMain > .customer-panel {
 <a href="#quotations" data-view="quotations"><span>▤</span> Quotations</a>
 <a href="#invoices" data-view="invoices"><span>▧</span> Invoices</a>
 <a href="#inventory" data-view="inventory"><span>⬡</span> Inventory</a>
-<a href="#purchases" data-view="purchases"><span>🛒</span> Purchases</a>
-<a href="#"><span>▣</span> Payments &amp; Income</a>
-<a href="#"><span>▥</span> Finance</a>
-<a href="#"><span>▧</span> Reports</a>
+<a href="#"><span>🛒</span> Purchases</a>
+<a href="#payments-income" data-view="payments-income"><span>▣</span> Payments &amp; Income</a>
 <a href="#"><span>⚙</span> Settings</a>
 </nav>
 <div class="sidebar-footer">INET COMPUTER SYSTEMS<br/><small>Management Portal</small></div>
@@ -1603,148 +1601,6 @@ body.authenticated #appMain > .customer-panel {
  <div class="inv-modal-actions"><button class="inv-btn" type="button" data-inv-close="detail">Close</button><button class="inv-btn" type="button" id="invDetailEdit">Edit Product</button><button class="inv-btn" type="button" id="invDetailIssue">Stock Issue</button><button class="inv-btn" type="button" id="invDetailAdjust">Adjust Stock</button><button class="inv-btn primary" type="button" id="invDetailReceive">＋ Receive Stock</button></div>
 </div></div>
 </template>
-
-<style>
-/* Purchases module — Blue + White UI */
-.purchase-page{color:#183653}
-.purchase-page .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
-.purchase-page .page-heading h1{margin:4px 0;color:#102b4c;font-size:28px;font-weight:800}
-.purchase-page .subtitle{margin:0;color:#7188a4}
-.purchase-page .purchase-actions{display:flex;gap:9px;flex-wrap:wrap}
-.purchase-page button,.purchase-page input,.purchase-page select,.purchase-page textarea{font:inherit}
-.purchase-page button{cursor:pointer}
-.purchase-btn{border:1px solid #0875e8;background:#0875e8;color:white;border-radius:9px;padding:10px 15px;font-weight:750;box-shadow:0 3px 8px #0875e822}
-.purchase-btn:hover{background:#075fc1}
-.purchase-btn.secondary{background:#fff;color:#14558f;border-color:#cbdcf0;box-shadow:none}
-.purchase-btn.danger{background:#dc4545;border-color:#dc4545}
-.purchase-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.purchase-stat{background:#fff;border:1px solid #dfebf7;border-radius:14px;padding:17px 18px;box-shadow:0 5px 16px #123b640c;min-width:0}
-.purchase-stat span{display:block;color:#7188a4;font-size:12px;font-weight:700}
-.purchase-stat strong{display:block;margin-top:8px;color:#102b4c;font-size:25px;font-weight:850;overflow-wrap:anywhere}
-.purchase-stat.blue{border-left:4px solid #1685f8}.purchase-stat.green{border-left:4px solid #19a76a}.purchase-stat.orange{border-left:4px solid #f2a11c}.purchase-stat.purple{border-left:4px solid #8b6ce8}
-.purchase-panel{background:#fff;border:1px solid #dfe9f5;border-radius:14px;box-shadow:0 5px 17px #123b6410;padding:17px;margin-bottom:16px}
-.purchase-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
-.purchase-panel-head h2{margin:0;color:#102b4c;font-size:17px}
-.purchase-panel-head p{margin:4px 0 0;color:#8295aa;font-size:12px}
-.purchase-tabs{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
-.purchase-tab{border:1px solid #d5e3f2;background:#f4f8fd;color:#315675;padding:9px 14px;border-radius:9px;font-weight:750}
-.purchase-tab.active{background:#0875e8;border-color:#0875e8;color:#fff}
-.purchase-table-wrap{width:100%;overflow:auto}
-.purchase-table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}
-.purchase-table th{background:#eaf2fc;color:#294766;text-align:left;padding:11px 10px;white-space:nowrap}
-.purchase-table td{padding:11px 10px;border-bottom:1px solid #e8eef5;color:#23435f}
-.purchase-table tbody tr:hover{background:#f5f9ff}
-.purchase-pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#e8f1fb;color:#315675}
-.purchase-pill.paid,.purchase-pill.received{background:#dff7eb;color:#087a42}
-.purchase-pill.partial{background:#fff1d9;color:#a86400}
-.purchase-pill.unpaid,.purchase-pill.pending{background:#ffe5e5;color:#b52b2b}
-.purchase-row-actions{display:flex;gap:6px}
-.purchase-row-actions button{border:1px solid #d6e4f3;background:#fff;color:#1765b1;border-radius:6px;padding:5px 8px;font-weight:700}
-.purchase-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.purchase-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.purchase-field label{font-size:12px;font-weight:750;color:#365875}
-.purchase-field input,.purchase-field select,.purchase-field textarea{width:100%;min-height:40px;border:1px solid #cbd9e8;border-radius:8px;padding:9px 10px;background:#fff;color:#173653;outline:none}
-.purchase-field input:focus,.purchase-field select:focus,.purchase-field textarea:focus{border-color:#1685f8;box-shadow:0 0 0 3px #1685f81c}
-.purchase-field textarea{min-height:65px;resize:vertical}
-.purchase-wide{grid-column:1/-1}
-.purchase-items-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,.8fr);gap:14px;align-items:start;margin-top:14px}
-.purchase-item-inputs{display:grid;grid-template-columns:minmax(150px,2fr) minmax(65px,.6fr) minmax(110px,1fr) 36px;gap:7px;align-items:center;margin-bottom:8px}
-.purchase-item-inputs input{width:100%;min-width:0;height:38px;border:1px solid #cbd9e8;border-radius:7px;padding:7px 8px;color:#173653}
-.purchase-item-inputs .remove-item{height:36px;border:1px solid #f2c7c7;background:#fff0f0;color:#c33;border-radius:7px}
-.purchase-summary{background:#f4f8fd;border:1px solid #dce8f5;border-radius:10px;padding:13px}
-.purchase-summary-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;color:#506b85;font-size:12px}
-.purchase-summary-line strong{color:#173653}
-.purchase-summary-line.total{border-top:1px solid #d5e3f2;margin-top:5px;padding-top:12px;font-size:15px;font-weight:850}
-.purchase-form-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
-.purchase-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.purchase-detail-box{padding:12px;background:#f6faff;border:1px solid #e0eaf6;border-radius:9px}
-.purchase-detail-box small{display:block;color:#7890a8;font-size:11px}
-.purchase-detail-box strong{display:block;color:#173653;margin-top:5px;font-size:13px;overflow-wrap:anywhere}
-.purchase-filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(3,minmax(130px,1fr));gap:9px;margin-bottom:12px}
-.purchase-filters input,.purchase-filters select{height:39px;border:1px solid #cbd9e8;border-radius:8px;padding:8px 10px;color:#173653;background:#fff;min-width:0}
-.purchase-note{font-size:11px;color:#7b8fa7;margin:10px 0 0}
-.purchase-empty{text-align:center;padding:30px 12px;color:#8193a8;border:1px dashed #cbd9e8;border-radius:9px;background:#fbfdff}
-.purchase-hidden{display:none!important}
-.purchase-toast{position:fixed;right:20px;bottom:20px;z-index:10050;background:#123e68;color:#fff;padding:12px 16px;border-radius:9px;box-shadow:0 8px 24px #123b6433;font-size:13px}
-@media(max-width:900px){.purchase-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-items-layout{grid-template-columns:1fr}.purchase-filters{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.purchase-page .page-heading{align-items:flex-start;flex-direction:column}.purchase-stats{gap:9px}.purchase-stat{padding:13px}.purchase-stat strong{font-size:21px}.purchase-panel{padding:13px}.purchase-form-grid{grid-template-columns:1fr 1fr}.purchase-wide{grid-column:1/-1}.purchase-filters{grid-template-columns:1fr 1fr}.purchase-item-inputs{grid-template-columns:minmax(100px,1.7fr) 55px minmax(80px,1fr) 32px}.purchase-detail-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:420px){.purchase-form-grid,.purchase-filters{grid-template-columns:1fr}.purchase-wide{grid-column:auto}.purchase-stat strong{font-size:19px}}
-@media print{body *{visibility:hidden!important}.purchase-print-area,.purchase-print-area *{visibility:visible!important}.purchase-print-area{position:absolute;inset:0;width:100%;padding:20px}}
-</style>
-<template id="tpl-purchases">
-<div class="purchase-page">
-  <div class="page-heading">
-    <div><p class="breadcrumb">⌂　Home　›　Purchases</p><h1>Purchases</h1><p class="subtitle">Manage supplier purchases and purchase records.</p></div>
-    <div class="purchase-actions"><button class="purchase-btn" id="purchaseNewTop">＋ New Purchase</button></div>
-  </div>
-  <section class="purchase-stats">
-    <article class="purchase-stat blue"><span>Total Purchases</span><strong id="pStatTotal">0</strong></article>
-    <article class="purchase-stat green"><span>Completed / Paid</span><strong id="pStatPaid">0</strong></article>
-    <article class="purchase-stat orange"><span>Pending Payments</span><strong id="pStatPending">0</strong></article>
-    <article class="purchase-stat purple"><span>Outstanding (Rs.)</span><strong id="pStatOutstanding">0.00</strong></article>
-  </section>
-  <div class="purchase-tabs">
-    <button class="purchase-tab active" data-purchase-tab="dashboard">Purchases Dashboard</button>
-    <button class="purchase-tab" data-purchase-tab="form">＋ New Purchase</button>
-    <button class="purchase-tab" data-purchase-tab="history">Purchase History</button>
-  </div>
-  <section id="purchaseDashboardPanel" class="purchase-panel">
-    <div class="purchase-panel-head"><div><h2>Recent Purchases</h2><p>Latest purchase records</p></div><button class="purchase-btn secondary" id="purchaseViewAll">View All Purchases →</button></div>
-    <div class="purchase-table-wrap"><table class="purchase-table"><thead><tr><th>#</th><th>Purchase No.</th><th>Invoice No.</th><th>Supplier</th><th>Date</th><th>Total (Rs.)</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="purchaseRecentRows"></tbody></table></div>
-    <p class="purchase-note">UI demonstration mode: purchase records are saved in this browser only. API / D1 and inventory stock updates are not connected yet.</p>
-  </section>
-  <section id="purchaseFormPanel" class="purchase-panel purchase-hidden">
-    <div class="purchase-panel-head"><div><h2 id="purchaseFormTitle">New Purchase</h2><p>Enter supplier, invoice and purchased items.</p></div><span class="purchase-pill">Draft Entry</span></div>
-    <form id="purchaseForm">
-      <input type="hidden" id="purchaseEditId">
-      <div class="purchase-form-grid">
-        <div class="purchase-field"><label for="purchaseSupplier">Supplier *</label><input id="purchaseSupplier" list="purchaseSupplierOptions" placeholder="Enter or select supplier" required><datalist id="purchaseSupplierOptions"></datalist></div>
-        <div class="purchase-field"><label for="purchaseInvoice">Purchase Invoice No. *</label><input id="purchaseInvoice" placeholder="e.g. INV-4587" required></div>
-        <div class="purchase-field"><label for="purchaseDate">Purchase Date *</label><input id="purchaseDate" type="date" required></div>
-        <div class="purchase-field purchase-wide"><label for="purchaseNotes">Notes</label><textarea id="purchaseNotes" placeholder="Optional notes about this purchase"></textarea></div>
-      </div>
-      <div class="purchase-items-layout">
-        <div>
-          <div class="purchase-panel-head"><div><h2>Product / Item Details</h2><p>Add each item included in the supplier invoice.</p></div></div>
-          <div class="purchase-item-inputs" style="font-size:11px;font-weight:800;color:#365875"><span>Product / Item *</span><span>Qty *</span><span>Unit Cost (Rs.)</span><span></span></div>
-          <div id="purchaseItemRows"></div>
-          <button type="button" class="purchase-btn secondary" id="purchaseAddItem">＋ Add Item</button>
-        </div>
-        <aside class="purchase-summary">
-          <div class="purchase-summary-line"><span>Total Items</span><strong id="purchaseItemCount">0</strong></div>
-          <div class="purchase-summary-line"><span>Subtotal</span><strong id="purchaseSubtotal">Rs. 0.00</strong></div>
-          <div class="purchase-summary-line"><span>Discount (Rs.)</span><input id="purchaseDiscount" type="number" min="0" step="0.01" value="0" style="width:105px;border:1px solid #cbd9e8;border-radius:6px;padding:6px"></div>
-          <div class="purchase-summary-line total"><span>Total Amount</span><strong id="purchaseGrandTotal">Rs. 0.00</strong></div>
-        </aside>
-      </div>
-      <div class="purchase-form-grid" style="margin-top:15px">
-        <div class="purchase-field"><label for="purchasePaymentStatus">Payment Status</label><select id="purchasePaymentStatus"><option value="Unpaid">Unpaid</option><option value="Partial">Partial</option><option value="Paid">Paid</option></select></div>
-        <div class="purchase-field"><label for="purchasePaidAmount">Paid Amount (Rs.)</label><input id="purchasePaidAmount" type="number" min="0" step="0.01" value="0"></div>
-        <div class="purchase-field"><label>Balance (Rs.)</label><input id="purchaseBalance" readonly value="0.00"></div>
-      </div>
-      <div class="purchase-form-footer"><button type="button" class="purchase-btn secondary" id="purchaseCancel">Cancel</button><button type="submit" class="purchase-btn" id="purchaseSave">Save Purchase</button></div>
-      <p class="purchase-note" id="purchaseFormMessage" aria-live="polite"></p>
-    </form>
-  </section>
-  <section id="purchaseHistoryPanel" class="purchase-panel purchase-hidden">
-    <div class="purchase-panel-head"><div><h2>Purchase History</h2><p>Search and review all saved purchases.</p></div><button class="purchase-btn" id="purchaseNewHistory">＋ New Purchase</button></div>
-    <div class="purchase-filters">
-      <input id="purchaseSearch" type="search" placeholder="Search invoice, purchase no. or supplier…">
-      <input id="purchaseFromDate" type="date" aria-label="From date">
-      <input id="purchaseToDate" type="date" aria-label="To date">
-      <select id="purchaseStatusFilter"><option value="">All Payment Statuses</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select>
-    </div>
-    <div class="purchase-table-wrap"><table class="purchase-table"><thead><tr><th>Purchase No.</th><th>Invoice No.</th><th>Supplier</th><th>Date</th><th>Total (Rs.)</th><th>Paid (Rs.)</th><th>Balance (Rs.)</th><th>Status</th><th>Actions</th></tr></thead><tbody id="purchaseHistoryRows"></tbody></table></div>
-  </section>
-  <section id="purchaseDetailPanel" class="purchase-panel purchase-hidden">
-    <div class="purchase-panel-head"><div><h2>Purchase Details</h2><p id="purchaseDetailSubtitle">Purchase record</p></div><div class="purchase-actions"><button class="purchase-btn secondary" id="purchaseDetailPrint">Print</button><button class="purchase-btn" id="purchaseDetailEdit">Edit</button><button class="purchase-btn danger" id="purchaseDetailDelete">Delete</button></div></div>
-    <div class="purchase-detail-grid" id="purchaseDetailInfo"></div>
-    <div class="purchase-table-wrap" style="margin-top:14px"><table class="purchase-table"><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost (Rs.)</th><th>Subtotal (Rs.)</th></tr></thead><tbody id="purchaseDetailItems"></tbody></table></div>
-    <div class="purchase-form-footer"><button class="purchase-btn secondary" id="purchaseBackHistory">← Back to Purchases</button></div>
-  </section>
-  <div id="purchaseToast" class="purchase-toast purchase-hidden" role="status"></div>
-</div>
-</template>
 <script>
 /* Inventory module: live Cloudflare Pages Functions API + D1. */
 (() => {
@@ -2210,7 +2066,24 @@ window.initCustomerDetails = async function(customerId) {
         <div class="receipt-terms"><h4>කොන්දේසි හා නියමයන්</h4><p>කොන්දේසි හා නියමයන් මෙම කුවිතාන්සිය වලංගු වන්නේ මාස 03 ක කාලයක් සදහා පමණි. අලුත්වැඩියාව සදහා වන ඇස්තමේන්තු ගත මුදල වලංගු වන්නේ සතියක කාලයක් සදහා පමණි. (අමතර කොටස් සදහා යන වියදම් විටින් විට වෙනස් වන බැවිනි.) ඇස්තමේන්තු ගත මුදල සම්පූර්ණයෙන් ගෙවීමෙන් පසු අදාල අලුත්වැඩියා කටයුතු සිදු කරනු ලැබේ. එම අලුත්වැඩියා කරන ලද භාණ්ඩ සති 03 ක් ඇතුලත රැගෙන යා යුතු අතර අලුත්වැඩියා නොකරන භාණ්ඩ දින 30 ක් ඇතුලත රැගෙන යා යුතුය. එසේ රැගෙන නොයන භාණ්ඩ සදහා කිසිදු (හානි හා අස්ථානගත වීම් සම්බන්දව) වගකීමක් ආයතනය විසින් දරනු නොලැබේ. භාණ්ඩ ලබා ගැනීමේදී මෙම කුවිතාන්සිය අනිවාර්ය වන අතර මෙම කුවිතාන්සිය නොමැතිව කිසිදු භාණ්ඩයක් අප ආයතනය විසින් නිකුත් කරනු නොලැබේ.</p></div>
         <div class="receipt-sign"><span>Customer Signature: ____________________</span><span>Received By: ____________________</span></div>
         <p class="receipt-thanks">Thank you for choosing INET COMPUTER SYSTEMS</p>
-      </section><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),450));<\\/script></body></html>`);
+      </section>
+<style>
+.pi-page{display:grid;gap:16px;color:#172b4d}.pi-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pi-head h1{margin:0 0 5px;font-size:27px}.pi-muted{color:#718198;font-size:12px}.pi-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pi-btn{border:0;border-radius:8px;padding:10px 15px;background:#0866d9;color:white;font-weight:700;cursor:pointer}.pi-btn.green{background:#16834a}.pi-btn.red{background:#c43e3e}.pi-btn.light{background:#edf3fa;color:#294363}.pi-date{background:#fff;border:1px solid #dce6f2;padding:10px 12px;border-radius:8px;font-size:12px;color:#53657c}.pi-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pi-stat,.pi-panel{background:#fff;border:1px solid #dce6f2;border-radius:13px;padding:17px;box-shadow:0 3px 10px #18385c08}.pi-stat small{color:#718198}.pi-stat strong{display:block;font-size:23px;margin:8px 0}.pi-stat.income{background:#effaf4}.pi-stat.expense{background:#fff3f1}.pi-stat.balance{background:#eff6ff}.pi-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pi-panel h2{font-size:17px;margin:0 0 5px}.pi-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.pi-table-wrap{overflow:auto} .pi-table{width:100%;border-collapse:collapse;font-size:12px}.pi-table th{text-align:left;background:#edf4fc;color:#435a77;padding:11px 9px;white-space:nowrap}.pi-table td{padding:11px 9px;border-bottom:1px solid #edf1f6}.pi-tag{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700}.pi-tag.in{background:#e3f7eb;color:#137443}.pi-tag.out{background:#ffebe8;color:#b53e32}.pi-amount.in{color:#16834a;font-weight:700}.pi-amount.out{color:#c43e3e;font-weight:700}.pi-modal-back{position:fixed;inset:0;background:#09244070;display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}.pi-modal-back.open{display:flex}.pi-modal{background:#fff;width:min(650px,100%);border-radius:14px;box-shadow:0 18px 55px #001d3b45;overflow:hidden;max-height:92vh;overflow-y:auto}.pi-modal-head{background:#0757a5;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}.pi-modal-head h2{margin:0;font-size:17px}.pi-close{border:0;background:none;color:white;font-size:25px;cursor:pointer}.pi-form{padding:20px}.pi-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pi-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#435873}.pi-field input,.pi-field select,.pi-field textarea{width:100%;padding:10px;border:1px solid #cfdae8;border-radius:8px;background:#fff;color:#233750;font:inherit;font-size:13px}.pi-field textarea{min-height:65px}.pi-required{color:#d33}.pi-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.pi-empty{text-align:center;color:#718198;padding:20px}.pi-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.pi-filter input,.pi-filter select{padding:9px;border:1px solid #dce6f2;border-radius:8px;background:#fff}
+@media(max-width:850px){.pi-stats{grid-template-columns:1fr 1fr}.pi-grid{grid-template-columns:1fr}}@media(max-width:560px){.pi-stats{grid-template-columns:1fr}.pi-form-grid{grid-template-columns:1fr}.pi-head h1{font-size:23px}}
+</style>
+<template id="tpl-payments-income">
+<div class="pi-page">
+ <div class="pi-head"><div><p class="breadcrumb">⌂　Home　›　Payments &amp; Income</p><h1>Payments &amp; Income</h1><p class="pi-muted">Manage customer payments, other income and business expenses.</p></div><div class="pi-actions"><button class="pi-btn" type="button" data-pi-open="payment">＋ Add Payment</button><button class="pi-btn green" type="button" data-pi-open="income">＋ Add Income</button><button class="pi-btn red" type="button" data-pi-open="expense">＋ Add Expense</button><div class="pi-date">▦　This Month　⌄　 |　 01 Dec 2026 – 31 Dec 2026</div></div></div>
+ <section class="pi-stats"><article class="pi-stat income"><small>Total Income</small><strong id="piTotalIncome">Rs. 0.00</strong><small>Payments + Other Income</small></article><article class="pi-stat expense"><small>Total Expenses</small><strong id="piTotalExpenses">Rs. 0.00</strong><small>All Business Expenses</small></article><article class="pi-stat balance"><small>Total Balance</small><strong id="piTotalBalance">Rs. 0.00</strong><small>Income − Expenses</small></article></section>
+ <section class="pi-grid"><article class="pi-panel"><div class="pi-panel-head"><div><h2>Customer Payments</h2><div class="pi-muted">Money received from customers</div></div></div><div class="pi-table-wrap"><table class="pi-table"><thead><tr><th>Date</th><th>Customer</th><th>Invoice / Job</th><th>Amount</th><th>Method</th></tr></thead><tbody id="piPaymentRows"><tr><td colspan="5" class="pi-empty">No payments recorded yet.</td></tr></tbody></table></div></article>
+ <article class="pi-panel"><div class="pi-panel-head"><div><h2>Other Income</h2><div class="pi-muted">Non-customer income</div></div></div><div class="pi-table-wrap"><table class="pi-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="piIncomeRows"><tr><td colspan="4" class="pi-empty">No other income recorded yet.</td></tr></tbody></table></div></article>
+ <article class="pi-panel"><div class="pi-panel-head"><div><h2>Expenses</h2><div class="pi-muted">Business expenses</div></div></div><div class="pi-table-wrap"><table class="pi-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="piExpenseRows"><tr><td colspan="4" class="pi-empty">No expenses recorded yet.</td></tr></tbody></table></div></article>
+ <article class="pi-panel"><div class="pi-panel-head"><div><h2>Transaction History</h2><div class="pi-muted">All income and expense records</div></div></div><div class="pi-filter"><select id="piTypeFilter"><option value="all">All Transactions</option><option value="income">Income</option><option value="expense">Expenses</option></select><input id="piSearch" placeholder="Search description / category"></div><div class="pi-table-wrap"><table class="pi-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="piTransactionRows"><tr><td colspan="5" class="pi-empty">No transactions recorded yet.</td></tr></tbody></table></div></article></section>
+ <div class="pi-muted">UI preview only. Payment and finance records are not yet connected to API or D1.</div>
+</div>
+<div class="pi-modal-back" id="piModal"><section class="pi-modal" role="dialog" aria-modal="true"><div class="pi-modal-head"><h2 id="piModalTitle">Receive Customer Payment</h2><button class="pi-close" type="button" data-pi-close aria-label="Close">×</button></div><form class="pi-form" id="piEntryForm"><div class="pi-form-grid" id="piFormFields"></div><div class="pi-form-actions"><button class="pi-btn light" type="button" data-pi-close>Cancel</button><button class="pi-btn" type="submit" id="piSaveButton">Save</button></div></form></section></div>
+</template>
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),450));<\\/script></body></html>`);
     popup.document.close();
   };
   const openDocument = (view, device) => {
@@ -2832,121 +2705,24 @@ renderItems(); syncPrintDetails(); loadCustomers();
 };
 
 
-
-/* Purchases UI demo. Deliberately local-only: no API/D1 or stock mutation. */
-window.initPurchases = function () {
-  const $ = id => document.getElementById(id);
-  const money = n => "Rs. " + (Number(n)||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
-  const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const storageKey = "inet_purchases_ui_demo_v1";
-  let records = [];
-  let activeId = null;
-  let items = [];
-  try { records = JSON.parse(localStorage.getItem(storageKey)||"[]"); if(!Array.isArray(records))records=[]; } catch { records=[]; }
-  const saveStore = () => localStorage.setItem(storageKey,JSON.stringify(records));
-  const totalOf = p => Math.max(0,p.items.reduce((s,x)=>s+x.qty*x.cost,0)-(Number(p.discount)||0));
-  const toast = msg => { const t=$("purchaseToast");t.textContent=msg;t.classList.remove("purchase-hidden");clearTimeout(window.__inetPurchaseToast);window.__inetPurchaseToast=setTimeout(()=>t.classList.add("purchase-hidden"),2600); };
-  const showTab = tab => {
-    ["dashboard","form","history"].forEach(x=>$("purchase"+({dashboard:"Dashboard",form:"Form",history:"History"}[x])+"Panel").classList.toggle("purchase-hidden",x!==tab));
-    $("purchaseDetailPanel").classList.add("purchase-hidden");
-    document.querySelectorAll(".purchase-tab").forEach(b=>b.classList.toggle("active",b.dataset.purchaseTab===tab));
-    if(tab==="history")renderHistory();
-  };
-  const showDetail = id => {
-    const p=records.find(x=>x.id===id);if(!p)return;
-    activeId=id;
-    $("purchaseDashboardPanel").classList.add("purchase-hidden");$("purchaseFormPanel").classList.add("purchase-hidden");$("purchaseHistoryPanel").classList.add("purchase-hidden");$("purchaseDetailPanel").classList.remove("purchase-hidden");
-    document.querySelectorAll(".purchase-tab").forEach(b=>b.classList.remove("active"));
-    $("purchaseDetailSubtitle").textContent=`${p.purchaseNo} · ${p.invoice}`;
-    const pairs=[["Purchase No.",p.purchaseNo],["Supplier",p.supplier],["Invoice No.",p.invoice],["Purchase Date",p.date],["Payment Status",p.status],["Total Amount",money(totalOf(p))],["Paid Amount",money(p.paid)],["Balance",money(totalOf(p)-p.paid)],["Notes",p.notes||"—"]];
-    $("purchaseDetailInfo").innerHTML=pairs.map(([a,b])=>`<div class="purchase-detail-box"><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`).join("");
-    $("purchaseDetailItems").innerHTML=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
-  };
-  const statusPill = v => `<span class="purchase-pill ${String(v).toLowerCase()}">${esc(v)}</span>`;
-  const actions = id => `<div class="purchase-row-actions"><button data-p-view="${esc(id)}">View</button><button data-p-edit="${esc(id)}">Edit</button></div>`;
-  const renderRows = (target,list,history=false) => {
-    if(!list.length){$(target).innerHTML=`<tr><td colspan="${history?9:8}"><div class="purchase-empty">No purchase records yet. Select “New Purchase” to add the first record.</div></td></tr>`;return;}
-    $(target).innerHTML=list.map((p,i)=>{const total=totalOf(p),bal=Math.max(0,total-p.paid);return history
-      ? `<tr><td>${esc(p.purchaseNo)}</td><td>${esc(p.invoice)}</td><td>${esc(p.supplier)}</td><td>${esc(p.date)}</td><td>${money(total)}</td><td>${money(p.paid)}</td><td>${money(bal)}</td><td>${statusPill(p.status)}</td><td>${actions(p.id)}</td></tr>`
-      : `<tr><td>${i+1}</td><td>${esc(p.purchaseNo)}</td><td>${esc(p.invoice)}</td><td>${esc(p.supplier)}</td><td>${esc(p.date)}</td><td>${money(total)}</td><td>${statusPill(p.status)}</td><td>${actions(p.id)}</td></tr>`;}).join("");
-  };
-  const renderDashboard = () => {
-    const total=records.reduce((s,p)=>s+totalOf(p),0),paid=records.filter(p=>p.status==="Paid").length,pending=records.filter(p=>p.status!=="Paid").length,outstanding=records.reduce((s,p)=>s+Math.max(0,totalOf(p)-p.paid),0);
-    $("pStatTotal").textContent=records.length;$("pStatPaid").textContent=paid;$("pStatPending").textContent=pending;$("pStatOutstanding").textContent=money(outstanding).replace("Rs. ","");
-    renderRows("purchaseRecentRows",[...records].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5));
-    const suppliers=[...new Set(records.map(p=>p.supplier).filter(Boolean))].sort();
-    $("purchaseSupplierOptions").innerHTML=suppliers.map(x=>`<option value="${esc(x)}"></option>`).join("");
-  };
-  const renderHistory = () => {
-    const q=$("purchaseSearch").value.trim().toLowerCase(),from=$("purchaseFromDate").value,to=$("purchaseToDate").value,status=$("purchaseStatusFilter").value;
-    const filtered=records.filter(p=>(!q||[p.purchaseNo,p.invoice,p.supplier].some(v=>String(v).toLowerCase().includes(q)))&&(!from||p.date>=from)&&(!to||p.date<=to)&&(!status||p.status===status)).sort((a,b)=>b.date.localeCompare(a.date));
-    renderRows("purchaseHistoryRows",filtered,true);
-  };
-  const addItemRow = (item={name:"",qty:1,cost:0}) => {items.push({...item});renderItems();};
-  const renderItems = () => {
-    $("purchaseItemRows").innerHTML=items.map((x,i)=>`<div class="purchase-item-inputs" data-item-index="${i}"><input aria-label="Product name" data-item-name="${i}" value="${esc(x.name)}" placeholder="Product / Item" required><input aria-label="Quantity" data-item-qty="${i}" type="number" min="1" step="1" value="${x.qty}" required><input aria-label="Unit cost" data-item-cost="${i}" type="number" min="0" step="0.01" value="${x.cost}" required><button type="button" class="remove-item" data-item-remove="${i}" aria-label="Remove item">×</button></div>`).join("");
-    calc();
-  };
-  const calc = () => {
-    const subtotal=items.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.cost)||0),0),discount=Math.max(0,Number($("purchaseDiscount").value)||0),total=Math.max(0,subtotal-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);
-    $("purchaseItemCount").textContent=items.length;$("purchaseSubtotal").textContent=money(subtotal);$("purchaseGrandTotal").textContent=money(total);$("purchaseBalance").value=money(Math.max(0,total-paid)).replace("Rs. ","");
-  };
-  const resetForm = () => {
-    $("purchaseForm").reset();$("purchaseEditId").value="";$("purchaseFormTitle").textContent="New Purchase";$("purchaseDate").value=new Date().toISOString().slice(0,10);$("purchasePaymentStatus").value="Unpaid";$("purchasePaidAmount").value="0";$("purchaseDiscount").value="0";items=[{name:"",qty:1,cost:0}];renderItems();$("purchaseFormMessage").textContent="";
-  };
-  const editPurchase = id => {
-    const p=records.find(x=>x.id===id);if(!p)return;
-    $("purchaseEditId").value=p.id;$("purchaseFormTitle").textContent="Edit Purchase";$("purchaseSupplier").value=p.supplier;$("purchaseInvoice").value=p.invoice;$("purchaseDate").value=p.date;$("purchaseNotes").value=p.notes||"";$("purchaseDiscount").value=p.discount||0;$("purchasePaymentStatus").value=p.status;$("purchasePaidAmount").value=p.paid;items=p.items.map(x=>({...x}));renderItems();showTab("form");
-  };
-  document.querySelectorAll(".purchase-tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.purchaseTab)));
-  $("purchaseNewTop").addEventListener("click",()=>{resetForm();showTab("form");});
-  $("purchaseNewHistory").addEventListener("click",()=>{resetForm();showTab("form");});
-  $("purchaseViewAll").addEventListener("click",()=>showTab("history"));
-  $("purchaseCancel").addEventListener("click",()=>{resetForm();showTab("dashboard");});
-  $("purchaseAddItem").addEventListener("click",()=>addItemRow());
-  $("purchaseDiscount").addEventListener("input",calc);$("purchasePaidAmount").addEventListener("input",calc);
-  $("purchaseItemRows").addEventListener("input",e=>{
-    const t=e.target;
-    for(const [attr,key] of [["itemName","name"],["itemQty","qty"],["itemCost","cost"]]){const m=t.getAttribute("data-item-"+key);if(m!==null){const i=Number(m);if(attr==="itemName")items[i].name=t.value;if(attr==="itemQty")items[i].qty=Math.max(0,Number(t.value)||0);if(attr==="itemCost")items[i].cost=Math.max(0,Number(t.value)||0);calc();break;}}
-  });
-  $("purchaseItemRows").addEventListener("click",e=>{const b=e.target.closest("[data-item-remove]");if(!b)return;if(items.length===1){items=[{name:"",qty:1,cost:0}];}else items.splice(Number(b.dataset.itemRemove),1);renderItems();});
-  $("purchaseForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    const supplier=$("purchaseSupplier").value.trim(),invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>({name:String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)})).filter(x=>x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
-    if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Please complete supplier, invoice, date and at least one valid item.";return;}
-    const discount=Math.max(0,Number($("purchaseDiscount").value)||0),grand=Math.max(0,validItems.reduce((s,x)=>s+x.qty*x.cost,0)-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);
-    if(paid>grand){$("purchaseFormMessage").textContent="Paid amount cannot exceed the total amount.";return;}
-    const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value;
-    const existing=records.find(x=>x.id===editId);
-    const p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now()};
-    if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);
-    saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated.":"Purchase saved in this browser.");
-  });
-  document.addEventListener("click",e=>{
-    const view=e.target.closest("[data-p-view]"),edit=e.target.closest("[data-p-edit]");
-    if(view)showDetail(view.dataset.pView);
-    if(edit)editPurchase(edit.dataset.pEdit);
-  });
-  $("purchaseSearch").addEventListener("input",renderHistory);["purchaseFromDate","purchaseToDate","purchaseStatusFilter"].forEach(id=>$(id).addEventListener("change",renderHistory));
-  $("purchaseDetailEdit").addEventListener("click",()=>editPurchase(activeId));
-  $("purchaseDetailDelete").addEventListener("click",()=>{
-    const p=records.find(x=>x.id===activeId);if(!p||!confirm(`Delete purchase ${p.purchaseNo}?`))return;
-    records=records.filter(x=>x.id!==activeId);saveStore();renderDashboard();showTab("history");toast("Purchase deleted.");
-  });
-  $("purchaseBackHistory").addEventListener("click",()=>showTab("history"));
-  $("purchaseDetailPrint").addEventListener("click",()=>{
-    const p=records.find(x=>x.id===activeId);if(!p)return;
-    const rows=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
-    const w=window.open("","_blank","width=850,height=700");if(!w){toast("Allow pop-ups to print this purchase.");return;}
-    w.document.write(`<!doctype html><html><head><title>${esc(p.purchaseNo)}</title><style>body{font:14px Arial;padding:30px;color:#173653}h1{color:#075fc1}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border:1px solid #d9e4ef;text-align:left}th{background:#eaf2fc}.total{text-align:right;font-weight:bold;margin-top:20px}</style></head><body><h1>INET COMPUTER SYSTEMS</h1><h2>Purchase Record</h2><p><b>Purchase No:</b> ${esc(p.purchaseNo)}　 <b>Invoice:</b> ${esc(p.invoice)}</p><p><b>Supplier:</b> ${esc(p.supplier)}　 <b>Date:</b> ${esc(p.date)}</p><table><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost</th><th>Subtotal</th></tr></thead><tbody>${rows}</tbody></table><p class="total">Total: ${money(totalOf(p))}<br>Paid: ${money(p.paid)}<br>Balance: ${money(Math.max(0,totalOf(p)-p.paid))}</p><script>window.onload=()=>window.print()<\\/script></body></html>`);
-    w.document.close();
-  });
-  $("purchaseDate").value=new Date().toISOString().slice(0,10);
-  renderDashboard();resetForm();showTab("dashboard");
+window.initPaymentsIncome=function(){
+ const $=id=>document.getElementById(id);const modal=$('piModal'),form=$('piEntryForm');if(!modal||modal.dataset.bound==='1')return;modal.dataset.bound='1';
+ const store=window.INET_PI_RECORDS||(window.INET_PI_RECORDS=[]);const money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+ function open(type){let fields='',title='',save='Save';if(type==='payment'){title='Receive Customer Payment';save='Save Payment';fields=`<div class="pi-field"><label>Customer (Payer) <i class="pi-required">*</i></label><input name="customer" placeholder="Customer name / ID" required></div><div class="pi-field"><label>Invoice / Job Being Paid <i class="pi-required">*</i></label><input name="reference" placeholder="Invoice number / Job" required></div><div class="pi-field"><label>Payment Date <i class="pi-required">*</i></label><input name="date" type="date" required value="${new Date().toISOString().slice(0,10)}"></div><div class="pi-field"><label>Amount Received (Rs.) <i class="pi-required">*</i></label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div class="pi-field"><label>Received Via <i class="pi-required">*</i></label><select name="method" required><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="Card">Card</option><option value="Cheque">Cheque</option></select></div><div class="pi-field"><label>Notes</label><input name="notes" placeholder="Optional notes"></div>`;}
+ if(type==='income'||type==='expense'){const inc=type==='income';title=inc?'Add Income':'Add Expense';save=inc?'Save Income':'Save Expense';const cats=inc?['Sales Income','Service Income','Bank Payment','Other Income']:['Rent','Utilities','Salaries','Bank Payment','Other Expense'];fields=`<div class="pi-field"><label>${inc?'Income':'Expense'} Category <i class="pi-required">*</i></label><select name="category" required>${cats.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="pi-field"><label>Description <i class="pi-required">*</i></label><input name="description" required placeholder="Enter description"></div><div class="pi-field"><label>Date <i class="pi-required">*</i></label><input name="date" type="date" required value="${new Date().toISOString().slice(0,10)}"></div><div class="pi-field"><label>Amount (Rs.) <i class="pi-required">*</i></label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div class="pi-field"><label>Payment Method</label><select name="method"><option>Cash</option><option>Bank Payment</option><option>Bank Transfer</option><option>Card</option><option>Cheque</option></select></div>`;}
+ $('piModalTitle').textContent=title;$('piSaveButton').textContent=save;$('piFormFields').innerHTML=fields;form.dataset.type=type;modal.classList.add('open');}
+ function close(){modal.classList.remove('open');form.reset();}
+ function dateLabel(v){return new Date(v+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+ function row(r){const out=r.type==='expense';return `<tr><td>${r.dateLabel}</td><td><span class="pi-tag ${out?'out':'in'}">${out?'Expense':'Income'}</span></td><td>${r.description}</td><td>${r.category}</td><td class="pi-amount ${out?'out':'in'}">${out?'-':'+'}${money(r.amount)}</td></tr>`;}
+ function render(){const payments=store.filter(r=>r.type==='payment'),income=store.filter(r=>r.type==='income'),expenses=store.filter(r=>r.type==='expense');$('piPaymentRows').innerHTML=payments.map(r=>`<tr><td>${r.dateLabel}</td><td>${r.customer}</td><td>${r.reference}</td><td class="pi-amount in">${money(r.amount)}</td><td>${r.method||''}</td></tr>`).join('')||'<tr><td colspan="5" class="pi-empty">No payments recorded yet.</td></tr>';$('piIncomeRows').innerHTML=income.map(r=>`<tr><td>${r.dateLabel}</td><td>${r.description}</td><td>${r.category}</td><td class="pi-amount in">${money(r.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="pi-empty">No other income recorded yet.</td></tr>';$('piExpenseRows').innerHTML=expenses.map(r=>`<tr><td>${r.dateLabel}</td><td>${r.description}</td><td>${r.category}</td><td class="pi-amount out">${money(r.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="pi-empty">No expenses recorded yet.</td></tr>';
+ const filter=$('piTypeFilter').value,search=$('piSearch').value.toLowerCase();const filtered=store.filter(r=>(filter==='all'||(filter==='income'?r.type!=='expense':r.type==='expense'))&&(`${r.description} ${r.category} ${r.customer||''}`).toLowerCase().includes(search));$('piTransactionRows').innerHTML=filtered.map(row).join('')||'<tr><td colspan="5" class="pi-empty">No matching transactions.</td></tr>';
+ const inc=store.filter(r=>r.type!=='expense').reduce((a,r)=>a+r.amount,0),exp=expenses.reduce((a,r)=>a+r.amount,0);$('piTotalIncome').textContent=money(inc);$('piTotalExpenses').textContent=money(exp);$('piTotalBalance').textContent=money(inc-exp);}
+ document.querySelectorAll('[data-pi-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.piOpen)));document.querySelectorAll('[data-pi-close]').forEach(b=>b.addEventListener('click',close));modal.addEventListener('click',e=>{if(e.target===modal)close();});$('piTypeFilter').addEventListener('change',render);$('piSearch').addEventListener('input',render);
+ form.addEventListener('submit',e=>{e.preventDefault();const data=new FormData(form),type=form.dataset.type,amount=Number(data.get('amount'));if(!Number.isFinite(amount)||amount<=0)return;const r={type,amount,dateLabel:dateLabel(data.get('date')),category:type==='payment'?'Customer Payment':data.get('category'),description:type==='payment'?`Payment received – ${data.get('reference')}`:data.get('description'),method:data.get('method')||''};if(type==='payment'){r.customer=data.get('customer');r.reference=data.get('reference');}store.push(r);close();render();});render();
 };
 
 (function(){
-  const allowed = new Set(["dashboard","customers","customer-details","registration","quotations","invoices","inventory","purchases"]);
+  const allowed = new Set(["dashboard","customers","customer-details","registration","quotations","invoices","inventory","payments-income"]);
   const app = document.getElementById("appMain");
   const navLinks = [...document.querySelectorAll(".sidebar nav a[data-view]")];
   const state = window.INET_SPA = { customerId: null, currentView: "dashboard", jobContext: null };
@@ -2963,7 +2739,8 @@ window.initPurchases = function () {
     state.currentView=view;state.customerId=customerId;app.innerHTML="";app.appendChild(tpl.content.cloneNode(true));setActive(view);initShared();
     if(updateHash){const hash=view+(customerId&&view==="customer-details"?"?customer="+encodeURIComponent(customerId):"");if(location.hash!=="#"+hash)history.pushState({view,customerId},"","#"+hash);}
     if(view==="inventory" && typeof window.INETInventoryDesignInit==="function") window.INETInventoryDesignInit();
-    const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices,purchases:window.initPurchases}[view];
+    if(view==="payments-income" && typeof window.initPaymentsIncome==="function") window.initPaymentsIncome();
+    const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices}[view];
     if(typeof init==="function")init(customerId);
   }
   window.INETNavigate=(view,customerId=null)=>render(view,customerId);
