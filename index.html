@@ -3048,14 +3048,23 @@ window.initSettings = async function(){
     const tpl=document.getElementById("tpl-"+view);if(!tpl)return;
     state.currentView=view;state.customerId=customerId;app.innerHTML="";app.appendChild(tpl.content.cloneNode(true));setActive(view);initShared();
     if(updateHash){const hash=view+(customerId&&view==="customer-details"?"?customer="+encodeURIComponent(customerId):"");if(location.hash!=="#"+hash)history.pushState({view,customerId},"","#"+hash);}
-    if(view==="inventory" && typeof window.INETInventoryDesignInit==="function") window.INETInventoryDesignInit();
-    if(view==="payments-income" && typeof window.initPaymentsIncome==="function") window.initPaymentsIncome();
-    if(view==="purchases" && typeof window.initPurchases==="function") window.initPurchases();
-    const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices,purchases:window.initPurchases,settings:window.initSettings}[view];
+    const init={dashboard:window.initDashboard,customers:window.initCustomers,"customer-details":window.initCustomerDetails,registration:window.initRegistration,quotations:window.initQuotations,invoices:window.initInvoices,inventory:window.INETInventoryDesignInit,purchases:window.initPurchases,"payments-income":window.initPaymentsIncome,settings:window.initSettings}[view];
     if(typeof init==="function")init(customerId);
   }
   window.INETNavigate=(view,customerId=null)=>render(view,customerId);
-  document.addEventListener("click",e=>{const trigger=e.target.closest("[data-view]");if(!trigger)return;const view=trigger.dataset.view;if(!allowed.has(view))return;e.preventDefault();render(view,trigger.dataset.customerId||null);});
+  // Reliable sidebar routing: bind directly to each sidebar link in capture phase.
+  // This prevents unrelated page handlers from swallowing navigation clicks.
+  navLinks.forEach(link=>{
+    if(link.dataset.inetNavBound==='1') return;
+    link.dataset.inetNavBound='1';
+    link.addEventListener('click',e=>{
+      const view=link.dataset.view;
+      if(!allowed.has(view)) return;
+      e.preventDefault(); e.stopPropagation();
+      render(view,link.dataset.customerId||null,true);
+    },true);
+  });
+  window.addEventListener("hashchange",()=>{const parsed=parseHash();if(parsed.view!==state.currentView || parsed.customerId!==state.customerId)render(parsed.view,parsed.customerId,false);});
   window.addEventListener("popstate",()=>{const parsed=parseHash();render(parsed.view,parsed.customerId,false);});
   render(...(()=>{const p=parseHash();return [p.view,p.customerId,false];})());
 })();;
