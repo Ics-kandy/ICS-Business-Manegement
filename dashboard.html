@@ -77,6 +77,14 @@ body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;backg
 .customer-summary-card,.customer-device-panel,.customer-job-panel,.selected-device-panel{background:#fff;border:1px solid #dce7f4;border-radius:15px;box-shadow:0 5px 18px rgba(20,55,95,.07)}.customer-summary-card{display:grid;grid-template-columns:100px minmax(0,1fr) minmax(220px,1fr);align-items:center;gap:18px;padding:20px 24px;margin-bottom:16px}.customer-summary-avatar{width:88px;height:88px;border-radius:50%;background:#eaf4ff;color:#0875e8;display:grid;place-items:center;font-size:42px}.customer-summary-main .customer-code-pill{display:inline-block;padding:5px 11px;border-radius:7px;background:#e6f2ff;color:#0759bd;font-weight:800;font-size:13px}.customer-summary-main h2{margin:8px 0 7px;color:#102f53;font-size:25px}.customer-status-pill,.device-status-pill,.job-status-pill{display:inline-block;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800;background:#d9f8e9;color:#087a42}.customer-summary-contact{border-left:1px solid #dce7f4;padding-left:28px;display:grid;gap:14px;color:#102f53;font-weight:700}.customer-summary-contact div{display:flex;align-items:center;gap:12px}.customer-summary-contact span{color:#0875e8;font-size:20px}.customer-detail-tabs{display:flex;gap:8px;margin:0 0 10px}.customer-detail-tab{border:1px solid #d6e4f4;background:#edf5ff;color:#123e68;border-radius:10px 10px 0 0;padding:13px 22px;font-weight:800;cursor:pointer}.customer-detail-tab.active{background:#0875e8;border-color:#0875e8;color:#fff}.customer-detail-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:14px;align-items:start}.customer-device-panel,.selected-device-panel,.customer-job-panel{padding:14px}.customer-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 12px;border-bottom:1px solid #e6eef8;margin-bottom:10px}.customer-panel-title h3{margin:0;color:#12365b;font-size:16px}.customer-panel-title .title-icon{color:#0875e8;font-size:21px;margin-right:8px}.customer-panel-title button{border:0;background:#0875e8;color:#fff;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}.customer-device-table{width:100%;border-collapse:collapse;min-width:590px;font-size:12px}.customer-device-table th{background:#eaf2fc;color:#173653;text-align:left;padding:10px}.customer-device-table td{padding:11px 10px;border-bottom:1px solid #e8eef5;color:#183b5b}.customer-device-table tr[data-device-row]{cursor:pointer}.customer-device-table tr[data-device-row]:hover,.customer-device-table tr[data-device-row].selected{background:#e5f2ff;outline:1px solid #1686ed;outline-offset:-1px}.customer-device-table-wrap{overflow:auto}.customer-device-empty{padding:20px;border:1px dashed #cbd9e8;border-radius:9px;color:#778ba1;background:#fbfdff;font-size:12px}.selected-device-card{display:flex;align-items:center;gap:12px;padding:13px;background:#f6faff;border:1px solid #e0eaf6;border-radius:10px;margin-bottom:14px}.selected-device-icon{width:55px;height:48px;display:grid;place-items:center;border-radius:8px;background:#e4f1ff;color:#0875e8;font-size:26px}.selected-device-card h4{margin:0 0 5px;color:#12365b;font-size:15px}.selected-device-card p{margin:0;color:#526a84;font-size:12px}.selected-device-card .device-status-pill{margin-left:auto;white-space:nowrap}.job-action-title{margin:0 0 10px;color:#12365b;font-size:14px}.job-action-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.job-action-buttons button{min-height:78px;border-radius:10px;padding:9px 7px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.job-action-buttons .job-quote{background:#e5f1ff;border:1px solid #1686ed;color:#0759bd}.job-action-buttons .job-invoice{background:#e6f8f0;border:1px solid #27a66d;color:#087a42}.job-action-buttons .job-edit{background:#fff3e4;border:1px solid #ed9b36;color:#a95b08}.job-action-buttons .job-receipt{background:#eef5ff;border:1px solid #7aaee5;color:#145b9d}.job-action-buttons button span{font-size:21px}.customer-job-panel{margin-top:15px}.customer-jobs-empty{padding:15px;color:#778ba1;font-size:12px;background:#fbfdff;border:1px dashed #cbd9e8;border-radius:8px}.customer-edit-overlay{z-index:10000}
 @media(max-width:900px){.customer-summary-card{grid-template-columns:75px 1fr}.customer-summary-avatar{width:68px;height:68px}.customer-summary-contact{grid-column:1/-1;border-left:0;border-top:1px solid #e3edf7;padding:13px 0 0;display:flex;flex-wrap:wrap}.customer-detail-workspace{grid-template-columns:1fr}}
 @media(max-width:620px){.customer-detail-top-actions{justify-content:flex-start}.customer-detail-top-actions button{flex:1}.customer-summary-card{padding:14px;gap:10px}.customer-summary-main h2{font-size:20px}.customer-summary-contact{font-size:12px}.job-action-buttons{grid-template-columns:1fr}.job-action-buttons button{min-height:58px;flex-direction:row}.customer-detail-tab{flex:1;padding:11px 8px;font-size:12px}}
+
+/* Version 1.51 dashboard refinements */
+.quick-actions-strip{margin:0 0 16px}.quick-actions-strip .quick-panel{width:100%;padding:13px 16px}.quick-actions-strip .panel-heading{margin-bottom:9px}.quick-actions-strip .panel-heading p{display:none}.quick-actions-strip .quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick-actions-strip .quick-action{min-height:62px;display:flex;align-items:center;gap:10px;padding:10px 13px}.quick-actions-strip .quick-action>span:nth-child(2){flex:1;min-width:0}.finance-period-controls{display:flex;gap:7px;flex-wrap:wrap}.finance-period{border:1px solid #dce6f2;background:#f3f7fc;color:#35516e;border-radius:8px;padding:8px 14px;font:700 12px inherit;cursor:pointer}.finance-period.active{background:#0875e8;border-color:#0875e8;color:#fff;box-shadow:0 2px 7px #0875e833}.finance-box strong{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.quick-actions-strip .quick-grid{grid-template-columns:1fr}.quick-actions-strip .quick-action{min-height:54px}.finance-period-controls{width:100%}.finance-period{flex:1}}
+/* Complete palette accents for all selectable themes */
+body[data-inet-theme="ocean"] .settings-btn:not(.secondary),body[data-inet-theme="ocean"] .finance-period.active{background:#0756a5;border-color:#0756a5}body[data-inet-theme="emerald"] .settings-btn:not(.secondary),body[data-inet-theme="emerald"] .finance-period.active{background:#087f5b;border-color:#087f5b}body[data-inet-theme="purple"] .settings-btn:not(.secondary),body[data-inet-theme="purple"] .finance-period.active{background:#6842a6;border-color:#6842a6}body[data-inet-theme="teal"] .settings-btn:not(.secondary),body[data-inet-theme="teal"] .finance-period.active{background:#087e8b;border-color:#087e8b}
+body[data-inet-theme="ocean"] .quick-action:hover{border-color:#0756a5}body[data-inet-theme="emerald"] .quick-action:hover{border-color:#07845f}body[data-inet-theme="purple"] .quick-action:hover{border-color:#7046b8}body[data-inet-theme="teal"] .quick-action:hover{border-color:#087f8c}
+
 </style>
 <style>
 /* style.css */
@@ -800,7 +808,7 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>#inetLoginOverlay{position:fixed;inset:0;z-index:99999;background:#0b1220;overflow:auto}body.authenticated #inetLoginOverlay{display:none}body:not(.authenticated)>header,body:not(.authenticated)>aside,body:not(.authenticated)>main,body:not(.authenticated)>.toast{visibility:hidden}[hidden]{display:none!important} .sidebar nav a{cursor:pointer} #appMain{min-height:calc(100vh - 72px)} .spa-loading{padding:28px;color:#64748b}
+<style>#inetLoginOverlay{position:fixed;inset:0;z-index:99999;background:#0b1220;overflow:auto}#inetLoginOverlay > main.login-page{margin:0!important;width:100%!important;min-height:100vh}.middle-grid > .finance-panel:only-child{grid-column:1/-1;width:100%}body.authenticated #inetLoginOverlay{display:none}body:not(.authenticated)>header,body:not(.authenticated)>aside,body:not(.authenticated)>main,body:not(.authenticated)>.toast{visibility:hidden}[hidden]{display:none!important} .sidebar nav a{cursor:pointer} #appMain{min-height:calc(100vh - 72px)} .spa-loading{padding:28px;color:#64748b}
 
 /* FINAL LAYOUT FIX — remove login-page grid behaviour from authenticated app */
 body.authenticated {
@@ -1111,6 +1119,7 @@ body.authenticated #appMain > .customer-panel {
 <a href="#inventory" data-view="inventory"><span>⬡</span> Inventory</a>
 <a href="#purchases" data-view="purchases"><span>🛒</span> Purchases</a>
 <a href="#payments-income" data-view="payments-income"><span>▣</span> Payments &amp; Income</a>
+<a href="#payments-income" data-view="payments-income" data-home-expenses="1"><span>⌂</span> Home Expenses</a>
 <a href="#settings" data-view="settings"><span>⚙</span> Settings</a>
 </nav>
 <div class="sidebar-footer">INET COMPUTER SYSTEMS<br/><small>Management Portal</small></div>
@@ -1122,6 +1131,15 @@ body.authenticated #appMain > .customer-panel {
 <div><p class="breadcrumb">⌂　Home　›　Dashboard</p><h1>Dashboard</h1><p class="subtitle">Welcome back, Operator. Here's your business overview.</p></div>
 <div class="date-chip" id="todayDate">Today</div>
 </div>
+<section class="quick-actions-strip"><article class="panel quick-panel">
+<div class="panel-heading"><div><h2>Quick Actions</h2><p>Start a common task</p></div></div>
+<div class="quick-grid">
+<a class="quick-action" href="#registration" data-view="registration"><span class="quick-icon customer">＋</span><span><b>New Customer</b><small>Register customer / device</small></span><i>›</i></a>
+
+<a class="quick-action" href="#quotations" data-view="quotations"><span class="quick-icon quote">▤</span><span><b>New Quotation</b><small>Prepare a price estimate</small></span><i>›</i></a>
+<a class="quick-action" href="#"><span class="quick-icon invoice">▧</span><span><b>New Invoice</b><small>Create a customer bill</small></span><i>›</i></a>
+</div>
+</article></section>
 <section class="stats-grid">
 <article class="stat-card blue"><div class="stat-top"><span>Total Customers</span><span class="stat-icon">♧</span></div><strong id="totalCustomers">—</strong><small>All registered customers</small></article>
 <article class="stat-card teal"><div class="stat-top"><span>Active Jobs</span><span class="stat-icon">⚒</span></div><strong>—</strong><small>Repair module not connected</small></article>
@@ -1130,23 +1148,15 @@ body.authenticated #appMain > .customer-panel {
 </section>
 <section class="middle-grid">
 <article class="panel finance-panel">
-<div class="panel-heading"><div><h2>Today's Finance</h2><p>Daily income and expenses overview</p></div><span class="period">Today</span></div>
+<div class="panel-heading"><div><h2>Today's Finance</h2><p id="dashboardFinanceCaption">Daily income and expenses overview</p></div><div class="finance-period-controls"><button type="button" class="finance-period active" data-finance-period="today">Today</button><button type="button" class="finance-period" data-finance-period="monthly">Monthly</button><button type="button" class="finance-period" data-finance-period="yearly">Yearly</button></div></div>
 <div class="finance-cards">
-<div class="finance-box income"><span>Today's Income</span><strong>—</strong><small>Received payments</small></div>
-<div class="finance-box expense"><span>Today's Expenses</span><strong>—</strong><small>Recorded expenses</small></div>
+<div class="finance-box income"><span id="dashboardIncomeLabel">Today's Income</span><strong id="dashboardIncomeValue">—</strong><small>Received payments</small></div>
+<div class="finance-box expense"><span id="dashboardExpenseLabel">Today's Expenses</span><strong id="dashboardExpenseValue">—</strong><small>Recorded expenses</small></div>
 </div>
-<div class="net-row"><span>Net Cash Movement</span><strong>—</strong></div>
-<p class="demo-note">Finance records will appear here after the Finance module is connected.</p>
+<div class="net-row"><span>Net Cash Movement</span><strong id="dashboardNetValue">—</strong></div>
+<p class="demo-note">Dashboard totals are calculated from saved Payments & Income records on this device.</p>
 </article>
-<article class="panel quick-panel">
-<div class="panel-heading"><div><h2>Quick Actions</h2><p>Start a common task</p></div></div>
-<div class="quick-grid">
-<a class="quick-action" href="#registration" data-view="registration"><span class="quick-icon customer">＋</span><span><b>New Customer</b><small>Register customer / device</small></span><i>›</i></a>
 
-<a class="quick-action" href="#quotations" data-view="quotations"><span class="quick-icon quote">▤</span><span><b>New Quotation</b><small>Prepare a price estimate</small></span><i>›</i></a>
-<a class="quick-action" href="#"><span class="quick-icon invoice">▧</span><span><b>New Invoice</b><small>Create a customer bill</small></span><i>›</i></a>
-</div>
-</article>
 </section>
 <section class="bottom-grid">
 <article class="panel activity-panel">
@@ -1681,7 +1691,7 @@ body[data-inet-theme="dark"] .main,body[data-inet-theme="dark"] .settings-card,b
   <div class="settings-head"><div><p class="breadcrumb">⌂　Home　›　Settings</p><h1>Settings</h1><p>Manage your business profile, preferences and system appearance.</p></div><span class="settings-badge">Basic Settings</span></div>
   <div class="settings-grid">
    <section class="settings-card"><h2>▣　Business Profile</h2><p>Business details shown across your system documents.</p><form id="settingsBusinessForm" class="settings-form"><label class="settings-field wide">Business Name<input name="businessName" maxlength="100" required></label><label class="settings-field">Phone Number<input name="phone" type="tel"></label><label class="settings-field">Email Address<input name="email" type="email"></label><label class="settings-field wide">Business Logo<input name="logo" type="file" accept="image/*"></label><div class="settings-field wide"><img id="settingsLogoPreview" alt="Business logo preview" style="max-width:130px;max-height:65px;object-fit:contain;display:none"></div><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Save Profile</button></div><div class="settings-status" id="settingsBusinessStatus" aria-live="polite"></div></div></form></section>
-   <section class="settings-card"><h2>♙　User Management</h2><p>Current system roles. User creation and permission editing will be implemented with the authentication API in a later phase.</p><div class="settings-user-list"><div class="settings-user"><span><b>Operator</b><small>Full system control</small></span><span class="settings-badge">Role</span></div><div class="settings-user"><span><b>Admin</b><small>View-only access</small></span><span class="settings-badge">Role</span></div><div class="settings-user"><span><b>Assistant</b><small>Limited customer and job actions</small></span><span class="settings-badge">Role</span></div></div><p class="settings-note">This section is informational only in this UI version. No inactive Add/Edit User buttons are shown.</p></section>
+   <section class="settings-card"><h2>♙　User Management</h2><p>Current system roles and access levels.</p><div class="settings-user-list"><div class="settings-user"><span><b>Operator</b><small>Full system control</small></span><span class="settings-badge">Role</span></div><div class="settings-user"><span><b>Admin</b><small>View-only access</small></span><span class="settings-badge">Role</span></div><div class="settings-user"><span><b>Assistant</b><small>Limited customer and job actions</small></span><span class="settings-badge">Role</span></div></div><p class="settings-note">User creation and permission editing require the dedicated role-management API and database migration; this screen currently displays the defined roles only.</p></section>
    <section class="settings-card"><h2>⚙　General Settings</h2><p>Choose the system's display preferences.</p><form id="settingsGeneralForm" class="settings-form"><label class="settings-field">Currency<select name="currency"><option value="LKR">LKR (Rs.)</option><option value="USD">USD ($)</option></select></label><label class="settings-field">Date Format<select name="dateFormat"><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="DD-MM-YYYY">DD-MM-YYYY</option></select></label><label class="settings-field wide">Language<select name="language"><option value="English">English</option><option value="Sinhala">සිංහල</option></select></label><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Save Preferences</button></div><div class="settings-status" id="settingsGeneralStatus" aria-live="polite"></div></div></form></section>
    <section class="settings-card"><h2>💳　Payment Methods</h2><p>Enable or disable payment methods available in entry forms. Bank Payment is a shared method.</p><div id="settingsPaymentMethods" class="settings-list"><div class="settings-row">Cash <input class="settings-switch" type="checkbox" data-method="Cash" checked></div><div class="settings-row">Bank Transfer <input class="settings-switch" type="checkbox" data-method="Bank Transfer" checked></div><div class="settings-row">Card <input class="settings-switch" type="checkbox" data-method="Card" checked></div><div class="settings-row">Cheque <input class="settings-switch" type="checkbox" data-method="Cheque" checked></div><div class="settings-row">Bank Payment (Common) <input class="settings-switch" type="checkbox" data-method="Bank Payment" checked></div></div><div class="settings-actions"><button class="settings-btn" id="settingsSavePayments" type="button">Save Payment Methods</button></div><div class="settings-status" id="settingsPaymentStatus" aria-live="polite"></div></section>
    <section class="settings-card"><h2>🎨　Change Theme</h2><p>Choose a system colour palette. Blue + White is the default theme.</p><div class="theme-options" id="settingsThemeOptions">
@@ -1692,7 +1702,7 @@ body[data-inet-theme="dark"] .main,body[data-inet-theme="dark"] .settings-card,b
     <button class="theme-choice" type="button" data-theme-choice="purple"><span class="theme-swatch"><i style="background:#6842a6"></i><i style="background:#f2edfc"></i></span>Purple</button>
     <button class="theme-choice" type="button" data-theme-choice="teal"><span class="theme-swatch"><i style="background:#087e8b"></i><i style="background:#e8f8fa"></i></span>Teal</button>
    </div><div class="settings-actions"><button class="settings-btn secondary" id="settingsRestoreTheme" type="button">Restore Default</button></div><div class="settings-status" id="settingsThemeStatus" aria-live="polite"></div><p class="settings-note">Your selected theme is saved to the shared D1 database and remains after refresh and on other signed-in devices.</p></section>
-   <section class="settings-card"><h2>ⓘ　System Information</h2><p>Basic information about this application.</p><div class="settings-list"><div class="settings-row"><span>System Name</span><b>INET Business System</b></div><div class="settings-row"><span>Version</span><b>Version 41</b></div><div class="settings-row"><span>Database Status</span><b>API / D1 integration pending</b></div></div><p class="settings-note">Database Backup &amp; Restore is intentionally excluded from this UI until its real API functionality is implemented.</p></section>
+   <section class="settings-card"><h2>ⓘ　System Information</h2><p>Basic information about this application.</p><div class="settings-list"><div class="settings-row"><span>System Name</span><b>INET Business System</b></div><div class="settings-row"><span>Version</span><b>Version 1.51</b></div><div class="settings-row"><span>Database Status</span><b>API / D1 status: configured (verify live connection)</b></div></div><p class="settings-note">Database Backup &amp; Restore is intentionally excluded from this UI until its real API functionality is implemented.</p></section>
   </div>
  </div>
 </template>
@@ -1937,32 +1947,29 @@ body[data-inet-theme="dark"] .main,body[data-inet-theme="dark"] .settings-card,b
 window.initDashboard = function() {
 const $ = id => document.getElementById(id);
 $("todayDate").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", year:"numeric", month:"short", day:"numeric" });
-$("year").textContent = new Date().getFullYear();
+const yearEl=$("year"); if(yearEl) yearEl.textContent = new Date().getFullYear();
 let toastTimer;
-function toast(message) { const el = $("toast"); el.textContent = message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400); }
+function toast(message) { const el = $("toast"); if(!el)return; el.textContent = message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400); }
 $("viewActivities").addEventListener("click", () => toast("Customer activity shown here is loaded from the D1 database."));
-document.querySelectorAll('.quick-action[href="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); toast("This module is not connected yet."); }));
+document.querySelectorAll('.quick-action[href="#"]').forEach(a => {if(a.dataset.bound)return;a.dataset.bound="1";a.addEventListener("click", e => { e.preventDefault(); toast("This module is not connected yet."); });});
+const money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseDate=r=>{if(r.dateISO){const d=new Date(r.dateISO+'T12:00:00');if(!Number.isNaN(d.getTime()))return d;}const d=new Date(r.dateLabel||r.date||'');return Number.isNaN(d.getTime())?null:d;};
+function renderFinance(period='today'){
+ let records=[];try{const raw=JSON.parse(localStorage.getItem('inet_payments_income_v1')||'[]');if(Array.isArray(raw))records=raw;}catch{}
+ const now=new Date();const selected=records.filter(r=>{const d=parseDate(r);if(!d)return false;if(period==='today')return d.toDateString()===now.toDateString();if(period==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();return d.getFullYear()===now.getFullYear();});
+ const income=selected.filter(r=>r.type!=='expense').reduce((a,r)=>a+Number(r.amount||0),0),expenses=selected.filter(r=>r.type==='expense').reduce((a,r)=>a+Number(r.amount||0),0),label=period==='today'?'Today':period==='monthly'?'This Month':'This Year';
+ $('dashboardFinanceCaption').textContent=period==='today'?'Daily income and expenses overview':period==='monthly'?'Monthly income and expenses overview':'Yearly income and expenses overview';
+ $('dashboardIncomeLabel').textContent=label+' Income';$('dashboardExpenseLabel').textContent=label+' Expenses';$('dashboardIncomeValue').textContent=money(income);$('dashboardExpenseValue').textContent=money(expenses);$('dashboardNetValue').textContent=money(income-expenses);
+ document.querySelectorAll('[data-finance-period]').forEach(b=>b.classList.toggle('active',b.dataset.financePeriod===period));
+}
+document.querySelectorAll('[data-finance-period]').forEach(b=>b.addEventListener('click',()=>renderFinance(b.dataset.financePeriod)));renderFinance('today');
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderMonthlyCustomers(customers) {
-  const chart = $("monthlyCustomerChart");
-  const note = $("monthlyChartNote");
-  if (!chart) return;
-  const now = new Date();
-  const months = [];
-  for (let offset = 5; offset >= 0; offset--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-    months.push({ year: d.getFullYear(), month: d.getMonth(), label: d.toLocaleDateString(undefined, { month: "short" }), count: 0 });
-  }
-  customers.forEach(customer => {
-    if (!customer.created_at) return;
-    const date = new Date(customer.created_at);
-    if (Number.isNaN(date.getTime())) return;
-    const bucket = months.find(m => m.year === date.getFullYear() && m.month === date.getMonth());
-    if (bucket) bucket.count++;
-  });
-  const max = Math.max(1, ...months.map(m => m.count));
-  chart.innerHTML = months.map(m => `<div class="chart-column"><span class="chart-value">${m.count}</span><div class="chart-bar-track"><div class="chart-bar" style="height:${Math.max(m.count ? 8 : 2, (m.count / max) * 100)}%"></div></div><span class="chart-month">${esc(m.label)}</span></div>`).join("");
-  if (note) note.textContent = `Counts are calculated from the latest ${customers.length} customer records returned by the database.`;
+  const chart = $("monthlyCustomerChart"); const note = $("monthlyChartNote"); if (!chart) return;
+  const now = new Date(), months = [];
+  for (let offset = 5; offset >= 0; offset--) { const d = new Date(now.getFullYear(), now.getMonth() - offset, 1); months.push({ year:d.getFullYear(), month:d.getMonth(), label:d.toLocaleDateString(undefined,{month:"short"}), count:0 }); }
+  customers.forEach(customer => { if (!customer.created_at) return; const date = new Date(customer.created_at); if (Number.isNaN(date.getTime())) return; const bucket=months.find(m=>m.year===date.getFullYear()&&m.month===date.getMonth());if(bucket)bucket.count++; });
+  const max=Math.max(1,...months.map(m=>m.count));chart.innerHTML=months.map(m=>`<div class="chart-column"><span class="chart-value">${m.count}</span><div class="chart-bar-track"><div class="chart-bar" style="height:${Math.max(m.count?8:2,(m.count/max)*100)}%"></div></div><span class="chart-month">${esc(m.label)}</span></div>`).join("");if(note)note.textContent=`Counts are calculated from the latest ${customers.length} customer records returned by the database.`;
 }
 async function loadDashboardCustomers() {
   const rows = $("recentCustomerRows");
@@ -2475,6 +2482,9 @@ $("quoteAdvance").oninput = calculateQuote;
 function collectCustomer() {
   const type = $("businessType").value;
   const quote = calculateQuote();
+  const accessories = type === "Repair"
+    ? [...document.querySelectorAll('input[name="deviceAccessories"]:checked')].map(el => el.value)
+    : [];
   return {
     customerName: $("customerName").value.trim(),
     contactNumber: $("contactNumber").value.trim(),
@@ -2488,7 +2498,8 @@ function collectCustomer() {
     serial: type === "Repair" ? $("deviceSerial").value.trim() : null,
     serviceLocation: null, serviceDate: null,
     serviceDescription: type === "Repair" ? $("deviceFault").value.trim() : quote.items.filter(x => x.description).map(x => x.description).join("; "),
-    otherServiceNotes: type === "Repair" ? JSON.stringify({ type: "repair_device", accessories: [...document.querySelectorAll('input[name="deviceAccessories"]:checked')].map(el => el.value) }) : JSON.stringify({ type: type === "Sales" ? "invoice" : "quotation", ...quote })
+    accessories,
+    otherServiceNotes: type === "Repair" ? JSON.stringify({ type: "repair_device", accessories }) : JSON.stringify({ type: type === "Sales" ? "invoice" : "quotation", ...quote })
   };
 }
 function validate(data) {
@@ -3023,7 +3034,7 @@ window.initSettings = async function(){
  Object.entries(settings.profile).forEach(([k,v])=>{if(pf.elements[k]&&k!=='logo')pf.elements[k].value=v;});
  if(settings.profile.logo){logo.src=settings.profile.logo;logo.style.display='block';}
  pf.elements.logo.addEventListener('change',()=>{const file=pf.elements.logo.files[0];if(!file)return;if(file.size>1_500_000){alert('Please choose a logo smaller than 1.5 MB.');pf.elements.logo.value='';return;}const reader=new FileReader();reader.onload=()=>{logo.src=reader.result;logo.style.display='block';logo.dataset.pending=reader.result;};reader.readAsDataURL(file);});
- pf.addEventListener('submit',async e=>{e.preventDefault();const profile={businessName:pf.elements.businessName.value.trim(),phone:pf.elements.phone.value.trim(),email:pf.elements.email.value.trim(),logo:logo.dataset.pending||settings.profile.logo||''};if(!profile.businessName)return;const btn=pf.querySelector('button[type="submit"]');btn.disabled=true;try{const saved=await api({profile});settings.profile=saved.profile;logo.dataset.pending='';status('settingsBusinessStatus','Business profile saved to D1.');}catch(error){status('settingsBusinessStatus','Save failed: '+error.message,true);}finally{btn.disabled=false;}});
+ pf.addEventListener('submit',async e=>{e.preventDefault();const profile={businessName:pf.elements.businessName.value.trim(),phone:pf.elements.phone.value.trim(),email:pf.elements.email.value.trim(),logo:logo.dataset.pending||settings.profile.logo||''};if(!profile.businessName)return;const btn=pf.querySelector('button[type="submit"]');btn.disabled=true;try{const saved=await api({profile});settings.profile=saved.profile;logo.dataset.pending='';try{localStorage.setItem('inet_settings_profile',JSON.stringify(saved.profile));}catch{}status('settingsBusinessStatus','Business profile saved to D1.');}catch(error){status('settingsBusinessStatus','Save failed: '+error.message,true);}finally{btn.disabled=false;}});
  const gf=$('settingsGeneralForm');Object.entries(settings.general).forEach(([k,v])=>{if(gf.elements[k])gf.elements[k].value=v;});
  gf.addEventListener('submit',async e=>{e.preventDefault();const general={currency:gf.elements.currency.value,dateFormat:gf.elements.dateFormat.value,language:gf.elements.language.value};const btn=gf.querySelector('button[type="submit"]');btn.disabled=true;try{const saved=await api({general});settings.general=saved.general;status('settingsGeneralStatus','Preferences saved to D1.');}catch(error){status('settingsGeneralStatus','Save failed: '+error.message,true);}finally{btn.disabled=false;}});
  $('settingsPaymentMethods').querySelectorAll('[data-method]').forEach(el=>el.checked=settings.paymentMethods.includes(el.dataset.method));
@@ -3054,6 +3065,18 @@ window.initSettings = async function(){
     if(typeof init==="function")init(customerId);
   }
   window.INETNavigate=(view,customerId=null)=>render(view,customerId);
+  // Single delegated handler keeps dynamic Add Customer / Quick Action navigation reliable on repeated clicks.
+  if(!document.documentElement.dataset.inetViewDelegation){
+    document.documentElement.dataset.inetViewDelegation='1';
+    document.addEventListener('click',event=>{
+      const trigger=event.target.closest('#appMain [data-view]');
+      if(!trigger || trigger.closest('.sidebar')) return;
+      const view=trigger.dataset.view;
+      if(!allowed.has(view)) return;
+      event.preventDefault();event.stopPropagation();
+      render(view,trigger.dataset.customerId||null,true);
+    },true);
+  }
   // Reliable sidebar routing: bind directly to each sidebar link in capture phase.
   // This prevents unrelated page handlers from swallowing navigation clicks.
   navLinks.forEach(link=>{
