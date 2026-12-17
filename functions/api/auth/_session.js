@@ -15,8 +15,10 @@ function decodeBase64url(value) {
 async function getKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
-export async function createSession(username, secret) {
-  const payload = base64url(encoder.encode(JSON.stringify({ sub: username, exp: Math.floor(Date.now() / 1000) + MAX_AGE })));
+export async function createSession(username, secret, role) {
+  const claims = { sub: username, exp: Math.floor(Date.now() / 1000) + MAX_AGE };
+  if (role) claims.role = role;
+  const payload = base64url(encoder.encode(JSON.stringify(claims)));
   const key = await getKey(secret);
   const signature = base64url(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
   return `${payload}.${signature}`;
@@ -31,7 +33,7 @@ export async function verifySession(token, secret) {
     if (!valid) return null;
     const payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
     if (!payload.sub || !Number.isInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { username: payload.sub, expiresAt: payload.exp };
+    return { username: payload.sub, role: payload.role || null, expiresAt: payload.exp };
   } catch { return null; }
 }
 export function getCookie(request, name = COOKIE_NAME) {

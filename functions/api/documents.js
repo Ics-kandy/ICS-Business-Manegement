@@ -5,6 +5,35 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const cleanText = (value, max = 200) => String(value ?? "").trim().slice(0, max);
 const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
+// Business profile is sourced from D1 app_settings (the same source as
+// GET/PUT /api/settings). These constants only mirror the settings API
+// defaults for a database with no stored profile row yet; a failed D1
+// query propagates as an error instead of silently using them.
+const DEFAULT_BUSINESS_PROFILE = {
+  businessName: "INET COMPUTER SYSTEMS",
+  phone: "077 236 3599",
+  email: "mail4inets@gmail.com",
+  logo: ""
+};
+async function loadDocumentBusinessProfile(DB) {
+  const row = await DB.prepare(
+    "SELECT setting_value FROM app_settings WHERE setting_key = 'profile' LIMIT 1"
+  ).first();
+  let profile = { ...DEFAULT_BUSINESS_PROFILE };
+  if (row) {
+    try {
+      const parsed = JSON.parse(row.setting_value);
+      if (parsed && typeof parsed === "object") profile = { ...profile, ...parsed };
+    } catch { /* corrupt stored value: keep defaults */ }
+  }
+  return {
+    businessName: cleanText(profile.businessName, 100) || DEFAULT_BUSINESS_PROFILE.businessName,
+    phone: cleanText(profile.phone, 40),
+    email: cleanText(profile.email, 160),
+    logo: typeof profile.logo === "string" ? profile.logo : ""
+  };
+}
+
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "D1 binding 'DB' is missing." }, 500);
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -58,19 +87,44 @@ export async function onRequest({ request, env }) {
       if (customer) customerId = customer.id;
     }
 
+    // Snapshot the current D1 business profile onto this new document.
+    // Existing rows are never modified, so previously saved documents
+    // keep the business details that were stored with them.
+    const businessProfile = await loadDocumentBusinessProfile(env.DB);
+
     const prefix = type === "QUOTATION" ? "QTN" : "INV";
     const initialNumber = requestedNumber || null;
-    const insert = await env.DB.prepare(`
-      INSERT INTO business_documents (
-        document_type, document_number, document_date, customer_id,
-        customer_code, customer_name, contact_number, items_json,
-        subtotal, discount, total, advance, balance, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED')
-    `).bind(
+    const coreValues = [
       type, initialNumber, documentDate, customerId, customerCode || null,
       customerName, contactNumber, JSON.stringify(items),
       subtotal, discount, total, advance, balance
-    ).run();
+    ];
+    let insert;
+    try {
+      insert = await env.DB.prepare(`
+        INSERT INTO business_documents (
+          document_type, document_number, document_date, customer_id,
+          customer_code, customer_name, contact_number, items_json,
+          subtotal, discount, total, advance, balance, status,
+          business_name, business_phone, business_email, business_logo
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED', ?, ?, ?, ?)
+      `).bind(
+        ...coreValues,
+        businessProfile.businessName || null, businessProfile.phone || null,
+        businessProfile.email || null, businessProfile.logo || null
+      ).run();
+    } catch (snapshotError) {
+      // Pre-migration databases have no snapshot columns yet: fall back to
+      // the original insert so document creation keeps working unchanged.
+      if (!/business_name|business_phone|business_email|business_logo|no such column/i.test(String(snapshotError?.message || ""))) throw snapshotError;
+      insert = await env.DB.prepare(`
+        INSERT INTO business_documents (
+          document_type, document_number, document_date, customer_id,
+          customer_code, customer_name, contact_number, items_json,
+          subtotal, discount, total, advance, balance, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED')
+      `).bind(...coreValues).run();
+    }
 
     const id = insert.meta?.last_row_id;
     if (!id) throw new Error("The database did not return the saved document ID.");
@@ -79,13 +133,24 @@ export async function onRequest({ request, env }) {
       await env.DB.prepare("UPDATE business_documents SET document_number = ? WHERE id = ?")
         .bind(documentNumber, id).run();
     }
-    const saved = await env.DB.prepare(`
-      SELECT id, document_type, document_number, document_date, customer_code,
-             customer_name, contact_number, subtotal, discount, total, advance,
-             balance, status, created_at
-      FROM business_documents WHERE id = ?
-    `).bind(id).first();
-    return json({ success: true, message: `${type === "QUOTATION" ? "Quotation" : "Invoice"} saved successfully.`, document: saved }, 201);
+    let saved;
+    try {
+      saved = await env.DB.prepare(`
+        SELECT id, document_type, document_number, document_date, customer_code,
+               customer_name, contact_number, subtotal, discount, total, advance,
+               balance, status, created_at,
+               business_name, business_phone, business_email, business_logo
+        FROM business_documents WHERE id = ?
+      `).bind(id).first();
+    } catch {
+      saved = await env.DB.prepare(`
+        SELECT id, document_type, document_number, document_date, customer_code,
+               customer_name, contact_number, subtotal, discount, total, advance,
+               balance, status, created_at
+        FROM business_documents WHERE id = ?
+      `).bind(id).first();
+    }
+    return json({ success: true, message: `${type === "QUOTATION" ? "Quotation" : "Invoice"} saved successfully.`, document: saved, businessProfile }, 201);
   } catch (error) {
     if (/UNIQUE constraint failed/i.test(error.message || "")) {
       return json({ error: "This document number already exists. Please use a different number." }, 409);

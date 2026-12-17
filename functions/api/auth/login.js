@@ -17,11 +17,24 @@ export async function onRequestPost({ request, env }) {
   let user;
   try {
     user = await env.DB.prepare(
-      "SELECT username, password_salt, password_hash FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
+      "SELECT username, password_salt, password_hash, role, is_active FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
     ).bind(username).first();
   } catch (error) {
-    console.error("INET_AUTH_D1_QUERY_FAILED", error?.stack || error);
-    return json({ error: "Could not read the login account from the D1 database.", stage: "d1_query" }, 500);
+    if (!/role|is_active|no such column/i.test(String(error?.message || ""))) {
+      console.error("INET_AUTH_D1_QUERY_FAILED", error?.stack || error);
+      return json({ error: "Could not read the login account from the D1 database.", stage: "d1_query" }, 500);
+    }
+    // Pre-migration fallback: legacy accounts have no role columns and
+    // behave as the active Operator (preserves the existing owner login).
+    try {
+      user = await env.DB.prepare(
+        "SELECT username, password_salt, password_hash FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
+      ).bind(username).first();
+      if (user) { user.role = "operator"; user.is_active = 1; }
+    } catch (fallbackError) {
+      console.error("INET_AUTH_D1_QUERY_FAILED", fallbackError?.stack || fallbackError);
+      return json({ error: "Could not read the login account from the D1 database.", stage: "d1_query" }, 500);
+    }
   }
 
   try {
@@ -36,8 +49,14 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Password verification failed on the server.", stage: "password_verify" }, 500);
   }
 
+  // Disabled accounts cannot sign in (generic message, no account probing).
+  if (Number(user?.is_active ?? 1) === 0) {
+    return json({ error: "Username or password is incorrect." }, 401);
+  }
+
   try {
-    const token = await createSession(user.username, env.SESSION_SECRET);
+    const role = ["operator", "admin", "assistant"].includes(user.role) ? user.role : "operator";
+    const token = await createSession(user.username, env.SESSION_SECRET, role);
     return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html" }), {
       status: 200,
       headers: {

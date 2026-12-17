@@ -27,7 +27,27 @@ export async function onRequest({ request, env, params }) {
         replace(replace(replace(replace(replace(trim(contact_number), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ? OR
         (? <> '' AND upper(trim(nic)) = upper(?))) LIMIT 1`).bind(current.id, name, phoneDigits(phone), nic, nic).first();
       if (duplicate) return json({ error: "This customer was already added", duplicate }, 409);
-      await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, nic = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(name, phone, nic || null, current.id).run();
+      if (Array.isArray(data.accessories)) {
+        // Accessories edit: normalize (trim, de-dupe case-insensitively, cap)
+        // and update both accessories_json and the accessories list inside
+        // service_notes so receipts (which read service_notes) stay correct.
+        // Other service_notes keys are preserved. Omitting `accessories`
+        // in the payload leaves both columns untouched (backward compatible).
+        const seen = new Set();
+        const accessories = data.accessories
+          .map(x => String(x ?? "").trim().slice(0, 100))
+          .filter(x => { const k = x.toLocaleLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; })
+          .slice(0, 50);
+        const currentRow = await env.DB.prepare("SELECT service_notes FROM customers WHERE id = ?").bind(current.id).first();
+        let notes = {};
+        try { const parsed = JSON.parse(currentRow?.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) notes = parsed; } catch {}
+        notes.accessories = accessories;
+        if (!notes.type) notes.type = "repair_device";
+        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, nic = ?, accessories_json = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
+          .bind(name, phone, nic || null, JSON.stringify(accessories), JSON.stringify(notes), current.id).run();
+      } else {
+        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, nic = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(name, phone, nic || null, current.id).run();
+      }
       const customer = await env.DB.prepare("SELECT * FROM customers WHERE id = ?").bind(current.id).first();
       return json({ success: true, customer });
     }
