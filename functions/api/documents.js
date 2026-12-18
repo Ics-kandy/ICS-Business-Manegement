@@ -1,3 +1,5 @@
+import { loadCurrentUser } from "./users.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
 });
@@ -85,6 +87,16 @@ export async function onRequest({ request, env }) {
         "SELECT id FROM customers WHERE lower(trim(customer_name)) = lower(?) AND replace(replace(replace(trim(contact_number),' ',''),'-',''),'+','') = replace(replace(replace(?,' ',''),'-',''),'+','') ORDER BY id DESC LIMIT 1"
       ).bind(customerName, contactNumber).first();
       if (customer) customerId = customer.id;
+    }
+
+    // Assistant role: quotations only, and only for an existing customer
+    // record (no duplicate customers/jobs are ever created here; this
+    // endpoint only writes business_documents rows).
+    let actor = null;
+    try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+    if (actor?.role === "assistant") {
+      if (type !== "QUOTATION") return json({ error: "Assistants can create quotations only." }, 403);
+      if (customerId === null) return json({ error: "Assistants can create quotations only for existing customers." }, 403);
     }
 
     // Snapshot the current D1 business profile onto this new document.

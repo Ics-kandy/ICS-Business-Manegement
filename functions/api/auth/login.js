@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const role = ["operator", "admin", "assistant"].includes(user.role) ? user.role : "operator";
     const token = await createSession(user.username, env.SESSION_SECRET, role);
-    return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html" }), {
+    return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html", role }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",

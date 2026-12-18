@@ -49,7 +49,7 @@ async function checkApiRole(request, env, session, path) {
   }
   // Assistant: customer registration, job status changes and new quotations.
   if (method === "GET") {
-    if (path.startsWith("/api/users") || path.startsWith("/api/home-expenses")) {
+    if (path.startsWith("/api/users") || path.startsWith("/api/home-expenses") || path.startsWith("/api/inventory")) {
       return apiError("This module is not available for the Assistant role.", 403);
     }
     return null;

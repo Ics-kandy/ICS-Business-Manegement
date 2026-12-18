@@ -1,7 +1,9 @@
+import { loadCurrentUser } from "../../users.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 export async function onRequest({ request, env, params }) {
   if (!env.DB) return json({ error: "D1 binding 'DB' is missing." }, 500);
-  if (!["POST", "PUT"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
+  if (!["POST", "PUT", "DELETE"].includes(request.method)) return json({ error: "Method not allowed." }, 405);
   const key = String(params.id || "");
   let data; try { data = await request.json(); } catch { return json({ error: "Invalid JSON request." }, 400); }
   const brand = String(data.brand || "").trim();
@@ -11,15 +13,48 @@ export async function onRequest({ request, env, params }) {
   const allowedStatuses = ["Pending", "Customer not received", "Completed / Done"];
   const jobStatus = data.jobStatus == null ? null : String(data.jobStatus);
   if (jobStatus !== null && !allowedStatuses.includes(jobStatus)) return json({ error: "Invalid job status." }, 400);
-  if (!brand && !deviceType && !model && !serial && jobStatus === null) return json({ error: "Enter at least one device detail." }, 400);
+  if (request.method !== "DELETE" && !brand && !deviceType && !model && !serial && jobStatus === null) return json({ error: "Enter at least one device detail." }, 400);
   try {
-    const customer = await env.DB.prepare("SELECT id FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(key, key).first();
+    const customer = await env.DB.prepare("SELECT id, customer_code, customer_name FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(key, key).first();
     if (!customer) return json({ error: "Customer not found." }, 404);
+    if (request.method === "DELETE") {
+      // Operator-only device deletion. Only this device row is removed,
+      // and only when the customer has no linked documents/receipt shares.
+      let actor = null;
+      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+      if (!actor || !actor.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
+      if (actor.role !== "operator") return json({ error: "Only an Operator can delete devices." }, 403);
+      const deviceId = Number(data.deviceId || new URL(request.url).searchParams.get("deviceId"));
+      if (!Number.isInteger(deviceId) || deviceId < 1) return json({ error: "A valid device ID is required." }, 400);
+      const existingDevice = await env.DB.prepare("SELECT * FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customer.id).first();
+      if (!existingDevice) return json({ error: "Device not found for this customer." }, 404);
+      const countOf = async (sql, ...binds) => {
+        try { const row = await env.DB.prepare(sql).bind(...binds).first(); return Number(row?.total || 0); }
+        catch (e) { if (/no such table/i.test(String(e?.message || ""))) return 0; throw e; }
+      };
+      const documents = await countOf("SELECT COUNT(*) AS total FROM business_documents WHERE customer_id = ? OR customer_code = ?", customer.id, customer.customer_code);
+      const receiptShares = customer.customer_code ? await countOf("SELECT COUNT(*) AS total FROM receipt_shares WHERE receipt_ref = ?", customer.customer_code) : 0;
+      if (documents > 0 || receiptShares > 0) {
+        return json({ error: "Cannot delete this device because linked quotation, invoice or receipt-share records exist for this customer.", counts: { documents, receiptShares } }, 409);
+      }
+      await env.DB.prepare("DELETE FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customer.id).run();
+      return json({ success: true, deletedDevice: { id: existingDevice.id, brand: existingDevice.brand || null, device_type: existingDevice.device_type || null, model: existingDevice.model || null, serial_number: existingDevice.serial_number || null } });
+    }
     if (request.method === "PUT") {
       const deviceId = Number(data.deviceId);
       if (!Number.isInteger(deviceId) || deviceId < 1) return json({ error: "A valid device ID is required." }, 400);
-      const existing = await env.DB.prepare("SELECT id FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customer.id).first();
+      const existing = await env.DB.prepare("SELECT * FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customer.id).first();
       if (!existing) return json({ error: "Device not found for this customer." }, 404);
+      // Assistant role: job-status updates only. Device identity fields
+      // must remain exactly as stored; enforced server-side.
+      let actor = null;
+      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+      if (actor?.role === "assistant") {
+        const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+        if (!same(brand, existing.brand) || !same(deviceType, existing.device_type) || !same(model, existing.model) || !same(serial, existing.serial_number)) {
+          return json({ error: "Assistants can update job status only." }, 403);
+        }
+      }
       if (jobStatus !== null) {
         await env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ?, job_status = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, jobStatus, deviceId, customer.id).run();
       } else {

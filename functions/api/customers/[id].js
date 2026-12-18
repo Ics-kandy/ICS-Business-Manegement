@@ -1,3 +1,5 @@
+import { loadCurrentUser } from "../users.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 export async function onRequest({ request, env, params }) {
   if (!env.DB) return json({ error: "D1 binding 'DB' is missing." }, 500);
@@ -12,6 +14,29 @@ export async function onRequest({ request, env, params }) {
         customer.devices = devices.results || [];
       } catch { customer.devices = []; }
       return json({ customer });
+    }
+    if (request.method === "DELETE") {
+      // Operator-only customer deletion. Linked devices, documents and
+      // receipt shares are checked first; nothing is cascade-deleted.
+      let actor = null;
+      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+      if (!actor || !actor.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
+      if (actor.role !== "operator") return json({ error: "Only an Operator can delete customers." }, 403);
+      const customer = await env.DB.prepare("SELECT id, customer_code, customer_name FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(id, id).first();
+      if (!customer) return json({ error: "Customer not found." }, 404);
+      const countOf = async (sql, ...binds) => {
+        try { const row = await env.DB.prepare(sql).bind(...binds).first(); return Number(row?.total || 0); }
+        catch (e) { if (/no such table/i.test(String(e?.message || ""))) return 0; throw e; }
+      };
+      const devices = await countOf("SELECT COUNT(*) AS total FROM customer_devices WHERE customer_id = ?", customer.id);
+      const documents = await countOf("SELECT COUNT(*) AS total FROM business_documents WHERE customer_id = ? OR customer_code = ?", customer.id, customer.customer_code);
+      const receiptShares = await countOf("SELECT COUNT(*) AS total FROM receipt_shares WHERE receipt_ref = ?", customer.customer_code);
+      const counts = { devices, documents, receiptShares };
+      if (devices > 0 || documents > 0 || receiptShares > 0) {
+        return json({ error: "Cannot delete this customer because linked records exist.", counts }, 409);
+      }
+      await env.DB.prepare("DELETE FROM customers WHERE id = ?").bind(customer.id).run();
+      return json({ success: true, deletedCustomer: { id: customer.id, customer_code: customer.customer_code, customer_name: customer.customer_name } });
     }
     if (request.method === "PUT") {
       let data; try { data = await request.json(); } catch { return json({ error: "Invalid JSON request." }, 400); }
@@ -65,6 +90,18 @@ export async function onRequest({ request, env, params }) {
               ? "Another customer already has this customer name."
               : "This customer was already added";
         return json({ error: message, duplicate, matchedFields: hit }, 409);
+      }
+      // Assistant role: customer personal details are read-only. Assistants
+      // may still update job-related accessories (handled below) but any
+      // change to name, phone or NIC is rejected server-side.
+      let actor = null;
+      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+      if (actor?.role === "assistant") {
+        const personalChanged =
+          normalizeName(name) !== normalizeName(current.customer_name) ||
+          phoneDigits(phone) !== phoneDigits(current.contact_number) ||
+          normalizeNic(nic) !== normalizeNic(current.nic);
+        if (personalChanged) return json({ error: "Assistants cannot change customer personal details." }, 403);
       }
       if (Array.isArray(data.accessories)) {
         // Accessories edit: normalize (trim, de-dupe case-insensitively, cap)
