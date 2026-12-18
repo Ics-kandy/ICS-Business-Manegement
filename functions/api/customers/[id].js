@@ -19,14 +19,53 @@ export async function onRequest({ request, env, params }) {
       const phone = String(data.contactNumber || "").trim();
       const nic = String(data.nic || "").trim();
       if (!name || !phone) return json({ error: "Customer name and phone number are required." }, 400);
-      const current = await env.DB.prepare("SELECT id FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(id, id).first();
+      const current = await env.DB.prepare("SELECT id, customer_name, contact_number, nic FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(id, id).first();
       if (!current) return json({ error: "Customer not found." }, 404);
       const phoneDigits = value => String(value || "").replace(/\D/g, "");
-      const duplicate = await env.DB.prepare(`SELECT customer_code, customer_name, contact_number, nic FROM customers WHERE id <> ? AND (
-        lower(trim(customer_name)) = lower(?) OR
-        replace(replace(replace(replace(replace(trim(contact_number), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ? OR
-        (? <> '' AND upper(trim(nic)) = upper(?))) LIMIT 1`).bind(current.id, name, phoneDigits(phone), nic, nic).first();
-      if (duplicate) return json({ error: "This customer was already added", duplicate }, 409);
+      const normalizeName = value => String(value || "").trim().toLocaleLowerCase();
+      const normalizeNic = value => String(value || "").replace(/\s+/g, "").toUpperCase();
+      // Duplicate validation on EDIT applies only to fields that actually
+      // changed, and always excludes this customer (id <> current.id).
+      // Unchanged name/phone/NIC values already stored on this record can
+      // therefore never block a save, even if another historical record
+      // happens to share a name, phone number or NIC. A changed value is
+      // still rejected when it belongs to a different existing customer.
+      const changedFields = [], clauses = [], binds = [current.id];
+      if (normalizeName(name) !== normalizeName(current.customer_name)) {
+        changedFields.push("Customer Name");
+        clauses.push("lower(trim(customer_name)) = lower(?)");
+        binds.push(name);
+      }
+      if (phoneDigits(phone) && phoneDigits(phone) !== phoneDigits(current.contact_number)) {
+        changedFields.push("Phone Number");
+        clauses.push("replace(replace(replace(replace(replace(trim(contact_number), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') = ?");
+        binds.push(phoneDigits(phone));
+      }
+      if (nic && normalizeNic(nic) !== normalizeNic(current.nic)) {
+        changedFields.push("NIC Number");
+        clauses.push("upper(trim(nic)) = upper(?)");
+        binds.push(nic);
+      }
+      let duplicate = null;
+      if (clauses.length) {
+        duplicate = await env.DB.prepare(
+          `SELECT customer_code, customer_name, contact_number, nic FROM customers WHERE id <> ? AND (${clauses.join(" OR ")}) LIMIT 1`
+        ).bind(...binds).first();
+      }
+      if (duplicate) {
+        const hit = [];
+        if (changedFields.includes("Customer Name") && normalizeName(duplicate.customer_name) === normalizeName(name)) hit.push("Customer Name");
+        if (changedFields.includes("Phone Number") && phoneDigits(duplicate.contact_number) === phoneDigits(phone)) hit.push("Phone Number");
+        if (changedFields.includes("NIC Number") && normalizeNic(duplicate.nic) === normalizeNic(nic)) hit.push("NIC Number");
+        const message = hit.includes("Phone Number")
+          ? "This phone number already belongs to another customer."
+          : hit.includes("NIC Number")
+            ? "This NIC number already belongs to another customer."
+            : hit.includes("Customer Name")
+              ? "Another customer already has this customer name."
+              : "This customer was already added";
+        return json({ error: message, duplicate, matchedFields: hit }, 409);
+      }
       if (Array.isArray(data.accessories)) {
         // Accessories edit: normalize (trim, de-dupe case-insensitively, cap)
         // and update both accessories_json and the accessories list inside
