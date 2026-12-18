@@ -2019,6 +2019,96 @@ window.loadINETBusinessProfile = async function(force) {
     return null;
   }
 };
+window.__inetScriptLoads = {};
+window.loadINETScriptOnce = function(src, globalName) {
+  if (window[globalName]) return Promise.resolve();
+  if (window.__inetScriptLoads[src]) return window.__inetScriptLoads[src];
+  window.__inetScriptLoads[src] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Could not load the PDF library. Check your connection and try again.'));
+    document.head.appendChild(s);
+  });
+  return window.__inetScriptLoads[src];
+};
+// Renders the actual receipt DOM (with browser Sinhala fonts, logo and
+// print styling) to a real PDF binary. Hidden receipt elements are cloned
+// into an off-screen visible holder so html2canvas captures them correctly.
+// Collect the receipt rules from the page's @media print stylesheets so the
+// captured clone uses the exact print layout (logo size, boxes, typography)
+// on screen. Only receipt-scoped rules are reused; hiding rules for the
+// rest of the page are intentionally excluded.
+window.collectINETReceiptPrintCss = function() {
+  let css = '';
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule.type === CSSRule.MEDIA_RULE) {
+        const mt = (rule.media && rule.media.mediaText) || '';
+        if (!mt.includes('print')) continue;
+        for (const inner of rule.cssRules) {
+          if (inner.type !== CSSRule.STYLE_RULE) continue;
+          const sel = inner.selectorText || '';
+          if (sel.includes(':not(')) continue;
+          if (/(^|,)\s*(#receipt([\s.#:\[]|$)|#rAccessories|\.receipt-[\w-]+)/.test(sel)) css += inner.cssText + '\n';
+        }
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try { walk(sheet.cssRules); } catch (e) { /* cross-origin sheets skipped */ }
+  }
+  return css;
+};
+window.generateINETReceiptPdf = async function(el) {
+  if (!el) throw new Error('Receipt element not found.');
+  await window.loadINETScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'html2canvas');
+  await window.loadINETScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf');
+  const jsPDFClass = window.jspdf && window.jspdf.jsPDF;
+  if (!window.html2canvas || !jsPDFClass) throw new Error('PDF library failed to load.');
+  let target = el, holder = null;
+  if (!el.isConnected || el.getClientRects().length === 0 || getComputedStyle(el).display === 'none') {
+    target = el.cloneNode(true);
+    target.classList.remove('receipt-paper');
+    target.style.width = '794px';
+    target.style.background = '#ffffff';
+    holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff;z-index:-1;';
+    holder.appendChild(target);
+    document.body.appendChild(holder);
+  }
+  let captureStyle = null;
+  try {
+    captureStyle = document.createElement('style');
+    captureStyle.textContent = window.collectINETReceiptPrintCss();
+    (holder || target.parentNode || document.head).appendChild(captureStyle);
+    await document.fonts.ready;
+    const canvas = await window.html2canvas(target, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+    const pdf = new jsPDFClass({ orientation: 'landscape', unit: 'mm', format: 'a5' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const imgH = (canvas.height * pageW) / canvas.width;
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageW, imgH);
+    let shownPages = 1;
+    while (shownPages * pageH < imgH) {
+      pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, -(pageH * shownPages), pageW, imgH);
+      shownPages++;
+    }
+    return pdf.output('arraybuffer');
+  } finally {
+    if (captureStyle) captureStyle.remove();
+    if (holder) holder.remove();
+  }
+};
+window.inetPdfBytesToBase64 = function(bytes) {
+  let binary = '';
+  const arr = new Uint8Array(bytes);
+  const chunk = 0x8000;
+  for (let i = 0; i < arr.length; i += chunk) binary += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+  return btoa(binary);
+};
 window.initDashboard = function() {
 window.loadINETBusinessProfile(true);
 const $ = id => document.getElementById(id);
@@ -2264,31 +2354,63 @@ window.loadINETBusinessProfile(true);
     host.querySelector('.job-view')?.addEventListener('click',()=>shareDeviceReceipt(selected,'view'));
     host.querySelector('#detailAddDevice')?.addEventListener('click',addDevice);
   };
-  const shareDeviceReceipt = async (device, mode) => {
+      const shareDeviceReceipt = async (device, mode) => {
     if (!device) return;
     let accessories = [];
     try { const notes = JSON.parse(customer.service_notes || '{}'); accessories = Array.isArray(notes.accessories) ? notes.accessories : (Array.isArray(customer.accessories) ? customer.accessories : []); } catch (e) { accessories = Array.isArray(customer.accessories) ? customer.accessories : []; }
-    const payload = {
-      customerCode: customer.customer_code || '',
-      accessories,
-      device: {
-        deviceType: device.device_type || customer.product_type || '',
-        brand: device.brand || customer.brand || '',
-        model: device.model || customer.model || '',
-        serialNumber: device.serial_number || customer.serial_number || '',
-        fault: customer.service_description || ''
-      },
-      businessType: customer.business_type || '',
-      subcategory: customer.subcategory || ''
-    };
-    let link;
+    let link, customerName = customer.customer_name || '', whatsappPhone = null;
     try {
+      const bizProfile = await window.loadINETBusinessProfile(true);
+      if (!bizProfile) throw new Error('Business profile could not be loaded from D1.');
+      const tpl = document.getElementById('tpl-registration');
+      const node = tpl && tpl.content ? tpl.content.querySelector('#receipt')?.cloneNode(true) : null;
+      if (!node) throw new Error('Receipt template not found.');
+      node.classList.remove('receipt-paper');
+      const setField = (id, value) => { const el = node.querySelector('#' + id); if (el) el.textContent = value || '—'; };
+      setField('rId', customer.customer_code || `CUS-${String(customer.id).padStart(6, '0')}`);
+      setField('rDate', new Date().toLocaleString('en-GB'));
+      setField('rName', customer.customer_name);
+      setField('rPhone', customer.contact_number);
+      setField('rOther', customer.second_phone);
+      setField('rNic', customer.nic);
+      setField('rCategory', customer.business_type);
+      setField('rSub', customer.subcategory);
+      setField('rProduct', device.device_type || customer.product_type);
+      setField('rBrand', device.brand || customer.brand);
+      setField('rModel', device.model || customer.model);
+      setField('rSerial', device.serial_number || customer.serial_number);
+      setField('rDescription', customer.service_description);
+      const titleEl = node.querySelector('.receipt-title');
+      if (titleEl) titleEl.textContent = 'PRODUCT COLLECTION RECEIPT';
+      const accEl = node.querySelector('#rAccessories');
+      if (accEl) {
+        accEl.innerHTML = '';
+        if (accessories.length) accessories.forEach(a => { const li = document.createElement('li'); li.textContent = a; accEl.appendChild(li); });
+        else { const li = document.createElement('li'); li.textContent = 'No accessories specified'; accEl.appendChild(li); }
+      }
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff;z-index:-1;';
+      node.style.width = '794px';
+      holder.appendChild(node);
+      document.body.appendChild(holder);
+      let pdfBytes;
+      try {
+        window.applyINETBusinessProfile(bizProfile);
+        pdfBytes = await window.generateINETReceiptPdf(node);
+      } finally { holder.remove(); }
+      const payload = { customerCode: customer.customer_code || '', pdfBase64: window.inetPdfBytesToBase64(pdfBytes) };
       const r = await fetch('/api/receipts/share', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Could not create share link.');
       link = `${location.origin}/api/receipts/share/${d.token}`;
+      customerName = d.customerName || customerName;
+      whatsappPhone = d.whatsappPhone || null;
     } catch (e) { alert(e.message); return; }
-    if (mode === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent('Hello, here is your collection receipt: ' + link)}`, '_blank');
+    if (mode === 'whatsapp') {
+      if (!whatsappPhone) { alert('This customer has no valid phone number saved. WhatsApp was not opened.'); return; }
+      const message = `Dear ${customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${link}\n\nThank you for choosing INET Business Systems.`;
+      window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank');
+    }
     else if (mode === 'copy') { try { await navigator.clipboard.writeText(link); alert('PDF link copied.'); } catch (e) { prompt('Copy this PDF link:', link); } }
     else window.open(link, '_blank');
   };
@@ -2719,35 +2841,38 @@ async function openRepairDocument(view) {
 }
 $("addRepairQuotation")?.addEventListener("click", () => openRepairDocument("quotations"));
 $("addRepairInvoice")?.addEventListener("click", () => openRepairDocument("invoices"));
-async function getRegistrationShareLink() {
+async function getRegistrationShare() {
   if (!savedCustomer) { const c = await saveCustomer(); if (!c) return null; }
+  const bizProfile = await window.loadINETBusinessProfile(true);
+  if (!bizProfile) throw new Error('Business profile could not be loaded from D1.');
+  fillReceipt(savedCustomer);
+  const pdfBytes = await window.generateINETReceiptPdf(document.getElementById('receipt'));
   const payload = {
     customerCode: savedCustomer.customer_code || '',
-    accessories: [...document.querySelectorAll('input[name="deviceAccessories"]:checked')].map(el => el.value),
-    device: {
-      deviceType: $("deviceType")?.value || '',
-      brand: $("deviceBrand")?.value.trim() || '',
-      model: $("deviceModel")?.value.trim() || '',
-      serialNumber: $("deviceSerial")?.value.trim() || '',
-      fault: $("deviceFault")?.value.trim() || ''
-    },
-    businessType: $("businessType")?.value || '',
-    subcategory: $("subcategory")?.value || ''
+    pdfBase64: window.inetPdfBytesToBase64(pdfBytes)
   };
   const r = await fetch('/api/receipts/share', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'Could not create share link.');
-  return `${location.origin}/api/receipts/share/${d.token}`;
+  return {
+    link: `${location.origin}/api/receipts/share/${d.token}`,
+    customerName: d.customerName || savedCustomer.customer_name || '',
+    whatsappPhone: d.whatsappPhone || null
+  };
 }
-async function copyTextLink(link) {
-  if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(link); return; }
-  const ta = document.createElement('textarea');
-  ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
-  document.execCommand('copy'); ta.remove();
+async function getRegistrationShareLink() {
+  const share = await getRegistrationShare();
+  return share ? share.link : null;
 }
 $("shareWhatsApp")?.addEventListener("click", async () => {
-  try { const link = await getRegistrationShareLink(); if (!link) return; window.open(`https://wa.me/?text=${encodeURIComponent('Hello, here is your collection receipt: ' + link)}`, '_blank'); $("status").textContent = "WhatsApp opened with your receipt link."; } catch (e) { $("status").textContent = e.message; }
+  try {
+    const share = await getRegistrationShare();
+    if (!share) return;
+    if (!share.whatsappPhone) { $("status").textContent = "This customer has no valid phone number saved. WhatsApp was not opened."; return; }
+    const message = `Dear ${share.customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${share.link}\n\nThank you for choosing INET Business Systems.`;
+    window.open(`https://wa.me/${share.whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank');
+    $("status").textContent = "WhatsApp opened for the saved customer number.";
+  } catch (e) { $("status").textContent = e.message; }
 });
 $("copyReceiptLink")?.addEventListener("click", async () => {
   try { const link = await getRegistrationShareLink(); if (!link) return; await copyTextLink(link); $("status").textContent = "PDF link copied to clipboard."; } catch (e) { $("status").textContent = e.message; }
