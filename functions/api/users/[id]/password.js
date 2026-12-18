@@ -1,5 +1,5 @@
 import { hashSecret, randomSalt, json, readJson } from "../../auth/_crypto.js";
-import { requireOperator } from "../users.js";
+import { requireOperator } from "../../users.js";
 
 // Password changes through User Management are Operator-only.
 // (The existing security-question recovery flow in /api/auth/reset is unchanged.)

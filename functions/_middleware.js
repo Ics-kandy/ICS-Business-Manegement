@@ -55,6 +55,8 @@ async function checkApiRole(request, env, session, path) {
     return null;
   }
   if (path === "/api/customers" && method === "POST") return null;
+  if (path === "/api/receipts/share" && method === "POST") return null;
+  if (path === "/api/receipts/share/revoke" && method === "POST") return null;
   if (/^\/api\/customers\/[^/]+\/devices$/.test(path) && (method === "POST" || method === "PUT")) return null;
   if (/^\/api\/customers\/[^/]+$/.test(path) && method === "PUT") return null;
   if (path === "/api/documents" && method === "POST") {
@@ -71,6 +73,7 @@ export async function onRequest({request,env,next}) {
  const spaView=SPA_ROUTES.get(path);
  if(spaView) return Response.redirect(new URL("/#"+spaView,url.origin),302);
  if(PUBLIC_PATHS.has(path)) return next();
+ if(path.startsWith("/api/receipts/share/") && request.method.toUpperCase() === "GET") return next();
  const isHtml=path.toLowerCase().endsWith(".html"), isApi=path.startsWith("/api/");
  if(!isHtml&&!isApi) return next();
  const session=await verifySession(getCookie(request),env.SESSION_SECRET);

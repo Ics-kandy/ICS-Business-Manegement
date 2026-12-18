@@ -1388,6 +1388,9 @@ body.authenticated #appMain > .customer-panel {
                         ▣　Print Collection Receipt
                     </button>
 <div>
+<button class="outline" id="shareWhatsApp" type="button">Share via WhatsApp</button>
+<button class="outline" id="copyReceiptLink" type="button">Copy PDF Link</button>
+<button class="outline" id="viewReceiptPdf" type="button">View PDF</button>
 <button class="outline" id="saveNew">
                             Save as Draft
                         </button>
@@ -2244,7 +2247,7 @@ window.loadINETBusinessProfile(true);
   const render = () => {
     const selected = devices.find(d => String(d.id) === selectedDeviceId) || null;
     const deviceTable = devices.length ? `<div class="customer-device-table-wrap"><table class="customer-device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>Serial Number</th><th>Status</th></tr></thead><tbody>${devices.map((d,i)=>`<tr data-device-row="${esc(d.id)}" class="${String(d.id)===selectedDeviceId?'selected':''}"><td>${i+1}</td><td>${esc(d.brand||'—')}</td><td>${esc(d.device_type||'—')}</td><td>${esc(d.model||'—')}</td><td>${esc(d.serial_number||'—')}</td><td><span class="device-status-pill">Registered</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="customer-device-empty">No device information was saved for this customer yet. Use “Add Device” to register a device.</div>';
-    const selectedCard = selected ? `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div><h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-action-buttons"><button type="button" class="job-quote"><span>▤</span>＋ Add Quotation<br/>For This Job</button><button type="button" class="job-invoice"><span>▧</span>＋ Add Invoice<br/>For This Job</button><button type="button" class="job-edit"><span>✎</span>Edit This Job</button><button type="button" class="job-receipt"><span>▣</span>Print Collection<br/>Receipt</button></div>` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
+    const selectedCard = selected ? `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div><h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-action-buttons"><button type="button" class="job-quote"><span>▤</span>＋ Add Quotation<br/>For This Job</button><button type="button" class="job-invoice"><span>▧</span>＋ Add Invoice<br/>For This Job</button><button type="button" class="job-edit"><span>✎</span>Edit This Job</button><button type="button" class="job-receipt"><span>▣</span>Print Collection<br/>Receipt</button><button type="button" class="job-share"><span>💬</span>Share via<br/>WhatsApp</button><button type="button" class="job-copy"><span>📋</span>Copy PDF<br/>Link</button><button type="button" class="job-view"><span>👁</span>View<br/>PDF</button></div>` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
     host.innerHTML = `<section class="customer-summary-card"><div class="customer-summary-avatar">♟</div><div class="customer-summary-main"><span class="customer-code-pill">${esc(customer.customer_code||`#${customer.id}`)}</span><h2>${esc(customer.customer_name||'—')}</h2><span class="customer-status-pill">Active</span></div><div class="customer-summary-contact"><div><span>☎</span>${esc(customer.contact_number||'—')}</div><div><span>▤</span>NIC: ${esc(customer.nic||'N/A')}</div></div></section><div class="customer-detail-tabs"><button type="button" class="customer-detail-tab active" data-detail-tab="devices">▱　Devices (${devices.length})</button><button type="button" class="customer-detail-tab" data-detail-tab="jobs">⚒　Previous Jobs (${devices.length})</button></div><section class="customer-detail-workspace"><article class="customer-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Customer Devices</h3><button type="button" id="detailAddDevice">＋ Add Device</button></div>${deviceTable}</article><aside class="selected-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Selected Device</h3></div>${selectedCard}</aside></section><section class="customer-job-panel" hidden>
       <div class="customer-panel-title"><h3><span class="title-icon">⚒</span>Previous Jobs</h3><p>Registered device jobs and their current status.</p></div>
       ${devices.length ? `<div class="previous-jobs-table-wrap"><table class="previous-jobs-table"><thead><tr><th>Job / Device</th><th>Brand & Model</th><th>Serial Number</th><th>Registered Date</th><th>Job Status</th><th>Action</th></tr></thead><tbody>${devices.map((d,i)=>`<tr><td><strong>${esc(customer.customer_code||'CUS')} / ${i+1}</strong><small>${esc(d.device_type||'Device')}</small></td><td>${esc([d.brand,d.model].filter(Boolean).join(' · ')||'—')}</td><td>${esc(d.serial_number||'—')}</td><td>${d.created_at ? esc(new Date(d.created_at).toLocaleDateString()) : '—'}</td><td><span class="job-status-pill ${String(d.job_status||'Pending')==='Completed / Done'?'done':String(d.job_status||'Pending')==='Customer not received'?'not-received':'pending'}">${esc(d.job_status||'Pending')}</span></td><td><button type="button" class="previous-job-open" data-job-device="${esc(d.id)}">View Device</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="customer-jobs-empty">No previous job records are available for this customer yet.</div>'}
@@ -2256,7 +2259,38 @@ window.loadINETBusinessProfile(true);
     host.querySelector('.job-invoice')?.addEventListener('click',()=>openDocument('invoices',selected));
     host.querySelector('.job-edit')?.addEventListener('click',()=>editDevice(selected));
     host.querySelector('.job-receipt')?.addEventListener('click',()=>printDeviceReceipt(selected));
+    host.querySelector('.job-share')?.addEventListener('click',()=>shareDeviceReceipt(selected,'whatsapp'));
+    host.querySelector('.job-copy')?.addEventListener('click',()=>shareDeviceReceipt(selected,'copy'));
+    host.querySelector('.job-view')?.addEventListener('click',()=>shareDeviceReceipt(selected,'view'));
     host.querySelector('#detailAddDevice')?.addEventListener('click',addDevice);
+  };
+  const shareDeviceReceipt = async (device, mode) => {
+    if (!device) return;
+    let accessories = [];
+    try { const notes = JSON.parse(customer.service_notes || '{}'); accessories = Array.isArray(notes.accessories) ? notes.accessories : (Array.isArray(customer.accessories) ? customer.accessories : []); } catch (e) { accessories = Array.isArray(customer.accessories) ? customer.accessories : []; }
+    const payload = {
+      customerCode: customer.customer_code || '',
+      accessories,
+      device: {
+        deviceType: device.device_type || customer.product_type || '',
+        brand: device.brand || customer.brand || '',
+        model: device.model || customer.model || '',
+        serialNumber: device.serial_number || customer.serial_number || '',
+        fault: customer.service_description || ''
+      },
+      businessType: customer.business_type || '',
+      subcategory: customer.subcategory || ''
+    };
+    let link;
+    try {
+      const r = await fetch('/api/receipts/share', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Could not create share link.');
+      link = `${location.origin}/api/receipts/share/${d.token}`;
+    } catch (e) { alert(e.message); return; }
+    if (mode === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent('Hello, here is your collection receipt: ' + link)}`, '_blank');
+    else if (mode === 'copy') { try { await navigator.clipboard.writeText(link); alert('PDF link copied.'); } catch (e) { prompt('Copy this PDF link:', link); } }
+    else window.open(link, '_blank');
   };
   const printDeviceReceipt = async (device) => {
     if (!device) return;
@@ -2685,6 +2719,42 @@ async function openRepairDocument(view) {
 }
 $("addRepairQuotation")?.addEventListener("click", () => openRepairDocument("quotations"));
 $("addRepairInvoice")?.addEventListener("click", () => openRepairDocument("invoices"));
+async function getRegistrationShareLink() {
+  if (!savedCustomer) { const c = await saveCustomer(); if (!c) return null; }
+  const payload = {
+    customerCode: savedCustomer.customer_code || '',
+    accessories: [...document.querySelectorAll('input[name="deviceAccessories"]:checked')].map(el => el.value),
+    device: {
+      deviceType: $("deviceType")?.value || '',
+      brand: $("deviceBrand")?.value.trim() || '',
+      model: $("deviceModel")?.value.trim() || '',
+      serialNumber: $("deviceSerial")?.value.trim() || '',
+      fault: $("deviceFault")?.value.trim() || ''
+    },
+    businessType: $("businessType")?.value || '',
+    subcategory: $("subcategory")?.value || ''
+  };
+  const r = await fetch('/api/receipts/share', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Could not create share link.');
+  return `${location.origin}/api/receipts/share/${d.token}`;
+}
+async function copyTextLink(link) {
+  if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(link); return; }
+  const ta = document.createElement('textarea');
+  ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); ta.remove();
+}
+$("shareWhatsApp")?.addEventListener("click", async () => {
+  try { const link = await getRegistrationShareLink(); if (!link) return; window.open(`https://wa.me/?text=${encodeURIComponent('Hello, here is your collection receipt: ' + link)}`, '_blank'); $("status").textContent = "WhatsApp opened with your receipt link."; } catch (e) { $("status").textContent = e.message; }
+});
+$("copyReceiptLink")?.addEventListener("click", async () => {
+  try { const link = await getRegistrationShareLink(); if (!link) return; await copyTextLink(link); $("status").textContent = "PDF link copied to clipboard."; } catch (e) { $("status").textContent = e.message; }
+});
+$("viewReceiptPdf")?.addEventListener("click", async () => {
+  try { const link = await getRegistrationShareLink(); if (!link) return; window.open(link, '_blank'); } catch (e) { $("status").textContent = e.message; }
+});
 $("printReceipt").onclick = async () => {
   const bizProfileR = await window.loadINETBusinessProfile(true);
   if (!bizProfileR) { $("status").textContent = "Business profile could not be loaded from D1. Printing was cancelled."; return; }
