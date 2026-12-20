@@ -1547,7 +1547,7 @@ body.authenticated #appMain > .customer-panel {
 <section class="editor-panel no-print">
 <h2>Invoice Information</h2>
 <div class="editor-grid">
-<label>Invoice Number<input id="invoiceNumber" placeholder="Enter invoice number"/></label>
+<label>Invoice Number<input id="invoiceNumber" readonly placeholder="Generating invoice number…"/></label>
 <label>Invoice Date<input id="invoiceDate" type="date"/></label>
 <label class="customer-picker">Find Customer<input id="customerSearch" list="customerOptions" placeholder="Search by name, ID or phone"/><datalist id="customerOptions"></datalist><small>Customer records are loaded from the connected D1 database.</small></label>
 <label>Customer Name<input id="customerName" placeholder="Customer name"/></label>
@@ -3295,6 +3295,20 @@ async function loadSavedInvoices() {
     listEl.innerHTML = '<p class="settings-note">Saved invoices unavailable: ' + esc(e.message) + '</p>';
   }
 }
+async function loadNextInvoiceNumber() {
+  if (savedInvoiceNumber) { $("invoiceNumber").value = savedInvoiceNumber; syncPrintDetails(); return; }
+  try {
+    const dateParam = $("invoiceDate") && $("invoiceDate").value ? `&date=${encodeURIComponent($("invoiceDate").value)}` : '';
+    const r = await fetch(`/api/documents?documentType=INVOICE&preview=1${dateParam}`, { credentials: 'same-origin', cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not generate the invoice number.');
+    $("invoiceNumber").value = d.documentNumber || '';
+    syncPrintDetails();
+  } catch (e) {
+    $("invoiceNumber").value = '';
+    $("invoiceStatus").textContent = 'Invoice number will be assigned when saving. (' + e.message + ')';
+  }
+}
 async function saveInvoiceRecord() {
   const status = $("invoiceStatus");
   const button = $("saveInvoice");
@@ -3345,24 +3359,117 @@ $("clearInvoice").addEventListener("click", () => {
   ["invoiceNumber","customerSearch","customerName","customerPhone"].forEach(id => $(id).value = "");
   $("invoiceDate").value = new Date().toISOString().slice(0,10);
   $("invoiceDiscount").value = "0"; $("invoiceAdvance").value = "0";
-  $("invoiceStatus").textContent = "Invoice cleared."; savedInvoiceNumber = null; syncPrintDetails(); renderItems();
+  $("invoiceStatus").textContent = "Invoice cleared."; savedInvoiceNumber = null; syncPrintDetails(); renderItems(); loadNextInvoiceNumber();
 });
+function buildInvoicePrintHtml() {
+  const totals = calculate();
+  const biz = (window.INETBusinessProfileState && window.INETBusinessProfileState.profile) || {};
+  const bizName = biz.businessName || 'INET COMPUTER SYSTEMS';
+  const topbarLogo = document.querySelector('.topbar img');
+  const logoSrc = String(biz.logo || (topbarLogo ? topbarLogo.getAttribute('src') || '' : '')).replace(/"/g, '');
+  const termsHtml = (document.querySelector('#invoiceDocument .terms') || {}).innerHTML || '';
+  const bankHtml = (document.querySelector('#invoiceDocument .bank') || {}).innerHTML || '';
+  const invoiceNumber = $("invoiceNumber").value.trim() || '—';
+  const invoiceDate = ($("printInvoiceDate") ? $("printInvoiceDate").textContent.trim() : '') || $("invoiceDate").value || '—';
+  const customerName = $("customerName").value.trim() || '—';
+  const customerPhone = $("customerPhone").value.trim() || '—';
+  const rows = items.filter(item => item.description.trim()).map(item => `<tr><td class="qty">${esc(item.qty)}</td><td>${esc(item.description)}</td><td class="amt">${money(Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.rate) || 0))}</td></tr>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${esc(invoiceNumber)}</title><style>
+@page{size:A4 portrait;margin:12mm}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:Arial,Helvetica,sans-serif;color:#14202e;padding:18px}
+.invoice{width:100%}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #123a5f;padding-bottom:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:54px;height:54px;object-fit:contain}
+.brand h1{color:#123a5f;font-size:21px;margin:0 0 3px}
+.brand .tag{font-size:10px;letter-spacing:1px;color:#435a77;margin:0}
+.brand .contact{font-size:11px;margin:5px 0 0;color:#263f5c}
+.titleblock{text-align:right}
+.titleblock .t{font-size:28px;font-weight:800;letter-spacing:3px;color:#123a5f}
+.titleblock p{font-size:12px;margin:4px 0 0}
+.meta{display:flex;justify-content:space-between;gap:28px;padding:14px 0 12px;border-bottom:1px solid #b8c4d4}
+.meta h3{font-size:11px;color:#123a5f;letter-spacing:.6px;margin:0 0 6px}
+.meta p{margin:3px 0;font-size:12px}
+.greet{margin:14px 0 10px;font-size:12px;line-height:1.5}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+th{background:#123a5f;color:#fff;padding:8px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th.qty,td.qty{text-align:center;width:12%}
+th.amt,td.amt{text-align:right;width:22%}
+td{border:1px solid #c9d4e2;padding:8px;overflow-wrap:anywhere;vertical-align:top}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.bottom{display:flex;justify-content:space-between;gap:28px;align-items:flex-start;margin-top:16px}
+.bank{flex:1;font-size:12px;line-height:1.6}
+.bank h3{font-size:12px;color:#123a5f;margin:0 0 6px;letter-spacing:.5px}
+.bank p{margin:2px 0}
+.summary{width:270px;flex:0 0 270px;font-size:12px}
+.summary .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #dfe6ef}
+.summary .total{font-weight:800;font-size:14px;border-top:2px solid #123a5f;border-bottom:2px solid #123a5f}
+.summary .balance{background:#123a5f;color:#fff;padding:8px;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.terms{margin-top:18px;border-top:1px solid #888;padding-top:10px;font-size:10px;line-height:1.5;break-inside:avoid}
+.terms h3{font-size:12px;margin:0 0 7px}
+.terms p{margin:4px 0}
+.goods{font-size:11px;margin-top:10px}
+footer{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:20px;break-inside:avoid}
+.thanks{font-weight:700;font-size:12px;color:#123a5f}
+.sig{text-align:center;min-width:220px;font-size:11px}
+.sig .line{border-top:1px solid #111;height:0;margin-top:30px}
+.sig strong{display:block;margin-top:5px;font-size:11px}
+.sig span{display:block;margin-top:8px}
+@media print{body{padding:0}.no-print{display:none!important}}
+</style></head><body><div class="invoice">
+<header>
+<div class="brand">${logoSrc ? `<img src="${logoSrc}" alt="INET logo">` : ''}<div><h1>${esc(bizName)}</h1><p class="tag">COMPUTER • LAPTOP • NETWORK SERVICES</p><p class="contact">Phone: ${esc(biz.phone || '—')} &nbsp;|&nbsp; Email: ${esc(biz.email || '—')}</p></div></div>
+<div class="titleblock"><div class="t">INVOICE</div><p>Invoice No.: <b>${esc(invoiceNumber)}</b></p><p>Date: <b>${esc(invoiceDate)}</b></p></div>
+</header>
+<section class="meta">
+<div><h3>CUSTOMER DETAILS</h3><p>Customer Name: <b>${esc(customerName)}</b></p><p>Contact Number: <b>${esc(customerPhone)}</b></p></div>
+<div><h3>BUSINESS CONTACT</h3><p>${esc(bizName)}</p><p>Phone: ${esc(biz.phone || '—')}</p><p>Email: ${esc(biz.email || '—')}</p></div>
+</section>
+<p class="greet"><b>Dear Customer,</b><br>Thank you for your inquiry. Please find below our invoice for the requested items / services.</p>
+<table><thead><tr><th class="qty">QTY</th><th>DESCRIPTION</th><th class="amt">AMOUNT</th></tr></thead><tbody>${rows}</tbody></table>
+<section class="bottom">
+<div class="bank">${bankHtml}</div>
+<div class="summary">
+<div class="row total"><span>TOTAL</span><span>${money(totals.total)}</span></div>
+<div class="row"><span>Advance</span><span>${money(totals.advance)}</span></div>
+<div class="row"><span>Discount</span><span>${money(totals.discount)}</span></div>
+<div class="row balance"><span>Balance</span><span>${money(totals.balance)}</span></div>
+</div>
+</section>
+<section class="terms">${termsHtml}</section>
+<p class="goods">Goods received in good condition.</p>
+<footer><p class="thanks">Thank you for choosing ${esc(bizName)}</p><div class="sig"><div class="line"></div><strong>Customer Signature</strong><span>Date: __________________</span></div></footer>
+</div>
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350))<\/script>
+</body></html>`;
+}
 $("printInvoice").addEventListener("click", async () => {
   if (!items.some(x => x.description.trim())) { $("invoiceStatus").textContent = "Please enter at least one item or service description."; return; }
   if (!$("customerName").value.trim()) { $("invoiceStatus").textContent = "Please enter or select a customer."; return; }
   const bizProfileI2 = await window.loadINETBusinessProfile(true);
   if (!bizProfileI2) { $("invoiceStatus").textContent = "Business profile could not be loaded from D1. Printing was cancelled."; return; }
   $("invoiceStatus").textContent = "Print dialog opened. Select your printer or Save as PDF.";
-  document.body.classList.add("invoice-print-mode");
-  const cleanupInvoicePrint = () => document.body.classList.remove("invoice-print-mode");
-  window.addEventListener("afterprint", cleanupInvoicePrint, { once: true });
-  window.print();
-  setTimeout(cleanupInvoicePrint, 1500);
+  const popup = window.open("", "_blank", "width=900,height=700");
+  if (!popup) {
+    document.body.classList.add("invoice-print-mode");
+    const cleanupInvoicePrint = () => document.body.classList.remove("invoice-print-mode");
+    window.addEventListener("afterprint", cleanupInvoicePrint, { once: true });
+    window.print();
+    setTimeout(cleanupInvoicePrint, 60000);
+    return;
+  }
+  popup.document.open();
+  popup.document.write(buildInvoicePrintHtml());
+  popup.document.close();
 });
 $("year").textContent = new Date().getFullYear();
 $("invoiceDate").value = new Date().toISOString().slice(0,10);
 ["invoiceNumber","invoiceDate","customerName","customerPhone"].forEach(id => $(id).addEventListener("change", syncPrintDetails));
-window.loadINETBusinessProfile(true);renderItems(); syncPrintDetails(); loadCustomers(); loadSavedInvoices();
+if ($("invoiceDate")) $("invoiceDate").addEventListener("change", () => { if (!savedInvoiceNumber) loadNextInvoiceNumber(); });
+window.loadINETBusinessProfile(true);renderItems(); syncPrintDetails(); loadCustomers(); loadSavedInvoices(); loadNextInvoiceNumber();
 
 };
 
