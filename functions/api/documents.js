@@ -83,10 +83,14 @@ export async function onRequest({ request, env }) {
     const url = new URL(request.url);
     const previewType = cleanText(url.searchParams.get("documentType"), 20).toUpperCase() || "QUOTATION";
     // Per-device document list (Customer Details action panel): returns
-    // only documents linked to the given device/job. When customerId is
-    // also supplied, the device must belong to that customer, so another
-    // job's documents can never be returned. Pre-migration databases
-    // without business_documents.device_id return an empty list.
+    // documents linked to the given device/job. When customerId is also
+    // supplied, the device must belong to that customer, so another
+    // job's documents can never be returned.
+    // Legacy fallback: documents saved before device linking have
+    // device_id NULL (or no device_id column yet). They are returned
+    // ONLY when the customer has exactly one device and the requested
+    // device is that sole device — in that case they cannot belong to
+    // any other device/job of this customer.
     const deviceIdParam = url.searchParams.get("deviceId");
     if (deviceIdParam !== null && deviceIdParam !== "") {
       const deviceId = Number(deviceIdParam);
@@ -95,6 +99,13 @@ export async function onRequest({ request, env }) {
       const customerIdRaw = url.searchParams.get("customerId");
       const customerId = customerIdRaw !== null && customerIdRaw !== "" ? Number(customerIdRaw) : null;
       if (customerId !== null && (!Number.isInteger(customerId) || customerId < 1)) return json({ error: "A valid customerId is required." }, 400);
+      const withItems = rows => rows.map(r => {
+        let items = [];
+        try { items = JSON.parse(r.items_json || "[]"); } catch { items = []; }
+        return { ...r, items };
+      });
+      let linkedRows = null;
+      let migrationRequired = false;
       try {
         let stmt = env.DB.prepare(
           "SELECT bd.* FROM business_documents bd JOIN customer_devices cd ON cd.id = bd.device_id WHERE bd.document_type = ? AND bd.device_id = ?" +
@@ -102,19 +113,36 @@ export async function onRequest({ request, env }) {
           " ORDER BY bd.id DESC LIMIT 100"
         );
         stmt = customerId ? stmt.bind(previewType, deviceId, customerId) : stmt.bind(previewType, deviceId);
-        const rows = (await stmt.all()).results || [];
-        const documents = rows.map(r => {
-          let items = [];
-          try { items = JSON.parse(r.items_json || "[]"); } catch { items = []; }
-          return { ...r, items };
-        });
-        return json({ success: true, documents, deviceId });
+        linkedRows = (await stmt.all()).results || [];
       } catch (e) {
         if (/device_id|no such column|customer_devices/i.test(String(e?.message || ""))) {
-          return json({ success: true, documents: [], deviceId, migrationRequired: true });
+          migrationRequired = true; // fall through to the legacy fallback below
+        } else {
+          return json({ error: "Could not load documents for this device.", detail: e.message }, 500);
         }
-        return json({ error: "Could not load documents for this device.", detail: e.message }, 500);
       }
+      let documents = linkedRows ? withItems(linkedRows) : [];
+      // Legacy (unlinked) fallback for single-device customers only.
+      if (customerId) {
+        try {
+          const countRow = await env.DB.prepare("SELECT COUNT(*) AS device_count FROM customer_devices WHERE customer_id = ?").bind(customerId).first();
+          if (Number(countRow?.device_count || 0) === 1) {
+            const soleRow = await env.DB.prepare("SELECT MIN(id) AS sole_id FROM customer_devices WHERE customer_id = ?").bind(customerId).first();
+            if (Number(soleRow?.sole_id || 0) === deviceId) {
+              const codeRow = await env.DB.prepare("SELECT customer_code FROM customers WHERE id = ?").bind(customerId).first();
+              const custCode = codeRow?.customer_code || null;
+              const legacySql = migrationRequired
+                ? "SELECT * FROM business_documents WHERE document_type = ? AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100"
+                : "SELECT * FROM business_documents WHERE document_type = ? AND device_id IS NULL AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100";
+              const legacyRows = (await env.DB.prepare(legacySql).bind(previewType, customerId, custCode).all()).results || [];
+              const seen = new Set(documents.map(d => String(d.id)));
+              documents = [...documents, ...withItems(legacyRows).filter(d => !seen.has(String(d.id)))];
+              documents.sort((a, b) => Number(b.id) - Number(a.id));
+            }
+          }
+        } catch { /* fallback unavailable: linked documents only */ }
+      }
+      return json({ success: true, documents, deviceId, ...(migrationRequired ? { migrationRequired: true } : {}) });
     }
     const wantPreview = url.searchParams.get("preview") === "1" || previewType === "QUOTATION";
     if (wantPreview && ["QUOTATION", "INVOICE"].includes(previewType)) {
