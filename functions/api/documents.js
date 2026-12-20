@@ -82,6 +82,40 @@ export async function onRequest({ request, env }) {
     // documentType=INVOICE GET still returns the saved-invoices list.
     const url = new URL(request.url);
     const previewType = cleanText(url.searchParams.get("documentType"), 20).toUpperCase() || "QUOTATION";
+    // Per-device document list (Customer Details action panel): returns
+    // only documents linked to the given device/job. When customerId is
+    // also supplied, the device must belong to that customer, so another
+    // job's documents can never be returned. Pre-migration databases
+    // without business_documents.device_id return an empty list.
+    const deviceIdParam = url.searchParams.get("deviceId");
+    if (deviceIdParam !== null && deviceIdParam !== "") {
+      const deviceId = Number(deviceIdParam);
+      if (!Number.isInteger(deviceId) || deviceId < 1) return json({ error: "A valid deviceId is required." }, 400);
+      if (!["QUOTATION", "INVOICE"].includes(previewType)) return json({ error: "Unknown documentType for this request." }, 400);
+      const customerIdRaw = url.searchParams.get("customerId");
+      const customerId = customerIdRaw !== null && customerIdRaw !== "" ? Number(customerIdRaw) : null;
+      if (customerId !== null && (!Number.isInteger(customerId) || customerId < 1)) return json({ error: "A valid customerId is required." }, 400);
+      try {
+        let stmt = env.DB.prepare(
+          "SELECT bd.* FROM business_documents bd JOIN customer_devices cd ON cd.id = bd.device_id WHERE bd.document_type = ? AND bd.device_id = ?" +
+          (customerId ? " AND cd.customer_id = ?" : "") +
+          " ORDER BY bd.id DESC LIMIT 100"
+        );
+        stmt = customerId ? stmt.bind(previewType, deviceId, customerId) : stmt.bind(previewType, deviceId);
+        const rows = (await stmt.all()).results || [];
+        const documents = rows.map(r => {
+          let items = [];
+          try { items = JSON.parse(r.items_json || "[]"); } catch { items = []; }
+          return { ...r, items };
+        });
+        return json({ success: true, documents, deviceId });
+      } catch (e) {
+        if (/device_id|no such column|customer_devices/i.test(String(e?.message || ""))) {
+          return json({ success: true, documents: [], deviceId, migrationRequired: true });
+        }
+        return json({ error: "Could not load documents for this device.", detail: e.message }, 500);
+      }
+    }
     const wantPreview = url.searchParams.get("preview") === "1" || previewType === "QUOTATION";
     if (wantPreview && ["QUOTATION", "INVOICE"].includes(previewType)) {
       const previewDate = cleanText(url.searchParams.get("date"), 10);
@@ -124,6 +158,9 @@ export async function onRequest({ request, env }) {
   const documentDate = cleanText(data.documentDate, 10);
   const requestedNumber = cleanText(data.documentNumber, 50);
   const customerCode = cleanText(data.customerCode, 40);
+  const deviceIdRaw = data.deviceId;
+  const deviceId = (deviceIdRaw === undefined || deviceIdRaw === null || deviceIdRaw === "") ? null : Number(deviceIdRaw);
+  if (deviceId !== null && (!Number.isInteger(deviceId) || deviceId < 1)) return json({ error: "A valid deviceId is required." }, 400);
   if (!customerName || !contactNumber) return json({ error: "Customer name and contact number are required." }, 400);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(documentDate)) return json({ error: "Please select a valid document date." }, 400);
 
@@ -172,6 +209,21 @@ export async function onRequest({ request, env }) {
       if (customerId === null) return json({ error: "Assistants can create quotations only for existing customers." }, 403);
     }
 
+    // Device/job link: a document may only be linked to a device that
+    // belongs to the resolved customer (never another device/job or
+    // another customer). Documents without a deviceId stay unlinked.
+    if (deviceId !== null) {
+      if (customerId === null) return json({ error: "A saved customer record is required to link this document to a device." }, 400);
+      let deviceRow = null;
+      try {
+        deviceRow = await env.DB.prepare("SELECT id FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customerId).first();
+      } catch (e) {
+        if (/customer_devices|no such table/i.test(String(e?.message || ""))) return json({ error: "Device records are not ready. Apply customer-devices-migration.sql first." }, 400);
+        throw e;
+      }
+      if (!deviceRow) return json({ error: "Selected device does not belong to this customer." }, 400);
+    }
+
     // Snapshot the current D1 business profile onto this new document.
     // Existing rows are never modified, so previously saved documents
     // keep the business details that were stored with them.
@@ -194,45 +246,67 @@ export async function onRequest({ request, env }) {
     ];
     let insert = null;
     let lastUniqueError = null;
-    for (let attempt = 0; attempt < 50 && !insert; attempt++) {
-      const candidateNumber = await nextDocumentNumber(env.DB, type, documentDate);
-      const coreValues = [type, candidateNumber, ...coreTail];
-      try {
-        insert = await env.DB.prepare(`
+    const profileValues = [
+      businessProfile.businessName || null, businessProfile.phone || null,
+      businessProfile.email || null, businessProfile.logo || null
+    ];
+    const isUniqueDocNum = e => /UNIQUE constraint failed/i.test(String(e?.message || "")) && /document_number/i.test(String(e?.message || ""));
+    const isSnapMissing = e => /business_name|business_phone|business_email|business_logo|no such column/i.test(String(e?.message || ""));
+    const isDeviceMissing = e => /device_id|no such column/i.test(String(e?.message || ""));
+    const sqlSnapshotDevice = `
+          INSERT INTO business_documents (
+            document_type, document_number, document_date, customer_id,
+            customer_code, customer_name, contact_number, items_json,
+            subtotal, discount, total, advance, balance, device_id, status,
+            business_name, business_phone, business_email, business_logo
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED', ?, ?, ?, ?)`;
+    const sqlSnapshotNoDevice = `
           INSERT INTO business_documents (
             document_type, document_number, document_date, customer_id,
             customer_code, customer_name, contact_number, items_json,
             subtotal, discount, total, advance, balance, status,
             business_name, business_phone, business_email, business_logo
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED', ?, ?, ?, ?)
-        `).bind(
-          ...coreValues,
-          businessProfile.businessName || null, businessProfile.phone || null,
-          businessProfile.email || null, businessProfile.logo || null
-        ).run();
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED', ?, ?, ?, ?)`;
+    const sqlPlainDevice = `
+          INSERT INTO business_documents (
+            document_type, document_number, document_date, customer_id,
+            customer_code, customer_name, contact_number, items_json,
+            subtotal, discount, total, advance, balance, device_id, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED')`;
+    const sqlPlainNoDevice = `
+          INSERT INTO business_documents (
+            document_type, document_number, document_date, customer_id,
+            customer_code, customer_name, contact_number, items_json,
+            subtotal, discount, total, advance, balance, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED')`;
+    const tryInsert = (sql, binds) => env.DB.prepare(sql).bind(...binds).run();
+    for (let attempt = 0; attempt < 50 && !insert; attempt++) {
+      const candidateNumber = await nextDocumentNumber(env.DB, type, documentDate);
+      const coreWithDevice = [type, candidateNumber, ...coreTail, deviceId];
+      const coreNoDevice = [type, candidateNumber, ...coreTail];
+      try {
+        insert = await tryInsert(sqlSnapshotDevice, [...coreWithDevice, ...profileValues]);
       } catch (insertError) {
-        const msg = String(insertError?.message || "");
-        if (/UNIQUE constraint failed/i.test(msg) && /document_number/i.test(msg)) {
+        if (isUniqueDocNum(insertError)) {
           lastUniqueError = insertError;
           continue; // a concurrent save took this sequence; recompute and retry
         }
-        // Pre-migration databases have no snapshot columns yet: fall back
-        // to the original insert so document creation keeps working.
-        if (!/business_name|business_phone|business_email|business_logo|no such column/i.test(msg)) throw insertError;
+        // Pre-migration databases may lack device_id and/or the snapshot
+        // columns: degrade stepwise so document creation keeps working.
+        if (!isDeviceMissing(insertError) && !isSnapMissing(insertError)) throw insertError;
         try {
-          insert = await env.DB.prepare(`
-            INSERT INTO business_documents (
-              document_type, document_number, document_date, customer_id,
-              customer_code, customer_name, contact_number, items_json,
-              subtotal, discount, total, advance, balance, status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SAVED')
-          `).bind(...coreValues).run();
-        } catch (fallbackError) {
-          if (/UNIQUE constraint failed/i.test(String(fallbackError?.message || "")) && /document_number/i.test(String(fallbackError.message))) {
-            lastUniqueError = fallbackError;
-            continue;
+          insert = await (isDeviceMissing(insertError)
+            ? tryInsert(sqlSnapshotNoDevice, [...coreNoDevice, ...profileValues])
+            : tryInsert(sqlPlainDevice, coreWithDevice));
+        } catch (secondError) {
+          if (isUniqueDocNum(secondError)) { lastUniqueError = secondError; continue; }
+          if (!isSnapMissing(secondError)) throw secondError;
+          try {
+            insert = await tryInsert(sqlPlainNoDevice, coreNoDevice);
+          } catch (fallbackError) {
+            if (isUniqueDocNum(fallbackError)) { lastUniqueError = fallbackError; continue; }
+            throw fallbackError;
           }
-          throw fallbackError;
         }
       }
     }
@@ -244,7 +318,7 @@ export async function onRequest({ request, env }) {
       saved = await env.DB.prepare(`
         SELECT id, document_type, document_number, document_date, customer_code,
                customer_name, contact_number, subtotal, discount, total, advance,
-               balance, status, created_at,
+               balance, device_id, status, created_at,
                business_name, business_phone, business_email, business_logo
         FROM business_documents WHERE id = ?
       `).bind(id).first();
@@ -255,6 +329,7 @@ export async function onRequest({ request, env }) {
                balance, status, created_at
         FROM business_documents WHERE id = ?
       `).bind(id).first();
+      if (saved && saved.device_id === undefined) saved.device_id = deviceId;
     }
     return json({ success: true, message: `${type === "QUOTATION" ? "Quotation" : "Invoice"} saved successfully.`, document: saved, businessProfile }, 201);
   } catch (error) {
