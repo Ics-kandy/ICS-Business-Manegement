@@ -139,6 +139,23 @@ export async function onRequest({ request, env }) {
       }
       return json({ success: true, documents, deviceId, ...(migrationRequired ? { migrationRequired: true } : {}) });
     }
+    // Full quotations list (used by the local backup export). Without
+    // list=1, a plain QUOTATION GET keeps returning the number preview.
+    if (previewType === "QUOTATION" && url.searchParams.get("list") === "1") {
+      try {
+        const rows = (await env.DB.prepare(
+          "SELECT * FROM business_documents WHERE document_type = 'QUOTATION' ORDER BY id DESC LIMIT 500"
+        ).all()).results || [];
+        const documents = rows.map(r => {
+          let items = [];
+          try { items = JSON.parse(r.items_json || "[]"); } catch { items = []; }
+          return { ...r, items };
+        });
+        return json({ success: true, documents });
+      } catch (e) {
+        return json({ error: "Could not load quotations.", detail: e.message }, 500);
+      }
+    }
     const wantPreview = url.searchParams.get("preview") === "1" || previewType === "QUOTATION";
     if (wantPreview && ["QUOTATION", "INVOICE"].includes(previewType)) {
       const previewDate = cleanText(url.searchParams.get("date"), 10);

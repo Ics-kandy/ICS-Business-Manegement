@@ -79,5 +79,63 @@ export async function onRequest({request,env,next}) {
  const session=await verifySession(getCookie(request),env.SESSION_SECRET);
  if(!session){ if(isApi) return new Response(JSON.stringify({success:false,error:"Unauthorized. Please log in.",redirect:"/"}),{status:401,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}}); return Response.redirect(new URL("/",url.origin),302); }
  if(isApi){ const denied = await checkApiRole(request, env, session, path); if(denied) return denied; }
+ // Offline sync idempotency: a queued mutation retried after an
+ // interrupted connection replays its first stored response instead
+ // of executing again, so duplicates are never created in D1.
+ const method = request.method.toUpperCase();
+ const idemKey = request.headers.get("X-Idempotency-Key");
+ if (isApi && env.DB && idemKey && ["POST", "PUT", "DELETE"].includes(method)) {
+   // Atomic claim-first protocol: insert a placeholder row (status 0)
+   // under the PRIMARY KEY. Exactly one concurrent request wins the
+   // claim and executes; others either replay the completed response
+   // or are told the request is already in progress. If claiming or
+   // storing fails for ANY database reason, protection is reported as
+   // unavailable in the response header — never silently claimed.
+   let protectionUnavailable = false;
+   let claimed = false;
+   const withIdemHeader = (resp, value) => {
+     const headers = new Headers(resp.headers);
+     headers.set("X-INET-Idempotency", value);
+     return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+   };
+   try {
+     await env.DB.prepare("INSERT INTO offline_sync_keys (sync_key, endpoint, status, body) VALUES (?, ?, 0, '')").bind(idemKey, path).run();
+     claimed = true;
+   } catch (claimError) {
+     const claimMsg = String(claimError?.message || "");
+     if (/UNIQUE|constraint/i.test(claimMsg)) {
+       let replayRow = null;
+       for (let attempt = 0; attempt < 25 && !replayRow && !protectionUnavailable; attempt++) {
+         let existing = null;
+         try { existing = await env.DB.prepare("SELECT status, body FROM offline_sync_keys WHERE sync_key = ? LIMIT 1").bind(idemKey).first(); }
+         catch { protectionUnavailable = true; break; }
+         if (existing && Number(existing.status) > 0) { replayRow = existing; break; }
+         await new Promise(resolve => setTimeout(resolve, 200));
+       }
+       if (replayRow) return new Response(replayRow.body, { status: replayRow.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-INET-Idempotency": "replayed" } });
+       if (!protectionUnavailable) {
+         return new Response(JSON.stringify({ success: false, error: "A request with this idempotency key is already in progress. Please retry shortly." }), { status: 409, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-INET-Idempotency": "in-progress" } });
+       }
+       // protectionUnavailable: fall through and execute without claiming protection
+     } else {
+       protectionUnavailable = true;
+     }
+   }
+   const resp = noStore(await next());
+   if (claimed) {
+     if (resp.status < 500) {
+       try {
+         const text = await resp.clone().text();
+         await env.DB.prepare("UPDATE offline_sync_keys SET status = ?, body = ? WHERE sync_key = ?").bind(resp.status, text, idemKey).run();
+         return withIdemHeader(resp, "active");
+       } catch { protectionUnavailable = true; }
+     } else {
+       // Server error: release the claim so a genuine retry can execute again.
+       try { await env.DB.prepare("DELETE FROM offline_sync_keys WHERE sync_key = ? AND status = 0").bind(idemKey).run(); } catch { protectionUnavailable = true; }
+     }
+   }
+   if (protectionUnavailable) return withIdemHeader(resp, "unavailable-migration-required");
+   return resp;
+ }
  return noStore(await next());
 }

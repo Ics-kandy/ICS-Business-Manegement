@@ -49,13 +49,21 @@ export async function onRequest({ request, env, params }) {
       // on the customers row. No new row is created and no other
       // record is touched.
       if (String(data.deviceId) === "legacy") {
-        const legacyRow = await env.DB.prepare("SELECT brand, product_type, model, serial_number FROM customers WHERE id = ?").bind(customer.id).first();
+        const legacyRow = await env.DB.prepare("SELECT brand, product_type, model, serial_number, service_notes FROM customers WHERE id = ?").bind(customer.id).first();
         if (!legacyRow) return json({ error: "Customer not found." }, 404);
         if (actor?.role === "assistant") {
-          return json({ error: "Assistants cannot edit this older device record." }, 403);
+          const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+          if (!same(brand, legacyRow.brand) || !same(deviceType, legacyRow.product_type) || !same(model, legacyRow.model) || !same(serial, legacyRow.serial_number)) {
+            return json({ error: "Assistants can update job status only." }, 403);
+          }
         }
-        await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, customer.id).run();
-        return json({ success: true, message: "Device updated.", legacy: true });
+        // Job status for legacy records is stored in service_notes JSON
+        // (preserving accessories and other keys); no schema change.
+        let notes = {};
+        try { const parsed = JSON.parse(legacyRow.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) notes = parsed; } catch {}
+        if (jobStatus !== null) notes.jobStatus = jobStatus;
+        await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, JSON.stringify(notes), customer.id).run();
+        return json({ success: true, message: "Device updated.", legacy: true, jobStatus: notes.jobStatus || "Pending" });
       }
       const deviceId = Number(data.deviceId);
       if (!Number.isInteger(deviceId) || deviceId < 1) return json({ error: "A valid device ID is required." }, 400);
@@ -79,7 +87,9 @@ export async function onRequest({ request, env, params }) {
     let postActor = null;
     try { postActor = await loadCurrentUser(request, env); } catch { postActor = null; }
     if (!postActor?.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
-    await env.DB.prepare("INSERT INTO customer_devices (customer_id, brand, device_type, model, serial_number) VALUES (?, ?, ?, ?, ?)").bind(customer.id, brand || null, deviceType || null, model || null, serial || null).run();
-    return json({ success: true, message: "Device added." }, 201);
+    const inserted = await env.DB.prepare("INSERT INTO customer_devices (customer_id, brand, device_type, model, serial_number) VALUES (?, ?, ?, ?, ?)").bind(customer.id, brand || null, deviceType || null, model || null, serial || null).run();
+    const newDeviceId = inserted.meta?.last_row_id;
+    const device = newDeviceId ? { id: newDeviceId, customer_id: customer.id, brand: brand || null, device_type: deviceType || null, model: model || null, serial_number: serial || null, job_status: "Pending" } : null;
+    return json({ success: true, message: "Device added.", device }, 201);
   } catch (error) { return json({ error: "Could not save device. Apply customer-devices-migration.sql first if this table is missing.", detail: error.message }, 500); }
 }
