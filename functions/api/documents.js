@@ -87,10 +87,12 @@ export async function onRequest({ request, env }) {
     // supplied, the device must belong to that customer, so another
     // job's documents can never be returned.
     // Legacy fallback: documents saved before device linking have
-    // device_id NULL (or no device_id column yet). They are returned
-    // ONLY when the customer has exactly one device and the requested
-    // device is that sole device — in that case they cannot belong to
-    // any other device/job of this customer.
+    // device_id NULL (or no device_id column yet). When the selected
+    // device has NO linked documents of this type, the customer's own
+    // unlinked documents are returned instead (they can never belong
+    // to another customer, and documents linked to another device are
+    // never returned). If the device has linked documents, only those
+    // are returned.
     const deviceIdParam = url.searchParams.get("deviceId");
     if (deviceIdParam !== null && deviceIdParam !== "") {
       const deviceId = Number(deviceIdParam);
@@ -122,25 +124,18 @@ export async function onRequest({ request, env }) {
         }
       }
       let documents = linkedRows ? withItems(linkedRows) : [];
-      // Legacy (unlinked) fallback for single-device customers only.
-      if (customerId) {
+      // Legacy (unlinked) fallback at customer level, only when this
+      // device has no linked documents of this type.
+      if (customerId && documents.length === 0) {
         try {
-          const countRow = await env.DB.prepare("SELECT COUNT(*) AS device_count FROM customer_devices WHERE customer_id = ?").bind(customerId).first();
-          if (Number(countRow?.device_count || 0) === 1) {
-            const soleRow = await env.DB.prepare("SELECT MIN(id) AS sole_id FROM customer_devices WHERE customer_id = ?").bind(customerId).first();
-            if (Number(soleRow?.sole_id || 0) === deviceId) {
-              const codeRow = await env.DB.prepare("SELECT customer_code FROM customers WHERE id = ?").bind(customerId).first();
-              const custCode = codeRow?.customer_code || null;
-              const legacySql = migrationRequired
-                ? "SELECT * FROM business_documents WHERE document_type = ? AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100"
-                : "SELECT * FROM business_documents WHERE document_type = ? AND device_id IS NULL AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100";
-              const legacyRows = (await env.DB.prepare(legacySql).bind(previewType, customerId, custCode).all()).results || [];
-              const seen = new Set(documents.map(d => String(d.id)));
-              documents = [...documents, ...withItems(legacyRows).filter(d => !seen.has(String(d.id)))];
-              documents.sort((a, b) => Number(b.id) - Number(a.id));
-            }
-          }
-        } catch { /* fallback unavailable: linked documents only */ }
+          const codeRow = await env.DB.prepare("SELECT customer_code FROM customers WHERE id = ?").bind(customerId).first();
+          const custCode = codeRow?.customer_code || null;
+          const legacySql = migrationRequired
+            ? "SELECT * FROM business_documents WHERE document_type = ? AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100"
+            : "SELECT * FROM business_documents WHERE document_type = ? AND device_id IS NULL AND (customer_id = ? OR customer_code = ?) ORDER BY id DESC LIMIT 100";
+          const legacyRows = (await env.DB.prepare(legacySql).bind(previewType, customerId, custCode).all()).results || [];
+          documents = withItems(legacyRows);
+        } catch { /* fallback unavailable: no documents for this device */ }
       }
       return json({ success: true, documents, deviceId, ...(migrationRequired ? { migrationRequired: true } : {}) });
     }

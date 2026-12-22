@@ -2371,6 +2371,8 @@ window.initCustomerDetails = async function(customerId) {
 window.loadINETBusinessProfile(true);
   const $ = id => document.getElementById(id);
   const host = $('customerDetailPageContent');
+  host.addEventListener('click', e => { if (e.target.closest && e.target.closest('#detailAddDevice')) addDevice(); });
+  document.querySelector('.customer-detail-top-actions')?.addEventListener('click', e => { if (e.target.closest && e.target.closest('#addCustomerDevice')) addDevice(); });
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const key = String(customerId || new URLSearchParams(location.hash.split('?')[1] || '').get('customer') || '');
   $('year').textContent = new Date().getFullYear();
@@ -2384,7 +2386,13 @@ window.loadINETBusinessProfile(true);
     customer = data.customer;
   } catch (error) { host.innerHTML = `<p class="loading-note">${esc(error.message)}</p>`; return; }
   const devices = Array.isArray(customer.devices) ? customer.devices : [];
-  if (!devices.length && [customer.brand, customer.product_type, customer.model, customer.serial_number].some(v => String(v || '').trim())) { devices.push({id:'legacy', brand:customer.brand||'', device_type:customer.product_type||'', model:customer.model||'', serial_number:customer.serial_number||''}); }
+  const synthLegacy = () => {
+    if (![customer.brand, customer.product_type, customer.model, customer.serial_number].some(v => String(v || '').trim())) return null;
+    const serial = String(customer.serial_number || '').trim();
+    const dup = serial ? devices.some(d => String(d.serial_number || '').trim() === serial) : devices.some(d => String(d.brand || '') === String(customer.brand || '') && String(d.model || '') === String(customer.model || ''));
+    return dup ? null : { id: 'legacy', brand: customer.brand || '', device_type: customer.product_type || '', model: customer.model || '', serial_number: customer.serial_number || '' };
+  };
+  { const initialLegacy = synthLegacy(); if (initialLegacy) devices.push(initialLegacy); }
   let selectedDeviceId = devices.length ? String(devices[0].id) : '';
   let deviceDocs = { invoices: [], quotations: [] };
   let deviceDocsFor = '';
@@ -2402,9 +2410,10 @@ window.loadINETBusinessProfile(true);
     const docGroup = (kindLabel, prefix, docs, selectId, selectedId) => {
       const dis = docs.length ? '' : ' disabled';
       const emptyMsg = docs.length ? '' : `<p class="job-doc-empty">${docsLoading ? 'Loading documents…' : `No ${kindLabel.toLowerCase()} for this device.`}</p>`;
-      return `<div class="job-action-group"><h5>${kindLabel}</h5>${docs.length > 1 ? `<select class="job-doc-select" id="${selectId}" aria-label="Select ${kindLabel.toLowerCase()}">${docs.map(d => `<option value="${esc(d.id)}"${String(d.id) === String(selectedId) ? ' selected' : ''}>${esc(d.document_number || ('Document #' + d.id))} · ${esc(d.document_date || '')}</option>`).join('')}</select>` : ''}${emptyMsg}<button type="button" class="job-action-btn job-share-${prefix}"${dis}><span class="job-btn-icon">💬</span>Share ${kindLabel} via WhatsApp</button><button type="button" class="job-action-btn job-view-${prefix}"${dis}><span class="job-btn-icon">👁</span>View ${kindLabel} PDF</button><button type="button" class="job-action-btn job-copy-${prefix}"${dis}><span class="job-btn-icon">📋</span>Copy ${kindLabel} PDF Link</button></div>`;
+      const unlinkedNote = docs.length && docs.some(d => d.device_id === null || d.device_id === undefined) ? '<p class="job-doc-empty">Saved under this customer (not linked to a device).</p>' : '';
+      return `<div class="job-action-group"><h5>${kindLabel}</h5>${docs.length > 1 ? `<select class="job-doc-select" id="${selectId}" aria-label="Select ${kindLabel.toLowerCase()}">${docs.map(d => `<option value="${esc(d.id)}"${String(d.id) === String(selectedId) ? ' selected' : ''}>${esc(d.document_number || ('Document #' + d.id))} · ${esc(d.document_date || '')}</option>`).join('')}</select>` : ''}${emptyMsg}${unlinkedNote}<button type="button" class="job-action-btn job-share-${prefix}"${dis}><span class="job-btn-icon">💬</span>Share ${kindLabel} via WhatsApp</button><button type="button" class="job-action-btn job-view-${prefix}"${dis}><span class="job-btn-icon">👁</span>View ${kindLabel} PDF</button><button type="button" class="job-action-btn job-copy-${prefix}"${dis}><span class="job-btn-icon">📋</span>Copy ${kindLabel} PDF Link</button></div>`;
     };
-    return `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div><h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-actions-panel"><div class="job-action-group"><h5>Job</h5><button type="button" class="job-action-btn job-quote"><span class="job-btn-icon">▤</span>＋ Add Quotation</button><button type="button" class="job-action-btn job-invoice"><span class="job-btn-icon">▧</span>＋ Add Invoice</button><button type="button" class="job-action-btn job-edit"><span class="job-btn-icon">✎</span>Edit This Job</button><button type="button" class="job-action-btn job-receipt"><span class="job-btn-icon">▣</span>Print Collection Receipt</button></div><div class="job-action-group"><h5>Collection Receipt</h5><button type="button" class="job-action-btn job-share"><span class="job-btn-icon">💬</span>Share Collection Receipt via WhatsApp</button><button type="button" class="job-action-btn job-copy"><span class="job-btn-icon">📋</span>Copy Collection Receipt PDF Link</button><button type="button" class="job-action-btn job-view"><span class="job-btn-icon">👁</span>View Collection Receipt PDF</button></div>${docGroup('Invoice', 'invoice', invoiceDocs, 'invoiceDocSelect', selectedInvoiceDocId)}${docGroup('Quotation', 'quotation', quotationDocs, 'quotationDocSelect', selectedQuotationDocId)}</div><div class="job-delete-row"><button type="button" class="job-action-btn job-delete-customer" id="deleteCustomerBtn"><span class="job-btn-icon">🗑</span>Delete Customer</button></div>`;
+    return `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div><h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-actions-panel"><div class="job-action-group"><h5>Job</h5><button type="button" class="job-action-btn job-quote"><span class="job-btn-icon">▤</span>＋ Add Quotation</button><button type="button" class="job-action-btn job-invoice"><span class="job-btn-icon">▧</span>＋ Add Invoice</button><button type="button" class="job-action-btn job-edit"><span class="job-btn-icon">✎</span>Edit This Job</button><button type="button" class="job-action-btn job-receipt"><span class="job-btn-icon">▣</span>Print Collection Receipt</button></div><div class="job-action-group"><h5>Collection Receipt</h5><button type="button" class="job-action-btn job-share"><span class="job-btn-icon">💬</span>Share Collection Receipt via WhatsApp</button><button type="button" class="job-action-btn job-copy"><span class="job-btn-icon">📋</span>Copy Collection Receipt PDF Link</button><button type="button" class="job-action-btn job-view"><span class="job-btn-icon">👁</span>View Collection Receipt PDF</button></div>${docGroup('Quotation', 'quotation', quotationDocs, 'quotationDocSelect', selectedQuotationDocId)}${docGroup('Invoice', 'invoice', invoiceDocs, 'invoiceDocSelect', selectedInvoiceDocId)}</div><div class="job-delete-row"><button type="button" class="job-action-btn job-delete-customer" id="deleteCustomerBtn"><span class="job-btn-icon">🗑</span>Delete Customer</button></div>`;
   };
     const selectedCard = selected ? `${jobActionsPanel(selected)}` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
     host.innerHTML = `<section class="customer-summary-card"><div class="customer-summary-avatar">♟</div><div class="customer-summary-main"><span class="customer-code-pill">${esc(customer.customer_code||`#${customer.id}`)}</span><h2>${esc(customer.customer_name||'—')}</h2><span class="customer-status-pill">Active</span></div><div class="customer-summary-contact"><div><span>☎</span>${esc(customer.contact_number||'—')}</div><div><span>▤</span>NIC: ${esc(customer.nic||'N/A')}</div></div></section><div class="customer-detail-tabs"><button type="button" class="customer-detail-tab active" data-detail-tab="devices">▱　Devices (${devices.length})</button><button type="button" class="customer-detail-tab" data-detail-tab="jobs">⚒　Previous Jobs (${devices.length})</button></div><section class="customer-detail-workspace"><article class="customer-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Customer Devices</h3><button type="button" id="detailAddDevice">＋ Add Device</button></div>${deviceTable}</article><aside class="selected-device-panel"><div class="customer-panel-title"><h3><span class="title-icon">▱</span>Selected Device</h3></div>${selectedCard}</aside></section><section class="customer-job-panel" hidden>
@@ -2435,7 +2444,7 @@ window.loadINETBusinessProfile(true);
           if (!r.ok) throw new Error(d.error || 'Could not delete device.');
           const fr = await fetch(`/api/customers/${encodeURIComponent(customer.customer_code || customer.id)}`, { credentials: 'same-origin', cache: 'no-store' });
           const fd = await fr.json().catch(() => ({}));
-          if (fr.ok && fd.customer) { customer = fd.customer; devices.splice(0, devices.length, ...(customer.devices || [])); }
+          if (fr.ok && fd.customer) { customer = fd.customer; devices.splice(0, devices.length, ...(customer.devices || [])); const lgDel = synthLegacy(); if (lgDel) devices.push(lgDel); }
           else devices.splice(0, devices.length, ...devices.filter(x => String(x.id) !== String(dev.id)));
           if (!devices.some(x => String(x.id) === selectedDeviceId)) selectedDeviceId = devices[0] ? String(devices[0].id) : '';
           render();
@@ -2465,7 +2474,6 @@ window.loadINETBusinessProfile(true);
     host.querySelector('.job-copy-quotation')?.addEventListener('click', e => shareDeviceDocument('QUOTATION', 'copy', e.currentTarget));
     if (selected && /^\d+$/.test(String(selected.id)) && deviceDocsFor !== String(selected.id)) loadDeviceDocuments(selected);
     if (window.INETUserRole && window.INETUserRole !== 'operator') host.querySelectorAll('.device-delete-btn,.job-delete-customer').forEach(el => { el.style.display = 'none'; });
-    host.querySelector('#detailAddDevice')?.addEventListener('click',addDevice);
   };
       const shareDeviceReceipt = async (device, mode) => {
     if (!device) return;
@@ -2644,9 +2652,10 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     const wantedId = kind === 'INVOICE' ? selectedInvoiceDocId : selectedQuotationDocId;
     const doc = docs.find(d => String(d.id) === String(wantedId)) || docs[0];
     if (!doc) { alert(`No ${kind.toLowerCase()} is linked to this device.`); return; }
-    const linkedOk = String(doc.device_id || '') === String(selectedDeviceId) || ((doc.device_id === null || doc.device_id === undefined) && devices.length === 1);
+    const linkedOk = String(doc.device_id || '') === String(selectedDeviceId) || doc.device_id === null || doc.device_id === undefined;
     if (!/^\d+$/.test(String(selectedDeviceId)) || !linkedOk) { alert('This document does not belong to the selected device.'); return; }
     if (doc.customer_id != null && String(doc.customer_id) !== String(customer.id)) { alert('This document does not belong to this customer.'); return; }
+    if (doc.customer_code && customer.customer_code && String(doc.customer_code) !== String(customer.customer_code)) { alert('This document does not belong to this customer.'); return; }
     const original = btn ? btn.innerHTML : '';
     try {
       if (btn) { btn.disabled = true; btn.textContent = 'Preparing PDF…'; }
@@ -2783,6 +2792,8 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     window.INET_SPA.jobContext = {customerCode:customer.customer_code, device:{brand:device.brand||'',deviceType:device.device_type||'',model:device.model||'',serialNumber:device.serial_number||'',deviceId:/^\d+$/.test(String(device.id||''))?Number(device.id):null}};
     window.INETNavigate(view, customer.customer_code || String(customer.id));
   };
+  const showCustomerNotice = text => { const banner = document.createElement('p'); banner.className = 'customer-device-empty'; banner.style.cssText = 'margin-bottom:12px;background:#e9f9ef;color:#087a42;border-style:solid'; banner.textContent = text; (host.parentNode || host).prepend(banner); setTimeout(() => banner.remove(), 5000); };
+  const fetchWithTimeout = async (url, opts = {}) => { const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 20000); try { return await fetch(url, { ...opts, signal: controller.signal }); } finally { clearTimeout(timer); } };
   const addDevice = () => {
     document.querySelector('.customer-edit-overlay')?.remove();
     const overlay=document.createElement('div'); overlay.className='customer-edit-overlay';
@@ -2809,14 +2820,13 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       e.preventDefault();const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
       const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim();
       if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
-      save.disabled=true;save.textContent='Adding...';error.hidden=true;
-      try{const response=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');const fresh=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();if(!fresh.ok)throw new Error(fd.error||'Could not reload customer details.');customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));selectedDeviceId=String(devices.at(-1)?.id||'');close();render();}
+      if(save.disabled)return;save.disabled=true;save.textContent='Adding...';error.hidden=true;
+      try{const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');const fresh=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();if(!fresh.ok)throw new Error(fd.error||'Could not reload customer details.');customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));const newDeviceId=String(devices.at(-1)?.id||'');const lgAdd=synthLegacy();if(lgAdd)devices.push(lgAdd);selectedDeviceId=newDeviceId;close();render();showCustomerNotice('New device added successfully.');}
       catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='＋ Add Device';}
     });
   };
   const editDevice = async device => {
     if(!device)return;
-    if (device.id === 'legacy') { alert('This older device is stored in the original customer record. Please use Edit Customer for now; newly added devices can be edited here.'); return; }
     document.querySelector('.customer-edit-overlay')?.remove();
     const overlay=document.createElement('div');
     overlay.className='customer-edit-overlay';
@@ -2828,7 +2838,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
           <label>Device Type <em>*</em><input name="deviceType" type="text" value="${esc(device.device_type||'')}" required maxlength="100"></label>
           <label>Device Model<input name="model" type="text" value="${esc(device.model||'')}" maxlength="160"></label>
           <label>Serial Number<input name="serialNumber" type="text" value="${esc(device.serial_number||'')}" maxlength="120"></label>
-          <label>Job Status <em>*</em><select name="jobStatus" required>
+          <label>Job Status <em>*</em><select name="jobStatus" required${device.id==='legacy'?' disabled':''}>
             <option value="Pending" ${String(device.job_status||'Pending')==='Pending'?'selected':''}>Pending</option>
             <option value="Customer not received" ${String(device.job_status||'Pending')==='Customer not received'?'selected':''}>Customer not received</option>
             <option value="Completed / Done" ${String(device.job_status||'Pending')==='Completed / Done'?'selected':''}>Completed / Done</option>
@@ -2846,15 +2856,15 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();
       const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
-      const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim(),jobStatus=String(data.get('jobStatus')||'Pending');
+      const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim(),jobStatus=device.id==='legacy'?'Pending':String(data.get('jobStatus')||'Pending');
       if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
-      save.disabled=true;save.textContent='Saving...';error.hidden=true;
+      if(save.disabled)return;save.disabled=true;save.textContent='Saving...';error.hidden=true;
       try{
-        const response=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:device.id,brand,deviceType,model,serialNumber,jobStatus})});
+        const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:device.id,brand,deviceType,model,serialNumber,jobStatus})});
         const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not update device.');
-        const fresh=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`),freshData=await fresh.json();
+        const fresh=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`),freshData=await fresh.json();
         if(!fresh.ok)throw new Error(freshData.error||'Could not reload customer details.');
-        customer=freshData.customer;devices.splice(0,devices.length,...(customer.devices||[]));selectedDeviceId=String(device.id);close();render();
+        customer=freshData.customer;devices.splice(0,devices.length,...(customer.devices||[]));const lgEdit=synthLegacy();if(lgEdit)devices.push(lgEdit);selectedDeviceId=String(device.id);close();render();showCustomerNotice('Job updated successfully.');
       }catch(errorValue){error.textContent=errorValue.message;error.hidden=false;save.disabled=false;save.textContent='Save Changes';}
     });
   };
@@ -2896,7 +2906,6 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       }catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='Save Changes';}
     });
   });
-  $('addCustomerDevice')?.addEventListener('click',addDevice);
   render();
 };
 

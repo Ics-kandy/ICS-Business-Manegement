@@ -41,14 +41,28 @@ export async function onRequest({ request, env, params }) {
       return json({ success: true, deletedDevice: { id: existingDevice.id, brand: existingDevice.brand || null, device_type: existingDevice.device_type || null, model: existingDevice.model || null, serial_number: existingDevice.serial_number || null } });
     }
     if (request.method === "PUT") {
+      let actor = null;
+      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
+      if (!actor?.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
+      // Older devices stored on the original customer record (no
+      // customer_devices row yet): update those legacy fields in place
+      // on the customers row. No new row is created and no other
+      // record is touched.
+      if (String(data.deviceId) === "legacy") {
+        const legacyRow = await env.DB.prepare("SELECT brand, product_type, model, serial_number FROM customers WHERE id = ?").bind(customer.id).first();
+        if (!legacyRow) return json({ error: "Customer not found." }, 404);
+        if (actor?.role === "assistant") {
+          return json({ error: "Assistants cannot edit this older device record." }, 403);
+        }
+        await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, customer.id).run();
+        return json({ success: true, message: "Device updated.", legacy: true });
+      }
       const deviceId = Number(data.deviceId);
       if (!Number.isInteger(deviceId) || deviceId < 1) return json({ error: "A valid device ID is required." }, 400);
       const existing = await env.DB.prepare("SELECT * FROM customer_devices WHERE id = ? AND customer_id = ?").bind(deviceId, customer.id).first();
       if (!existing) return json({ error: "Device not found for this customer." }, 404);
       // Assistant role: job-status updates only. Device identity fields
       // must remain exactly as stored; enforced server-side.
-      let actor = null;
-      try { actor = await loadCurrentUser(request, env); } catch { actor = null; }
       if (actor?.role === "assistant") {
         const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
         if (!same(brand, existing.brand) || !same(deviceType, existing.device_type) || !same(model, existing.model) || !same(serial, existing.serial_number)) {
@@ -62,6 +76,9 @@ export async function onRequest({ request, env, params }) {
       }
       return json({ success: true, message: "Device updated." });
     }
+    let postActor = null;
+    try { postActor = await loadCurrentUser(request, env); } catch { postActor = null; }
+    if (!postActor?.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
     await env.DB.prepare("INSERT INTO customer_devices (customer_id, brand, device_type, model, serial_number) VALUES (?, ?, ?, ?, ?)").bind(customer.id, brand || null, deviceType || null, model || null, serial || null).run();
     return json({ success: true, message: "Device added." }, 201);
   } catch (error) { return json({ error: "Could not save device. Apply customer-devices-migration.sql first if this table is missing.", detail: error.message }, 500); }
