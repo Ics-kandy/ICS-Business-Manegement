@@ -5,7 +5,11 @@ export async function onRequestGet({ request, env }) {
   if (!session) return json({ authenticated: false }, 401);
   let revoked = false;
   try { revoked = await isSessionRevoked(getCookie(request), env.DB); }
-  catch { return json({ authenticated: false }, 401); }
+  catch (e) {
+    // Any revocation-check failure (missing table, locked DB,
+    // connection failure) is a 503: the session cannot be proven valid.
+    return json({ authenticated: false, error: "Session store unavailable. Run session-revocation-migration.sql in D1, then log in again.", code: "SESSION_STORE_UNAVAILABLE" }, 503);
+  }
   if (revoked) {
     const resp = json({ authenticated: false, revoked: true }, 401);
     resp.headers.append("Set-Cookie", clearSessionCookie());

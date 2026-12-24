@@ -1994,6 +1994,13 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   message.setAttribute("role", "alert");
   message.style.cssText = "display:none;margin:16px 0 0;padding:10px 12px;border-radius:9px;font-size:13px;line-height:1.45;background:rgba(130,25,25,.25);border:1px solid rgba(255,150,150,.45);color:#ffe1e1";
   loginButton.insertAdjacentElement("afterend", message);
+  try {
+    const authError = new URLSearchParams(location.search).get('authError');
+    if (authError === 'session-store-unavailable') {
+      message.textContent = 'Session store unavailable. Run session-revocation-migration.sql and app-session-migration.sql in D1 (see deployment instructions), then log in again.';
+      message.style.display = 'block';
+    }
+  } catch (e) {}
 
   async function login() {
     const username = usernameInput.value.trim();
@@ -4214,7 +4221,7 @@ applyTheme(settings.theme||'default');
 </script><script>
 (async function(){
  const page=document.getElementById("inetLoginOverlay");
- try { const r=await fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"}); if(r.ok){const sd=await r.json().catch(()=>({}));let __freshLaunch=false;try{__freshLaunch=!sessionStorage.getItem('inet-app-session-active')||!sessionStorage.getItem('inet-app-session-id');}catch(e){__freshLaunch=true;}if(__freshLaunch){document.body.classList.remove("authenticated");page.hidden=false;}else{try{sessionStorage.setItem('inet-app-session-active','1');}catch(e){}window.INETUserRole=sd.role||'operator';document.body.classList.add("authenticated");if(window.applyINETAssistantNavigation)window.applyINETAssistantNavigation();if(window.INETUserRole==='assistant'&&window.INETNavigate){const h=(location.hash||'').slice(1).split('?')[0];if(!['assistant-home','customers','customer-details','registration','quotations'].includes(h))window.INETNavigate('assistant-home');}page.hidden=true;try{await window.loadINETBusinessProfile(true);}catch(e){}}} else {document.body.classList.remove("authenticated");page.hidden=false;} } catch(e){document.body.classList.remove("authenticated");page.hidden=false;}
+ try { const r=await fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"}); if(r.ok){const sd=await r.json().catch(()=>({}));let __freshLaunch=false;try{__freshLaunch=!sessionStorage.getItem('inet-app-session-active')||!sessionStorage.getItem('inet-app-session-id');}catch(e){__freshLaunch=true;}if(__freshLaunch){document.body.classList.remove("authenticated");page.hidden=false;}else{try{sessionStorage.setItem('inet-app-session-active','1');}catch(e){}window.INETUserRole=sd.role||'operator';document.body.classList.add("authenticated");if(window.applyINETAssistantNavigation)window.applyINETAssistantNavigation();if(window.INETUserRole==='assistant'&&window.INETNavigate){const h=(location.hash||'').slice(1).split('?')[0];if(!['assistant-home','customers','customer-details','registration','quotations'].includes(h))window.INETNavigate('assistant-home');}page.hidden=true;try{await window.loadINETBusinessProfile(true);}catch(e){}}} else if(r.status===503){document.body.classList.remove("authenticated");page.hidden=false;const m=document.getElementById('loginMessage');if(m){m.textContent='Session store unavailable. Run session-revocation-migration.sql and app-session-migration.sql in D1, then log in again.';m.style.display='block';}} else {document.body.classList.remove("authenticated");page.hidden=false;} } catch(e){document.body.classList.remove("authenticated");page.hidden=false;}
 })();
 </script><script>
 /* INET PWA offline engine: IndexedDB outbox, fetch interception for
@@ -4893,6 +4900,7 @@ applyTheme(settings.theme||'default');
           const rawHash = (location.hash || '').slice(1);
           const view = rawHash.split('?')[0] || 'dashboard';
           const params = new URLSearchParams(rawHash.split('?')[1] || '');
+          refreshUI();
           refreshUI();
           setTimeout(() => { if (window.INETNavigate) window.INETNavigate(view, params.get('customer') || undefined); }, 60);
         }

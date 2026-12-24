@@ -7,6 +7,11 @@
 -- middleware and the user loader. Password reset sets it to "now",
 -- revoking every previously issued session for that user. Logout
 -- revocation continues to use the revoked_sessions table.
+-- BEFORE running: check whether the column already exists, e.g.
+--   PRAGMA table_info(auth_users);
+-- If a row named "sessions_valid_after" is already listed, SKIP this
+-- migration entirely (running the ALTER again will error with
+-- "duplicate column name" and change nothing).
 -- Run ONLY this statement if you already ran session-revocation-migration.sql
 -- in an earlier deployment (re-running the whole earlier file is safe,
 -- but re-running this ALTER twice will error).

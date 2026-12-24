@@ -67,7 +67,14 @@ export async function onRequestPost({ request, env }) {
     const role = ["operator", "admin", "assistant"].includes(user.role) ? user.role : "operator";
     const token = await createSession(user.username, env.SESSION_SECRET, role);
     const appSessionId = globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, "0")).join("");
-    try { await env.DB.prepare("INSERT INTO app_sessions (token_hash, app_session_id_hash, username) VALUES (?, ?, ?)").bind(await hashSessionToken(token), await hashSessionToken(appSessionId), user.username).run(); } catch { /* app-session table not migrated yet: login still succeeds, middleware reports app-session protection unavailable */ }
+    try {
+      await env.DB.prepare("INSERT INTO app_sessions (token_hash, app_session_id_hash, username) VALUES (?, ?, ?)").bind(await hashSessionToken(token), await hashSessionToken(appSessionId), user.username).run();
+    } catch (appSessionError) {
+      // Never issue a usable session unless its app-session record was
+      // confirmed saved. Log only the error message (no tokens/secrets).
+      console.error("INET_AUTH_APP_SESSION_STORE_FAILED", appSessionError?.message || appSessionError);
+      return json({ error: "Application session could not be created. Run app-session-migration.sql in D1, then log in again.", stage: "app_session_store" }, 503);
+    }
     const headers = new Headers({
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",

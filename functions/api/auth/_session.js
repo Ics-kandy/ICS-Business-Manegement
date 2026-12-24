@@ -61,15 +61,14 @@ export async function hashSessionToken(token) {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 export async function isSessionRevoked(token, DB) {
-  if (!token || !DB) return false;
-  try {
-    const hash = await hashSessionToken(token);
-    const row = await DB.prepare("SELECT token_hash FROM revoked_sessions WHERE token_hash = ? LIMIT 1").bind(hash).first();
-    return !!row;
-  } catch (e) {
-    if (/no such table/i.test(String(e?.message || ""))) throw e; // visible, fail-closed at callers
-    return false;
-  }
+  if (!token) return false;
+  // Fail closed: ANY database error (missing table, locked DB,
+  // connection failure) propagates to the caller. A failed check must
+  // never be interpreted as proof that the session is not revoked.
+  if (!DB) throw new Error("Session revocation store unavailable: D1 binding missing");
+  const hash = await hashSessionToken(token);
+  const row = await DB.prepare("SELECT token_hash FROM revoked_sessions WHERE token_hash = ? LIMIT 1").bind(hash).first();
+  return !!row;
 }
 export async function revokeSession(token, DB, username) {
   const hash = await hashSessionToken(token);

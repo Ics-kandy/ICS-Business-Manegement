@@ -84,7 +84,7 @@ export async function onRequest({request,env,next}) {
     try { revoked = await isSessionRevoked(getCookie(request), env.DB); }
     catch {
       if(isApi) return new Response(JSON.stringify({success:false,error:"Session revocation store unavailable. Run session-revocation-migration.sql in D1, then log in again.",redirect:"/"}),{status:503,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
-      return Response.redirect(new URL("/",url.origin),302);
+      return Response.redirect(new URL("/?authError=session-store-unavailable",url.origin),302);
     }
     if (revoked) {
       if(isApi) return new Response(JSON.stringify({success:false,error:"Session has been revoked. Please log in again.",redirect:"/"}),{status:401,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
