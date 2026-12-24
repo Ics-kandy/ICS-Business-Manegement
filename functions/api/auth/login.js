@@ -54,6 +54,15 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Username or password is incorrect." }, 401);
   }
 
+  // Fail clearly instead of issuing a cookie that can never be used:
+  // both session stores must exist before a session is created.
+  try {
+    await env.DB.prepare("SELECT COUNT(*) AS c FROM revoked_sessions").first();
+    await env.DB.prepare("SELECT COUNT(*) AS c FROM app_sessions").first();
+  } catch {
+    return json({ error: "Session store unavailable. Run session-revocation-migration.sql and app-session-migration.sql in D1, then log in again.", stage: "session_store" }, 503);
+  }
+
   try {
     const role = ["operator", "admin", "assistant"].includes(user.role) ? user.role : "operator";
     const token = await createSession(user.username, env.SESSION_SECRET, role);
