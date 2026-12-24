@@ -1,5 +1,5 @@
 import { hashSecret, safeEqual, json, readJson } from "./_crypto.js";
-import { createSession, sessionCookie } from "./_session.js";
+import { createSession, sessionCookie, clearLegacySessionCookie, hashSessionToken } from "./_session.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "Database binding DB is not configured.", stage: "binding" }, 500);
@@ -57,15 +57,16 @@ export async function onRequestPost({ request, env }) {
   try {
     const role = ["operator", "admin", "assistant"].includes(user.role) ? user.role : "operator";
     const token = await createSession(user.username, env.SESSION_SECRET, role);
-    return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html", role }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store",
-        "Set-Cookie": sessionCookie(token),
-        "X-Content-Type-Options": "nosniff"
-      }
+    const appSessionId = globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, "0")).join("");
+    try { await env.DB.prepare("INSERT INTO app_sessions (token_hash, app_session_id_hash, username) VALUES (?, ?, ?)").bind(await hashSessionToken(token), await hashSessionToken(appSessionId), user.username).run(); } catch { /* app-session table not migrated yet: login still succeeds, middleware reports app-session protection unavailable */ }
+    const headers = new Headers({
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     });
+    headers.append("Set-Cookie", sessionCookie(token));
+    headers.append("Set-Cookie", clearLegacySessionCookie());
+    return new Response(JSON.stringify({ success: true, redirect: "/dashboard.html", role, appSessionId }), { status: 200, headers });
   } catch (error) {
     console.error("INET_AUTH_SESSION_CREATE_FAILED", error?.stack || error);
     return json({ error: "The account was verified, but the secure login session could not be created.", stage: "session_create" }, 500);

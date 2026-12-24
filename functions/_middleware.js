@@ -1,4 +1,4 @@
-import { getCookie, verifySession } from "./api/auth/_session.js";
+import { getCookie, verifySession, isSessionRevoked, hashSessionToken } from "./api/auth/_session.js";
 
 
 const SPA_ROUTES = new Map([
@@ -18,12 +18,14 @@ function apiError(message, status) {
 // Resolve the caller's role fresh from D1 on every API request (role claims in
 // old session tokens are not trusted). Pre-migration databases have no role
 // columns: the legacy owner account is treated as an active Operator.
-async function loadApiUserRole(env, username) {
+async function loadApiUserRole(env, session) {
+  const username = typeof session === "string" ? session : session?.username;
   try {
     const row = await env.DB.prepare(
-      "SELECT role, is_active FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
+      "SELECT role, is_active, sessions_valid_after FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
     ).bind(username).first();
     if (!row) return null;
+    if (row.sessions_valid_after != null && session && typeof session === "object" && (session.issuedAt == null || session.issuedAt < Number(row.sessions_valid_after))) return null;
     return {
       role: ["operator", "admin", "assistant"].includes(row.role) ? row.role : "assistant",
       isActive: Number(row.is_active ?? 1) === 1
@@ -38,7 +40,7 @@ async function loadApiUserRole(env, username) {
 // Returns a Response when the request must be denied, otherwise null.
 async function checkApiRole(request, env, session, path) {
   let user;
-  try { user = await loadApiUserRole(env, session.username); }
+  try { user = await loadApiUserRole(env, session); }
   catch { return apiError("Could not verify user permissions.", 500); }
   if (!user || !user.isActive) return apiError("Unauthorized. Please log in.", 401);
   if (user.role === "operator") return null;
@@ -77,7 +79,45 @@ export async function onRequest({request,env,next}) {
  const isHtml=path.toLowerCase().endsWith(".html"), isApi=path.startsWith("/api/");
  if(!isHtml&&!isApi) return next();
  const session=await verifySession(getCookie(request),env.SESSION_SECRET);
+  if (session) {
+    let revoked = false;
+    try { revoked = await isSessionRevoked(getCookie(request), env.DB); }
+    catch {
+      if(isApi) return new Response(JSON.stringify({success:false,error:"Session revocation store unavailable. Run session-revocation-migration.sql in D1, then log in again.",redirect:"/"}),{status:503,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
+      return Response.redirect(new URL("/",url.origin),302);
+    }
+    if (revoked) {
+      if(isApi) return new Response(JSON.stringify({success:false,error:"Session has been revoked. Please log in again.",redirect:"/"}),{status:401,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
+      return Response.redirect(new URL("/",url.origin),302);
+    }
+  }
  if(!session){ if(isApi) return new Response(JSON.stringify({success:false,error:"Unauthorized. Please log in.",redirect:"/"}),{status:401,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}}); return Response.redirect(new URL("/",url.origin),302); }
+ // Server-enforced fresh-launch app session: a valid login cookie alone
+ // is not enough — the per-launch app-session id issued at login must
+ // also be presented (header injected by the app itself). A fresh tab,
+ // PWA relaunch or a bare cookie replay has no app-session id and is
+ // rejected until the user logs in again. If the app_sessions table
+ // has not been migrated yet, enforcement is unavailable (flagged in
+ // the response header, never silently claimed).
+ let appSessionUnavailable = false;
+ if (isApi && env.DB) {
+   let appTableAvailable = false;
+   try { const probe = await env.DB.prepare("SELECT COUNT(*) AS c FROM app_sessions").first(); appTableAvailable = !!(probe && typeof probe.c !== "undefined"); } catch { appTableAvailable = false; }
+   if (appTableAvailable) {
+     const appId = request.headers.get("x-inet-app-session");
+     let appOk = false;
+     if (appId) {
+       try {
+         const row = await env.DB.prepare("SELECT app_session_id_hash FROM app_sessions WHERE token_hash = ? LIMIT 1").bind(await hashSessionToken(getCookie(request))).first();
+         appOk = !!(row && row.app_session_id_hash === (await hashSessionToken(appId)));
+       } catch { appOk = false; }
+     }
+     if (!appOk) return new Response(JSON.stringify({success:false,error:"Fresh login required for this application session.",code:"APP_SESSION_REQUIRED"}),{status:401,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-INET-AppSession":"required"}});
+   } else {
+     appSessionUnavailable = true;
+   }
+ }
+ const appFinish = resp => { if (!appSessionUnavailable) return resp; const h = new Headers(resp.headers); h.set("X-INET-AppSession","unavailable-migration-required"); return new Response(resp.body,{status:resp.status,statusText:resp.statusText,headers:h}); };
  if(isApi){ const denied = await checkApiRole(request, env, session, path); if(denied) return denied; }
  // Offline sync idempotency: a queued mutation retried after an
  // interrupted connection replays its first stored response instead
@@ -127,15 +167,15 @@ export async function onRequest({request,env,next}) {
        try {
          const text = await resp.clone().text();
          await env.DB.prepare("UPDATE offline_sync_keys SET status = ?, body = ? WHERE sync_key = ?").bind(resp.status, text, idemKey).run();
-         return withIdemHeader(resp, "active");
+         return appFinish(withIdemHeader(resp, "active"));
        } catch { protectionUnavailable = true; }
      } else {
        // Server error: release the claim so a genuine retry can execute again.
        try { await env.DB.prepare("DELETE FROM offline_sync_keys WHERE sync_key = ? AND status = 0").bind(idemKey).run(); } catch { protectionUnavailable = true; }
      }
    }
-   if (protectionUnavailable) return withIdemHeader(resp, "unavailable-migration-required");
-   return resp;
+   if (protectionUnavailable) return appFinish(withIdemHeader(resp, "unavailable-migration-required"));
+   return appFinish(resp);
  }
- return noStore(await next());
+ return appFinish(noStore(await next()));
 }

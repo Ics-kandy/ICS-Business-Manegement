@@ -1,4 +1,4 @@
-import { getCookie, verifySession } from "./auth/_session.js";
+import { getCookie, verifySession, isSessionRevoked } from "./auth/_session.js";
 import { hashSecret, randomSalt, json, readJson } from "./auth/_crypto.js";
 
 export const USER_ROLES = ["operator", "admin", "assistant"];
@@ -18,10 +18,17 @@ export async function loadCurrentUser(request, env) {
   const session = await verifySession(getCookie(request), env.SESSION_SECRET);
   if (!session) return null;
   try {
+    if (await isSessionRevoked(getCookie(request), env.DB)) return null;
+  } catch (revokeError) {
+    if (/no such table/i.test(String(revokeError?.message || ""))) return null;
+    throw revokeError;
+  }
+  try {
     const row = await env.DB.prepare(
-      "SELECT id, username, role, is_active FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
+      "SELECT id, username, role, is_active, sessions_valid_after FROM auth_users WHERE username = ? COLLATE NOCASE LIMIT 1"
     ).bind(session.username).first();
     if (!row) return null;
+    if (row.sessions_valid_after != null && (session.issuedAt == null || session.issuedAt < Number(row.sessions_valid_after))) return null;
     return {
       id: row.id, username: row.username,
       role: USER_ROLES.includes(row.role) ? row.role : "assistant",

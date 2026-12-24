@@ -1,0 +1,13 @@
+-- Strict-login session invalidation (V73).
+-- Run this migration ONCE against the Cloudflare D1 database bound as DB,
+-- in addition to session-revocation-migration.sql.
+--
+-- Adds sessions_valid_after (unix seconds, nullable). Tokens issued
+-- before this timestamp are rejected by the session endpoint, the API
+-- middleware and the user loader. Password reset sets it to "now",
+-- revoking every previously issued session for that user. Logout
+-- revocation continues to use the revoked_sessions table.
+-- Run ONLY this statement if you already ran session-revocation-migration.sql
+-- in an earlier deployment (re-running the whole earlier file is safe,
+-- but re-running this ALTER twice will error).
+ALTER TABLE auth_users ADD COLUMN sessions_valid_after INTEGER;

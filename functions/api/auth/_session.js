@@ -1,5 +1,6 @@
 const encoder = new TextEncoder();
-const COOKIE_NAME = "inet_session";
+const COOKIE_NAME = "__Host-inet_session";
+export const LEGACY_COOKIE_NAME = "inet_session";
 const MAX_AGE = 60 * 60 * 8;
 
 function base64url(bytes) {
@@ -16,7 +17,8 @@ async function getKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 export async function createSession(username, secret, role) {
-  const claims = { sub: username, exp: Math.floor(Date.now() / 1000) + MAX_AGE };
+  const jti = globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, "0")).join("");
+  const claims = { sub: username, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + MAX_AGE, jti };
   if (role) claims.role = role;
   const payload = base64url(encoder.encode(JSON.stringify(claims)));
   const key = await getKey(secret);
@@ -33,7 +35,8 @@ export async function verifySession(token, secret) {
     if (!valid) return null;
     const payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
     if (!payload.sub || !Number.isInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { username: payload.sub, role: payload.role || null, expiresAt: payload.exp };
+    if (!payload.jti) return null; // pre-policy tokens (no jti) are rejected
+    return { username: payload.sub, role: payload.role || null, expiresAt: payload.exp, issuedAt: Number.isInteger(payload.iat) ? payload.iat : null, jti: payload.jti };
   } catch { return null; }
 }
 export function getCookie(request, name = COOKIE_NAME) {
@@ -42,8 +45,41 @@ export function getCookie(request, name = COOKIE_NAME) {
   return item ? item.slice(name.length + 1) : "";
 }
 export function sessionCookie(token) {
-  return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MAX_AGE}`;
+  // Browser-session cookie (no Max-Age/Expires): it ends when the
+  // browser session ends, so a fresh launch requires a fresh login.
+  // The token itself still carries an absolute 8h expiry claim.
+  return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax`;
 }
 export function clearSessionCookie() {
   return `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+}
+export function clearLegacySessionCookie() {
+  return `${LEGACY_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+}
+export async function hashSessionToken(token) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(String(token || "")));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+export async function isSessionRevoked(token, DB) {
+  if (!token || !DB) return false;
+  try {
+    const hash = await hashSessionToken(token);
+    const row = await DB.prepare("SELECT token_hash FROM revoked_sessions WHERE token_hash = ? LIMIT 1").bind(hash).first();
+    return !!row;
+  } catch (e) {
+    if (/no such table/i.test(String(e?.message || ""))) throw e; // visible, fail-closed at callers
+    return false;
+  }
+}
+export async function revokeSession(token, DB, username) {
+  const hash = await hashSessionToken(token);
+  let expiresAt = null;
+  try {
+    const parts = String(token).split(".");
+    if (parts.length === 2) {
+      const payload = JSON.parse(new TextDecoder().decode(decodeBase64url(parts[0])));
+      if (Number.isInteger(payload.exp)) expiresAt = payload.exp;
+    }
+  } catch {}
+  await DB.prepare("INSERT OR IGNORE INTO revoked_sessions (token_hash, username, expires_at) VALUES (?, ?, ?)").bind(hash, username || null, expiresAt).run();
 }
