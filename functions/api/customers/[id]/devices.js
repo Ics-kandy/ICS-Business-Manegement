@@ -10,6 +10,7 @@ export async function onRequest({ request, env, params }) {
   const deviceType = String(data.deviceType || "").trim();
   const model = String(data.model || "").trim();
   const serial = String(data.serialNumber || "").trim();
+  const deviceNotes = data.notes === undefined ? null : String(data.notes || "").trim().slice(0, 500);
   const allowedStatuses = ["Pending", "Customer not received", "Completed / Done"];
   const jobStatus = data.jobStatus == null ? null : String(data.jobStatus);
   if (jobStatus !== null && !allowedStatuses.includes(jobStatus)) return json({ error: "Invalid job status." }, 400);
@@ -63,6 +64,7 @@ export async function onRequest({ request, env, params }) {
         try { const parsed = JSON.parse(legacyRow.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) notes = parsed; } catch {}
         if (jobStatus !== null) notes.jobStatus = jobStatus;
         await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, JSON.stringify(notes), customer.id).run();
+        if (deviceNotes !== null) await env.DB.prepare("UPDATE customers SET service_description = ? WHERE id = ?").bind(deviceNotes || null, customer.id).run();
         return json({ success: true, message: "Device updated.", legacy: true, jobStatus: notes.jobStatus || "Pending" });
       }
       const deviceId = Number(data.deviceId);
@@ -81,6 +83,14 @@ export async function onRequest({ request, env, params }) {
         await env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ?, job_status = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, jobStatus, deviceId, customer.id).run();
       } else {
         await env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, deviceId, customer.id).run();
+      }
+      if (deviceNotes !== null) {
+        const custRow = await env.DB.prepare("SELECT service_notes FROM customers WHERE id = ?").bind(customer.id).first();
+        let custNotes = {};
+        try { const parsed = JSON.parse(custRow?.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) custNotes = parsed; } catch {}
+        if (!custNotes.deviceNotes || typeof custNotes.deviceNotes !== "object" || Array.isArray(custNotes.deviceNotes)) custNotes.deviceNotes = {};
+        if (deviceNotes) custNotes.deviceNotes[String(deviceId)] = deviceNotes; else delete custNotes.deviceNotes[String(deviceId)];
+        await env.DB.prepare("UPDATE customers SET service_notes = ? WHERE id = ?").bind(JSON.stringify(custNotes), customer.id).run();
       }
       return json({ success: true, message: "Device updated." });
     }
