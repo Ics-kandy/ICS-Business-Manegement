@@ -102,7 +102,13 @@ export async function onRequest({request,env,next}) {
  let appSessionUnavailable = false;
  if (isApi && env.DB) {
    let appTableAvailable = false;
-   try { const probe = await env.DB.prepare("SELECT COUNT(*) AS c FROM app_sessions").first(); appTableAvailable = !!(probe && typeof probe.c !== "undefined"); } catch { appTableAvailable = false; }
+   try { const probe = await env.DB.prepare("SELECT COUNT(*) AS c FROM app_sessions").first(); appTableAvailable = !!(probe && typeof probe.c !== "undefined"); }
+   catch (probeError) {
+     if (/no such table/i.test(String(probeError?.message || ""))) {
+       return new Response(JSON.stringify({success:false,error:"Application-session store unavailable. Run app-session-migration.sql in D1, then log in again.",redirect:"/"}),{status:503,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
+     }
+     appTableAvailable = false;
+   }
    if (appTableAvailable) {
      const appId = request.headers.get("x-inet-app-session");
      let appOk = false;
