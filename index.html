@@ -1000,7 +1000,7 @@ body.authenticated #appMain > .customer-panel {
 .add-device-modal .add-device-intro{padding:11px 13px;border:1px solid #e0edf7;border-radius:10px;background:#f4f9fe;color:#617991;line-height:1.55}
 .add-device-modal .add-device-fields{gap:18px 16px}
 .add-device-modal .add-device-fields label{gap:8px}
-.add-device-modal .customer-edit-actions{margin-top:2px}
+.add-device-modal .customer-edit-actions{margin-top:2px}.acc-section{grid-column:1/-1;background:#fdfaf3;border:1px solid #e3cf9f;border-radius:12px;padding:14px 16px;margin-top:4px}.acc-title{font-weight:800;color:#5b4636;margin-bottom:10px;font-size:14px}.acc-options{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.acc-option{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#4a3a28;cursor:pointer}.acc-option input{width:17px;height:17px;accent-color:#b98a2f;flex:0 0 17px}.acc-custom-remove{border:0;background:transparent;color:#b42318;cursor:pointer;font-size:14px;padding:2px 4px}.acc-more-row{display:flex;gap:8px;margin-top:12px}.acc-more-row input{flex:1;min-width:0;border:1px solid #d9c9a8;border-radius:9px;padding:9px 11px;background:#fff;font:inherit}.acc-more-btn{border:0;border-radius:9px;padding:9px 14px;background:#0875e8;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}@media(max-width:560px){.acc-options{grid-template-columns:1fr}.acc-more-row{flex-direction:column}}
 @media(max-width:600px){
  .customer-edit-overlay{padding:12px}
  .customer-edit-head{padding:19px 20px}
@@ -2406,6 +2406,12 @@ function showCustomer(key) {
           <label>Device Model<input name="model" type="text" placeholder="Enter model name" maxlength="160"></label>
           <label>Serial Number<input name="serialNumber" type="text" placeholder="Enter serial number (optional)" maxlength="120"></label>
         </div>
+        <div class="acc-section"><div class="acc-title">Accessories Received</div><div class="acc-options">
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Battery"> Battery</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Charger"> Charger</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Power Cable"> Power Cable</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Bag"> Bag</label>
+</div><div class="acc-custom-list"></div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
         <p class="customer-edit-error" role="alert" hidden></p>
         <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">＋ Add Device</button></div>
       </form></section>`;
@@ -2414,13 +2420,38 @@ function showCustomer(key) {
     overlay.querySelector('.customer-edit-close').addEventListener('click',close);
     overlay.querySelector('.customer-edit-cancel').addEventListener('click',close);
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+        const accBox = overlay.querySelector('.acc-section');
+    const readAcc = () => [...overlay.querySelectorAll('input[name="deviceAccessory"]:checked')].map(el => el.value);
+    const wireAccBox = () => {
+      const moreBtn = accBox?.querySelector('.acc-more-btn');
+      const customInput = accBox?.querySelector('[name="customAccessory"]');
+      moreBtn?.addEventListener('click', () => {
+        const value = String(customInput?.value || '').trim();
+        if (!value) { customInput?.focus(); return; }
+        const existing = [...overlay.querySelectorAll('input[name="deviceAccessory"]')].map(el => String(el.value || '').trim().toLowerCase());
+        if (existing.includes(value.toLowerCase())) { customInput.value = ''; customInput.focus(); return; }
+        const label = document.createElement('label');
+        label.className = 'acc-option';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.name = 'deviceAccessory'; cb.value = value; cb.checked = true;
+        const text = document.createElement('span'); text.textContent = ' ' + value;
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
+        remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
+        label.append(cb, text, remove);
+        accBox.querySelector('.acc-custom-list').appendChild(label);
+        customInput.value = ''; customInput.focus();
+      });
+      customInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); moreBtn?.click(); } });
+    };
+    wireAccBox();
     overlay.querySelector('[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault(); const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
       const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim();
       if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
       save.disabled=true;save.textContent='Adding...';error.hidden=true;
-      try{const response=await fetch(`/api/customers/${encodeURIComponent(c.customer_code||c.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');close();message.textContent='New device added to customer record.';await loadCustomers();}
+      try{const response=await fetch(`/api/customers/${encodeURIComponent(c.customer_code||c.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber,accessories:readAcc()})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');close();message.textContent='New device added to customer record.';await loadCustomers();}
       catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='＋ Add Device';}
     });
   });
@@ -2468,8 +2499,12 @@ window.loadINETBusinessProfile(true);
   const devices = Array.isArray(customer.devices) ? customer.devices : [];
   const synthLegacy = () => {
     if (![customer.brand, customer.product_type, customer.model, customer.serial_number].some(v => String(v || '').trim())) return null;
+    const hasRealDevice = devices.some(d => d.id !== 'legacy');
+    const legacySerial = String(customer.serial_number || '').trim();
+    if (hasRealDevice && !(legacySerial && !devices.some(d => d.id !== 'legacy' && String(d.serial_number || '').trim() === legacySerial))) return null;
     const serial = String(customer.serial_number || '').trim();
-    const dup = serial ? devices.some(d => String(d.serial_number || '').trim() === serial) : devices.some(d => String(d.brand || '') === String(customer.brand || '') && String(d.model || '') === String(customer.model || ''));
+    const hasRealSerialMatch = serial ? devices.some(d => d.id !== 'legacy' && String(d.serial_number || '').trim() === serial) : devices.some(d => d.id !== 'legacy' && String(d.brand || '') === String(customer.brand || '') && String(d.model || '') === String(customer.model || ''));
+    const dup = hasRealSerialMatch;
     let legacyStatus = 'Pending';
     try { const notes = JSON.parse(customer.service_notes || '{}'); if (['Pending', 'Customer not received', 'Completed / Done'].includes(notes.jobStatus)) legacyStatus = notes.jobStatus; } catch {}
     return dup ? null : { id: 'legacy', brand: customer.brand || '', device_type: customer.product_type || '', model: customer.model || '', serial_number: customer.serial_number || '', job_status: legacyStatus };
@@ -2506,7 +2541,11 @@ window.loadINETBusinessProfile(true);
     const isDevicePage = !!(devicePageId && selected && String(selected.id) === devicePageId);
     if (isDevicePage) {
       const notesText = deviceNoteText(selected) || 'No job/device notes saved for this device.';
-      const accessoriesList = Array.isArray(customer.accessories) ? customer.accessories.filter(Boolean) : [];
+      const accessoriesList = (() => {
+        try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(selected.id)]; if (per !== undefined) return Array.isArray(per) ? per.filter(Boolean) : []; } catch {}
+        if (String(selected.id) === 'legacy') return Array.isArray(customer.accessories) ? customer.accessories.filter(Boolean) : [];
+        return [];
+      })();
       const deviceIcon = /desktop|all-in-one/i.test(String(selected.device_type || '')) ? '🖥️' : /monitor/i.test(String(selected.device_type || '')) ? '🖵' : '💻';
       const infoRows = [['Brand', selected.brand], ['Device Type', selected.device_type], ['Model', selected.model], ['Serial Number', selected.serial_number]].map(([label, value]) => `<div class="device-hero-row"><span class="device-hero-label">${esc(label)}</span><span class="device-hero-colon">:</span><strong>${esc(value || '—')}</strong></div>`).join('');
       const statusRow = `<div class="device-hero-row"><span class="device-hero-label">Status</span><span class="device-hero-colon">:</span><span class="device-status-pill">${esc(selected.job_status || 'Registered')}</span></div>`;
@@ -2922,6 +2961,12 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
           <label>Device Model<input name="model" type="text" placeholder="Enter model name" maxlength="160"></label>
           <label>Serial Number<input name="serialNumber" type="text" placeholder="Enter serial number (optional)" maxlength="120"></label>
         </div>
+        <div class="acc-section"><div class="acc-title">Accessories Received</div><div class="acc-options">
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Battery"> Battery</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Charger"> Charger</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Power Cable"> Power Cable</label>
+<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Bag"> Bag</label>
+</div><div class="acc-custom-list"></div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
         <p class="customer-edit-error" role="alert" hidden></p>
         <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">＋ Add Device</button></div>
       </form></section>`;
@@ -2930,13 +2975,39 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     overlay.querySelector('.customer-edit-close').addEventListener('click',close);
     overlay.querySelector('.customer-edit-cancel').addEventListener('click',close);
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-    overlay.querySelector('[name="brand"]').focus();
+    
+    const accBox2 = overlay.querySelector('.acc-section');
+    const readAcc2 = () => [...overlay.querySelectorAll('input[name="deviceAccessory"]:checked')].map(el => el.value);
+    const wireAccBox2 = () => {
+      const moreBtn = accBox2?.querySelector('.acc-more-btn');
+      const customInput = accBox2?.querySelector('[name="customAccessory"]');
+      moreBtn?.addEventListener('click', () => {
+        const value = String(customInput?.value || '').trim();
+        if (!value) { customInput?.focus(); return; }
+        const existing = [...overlay.querySelectorAll('input[name="deviceAccessory"]')].map(el => String(el.value || '').trim().toLowerCase());
+        if (existing.includes(value.toLowerCase())) { customInput.value = ''; customInput.focus(); return; }
+        const label = document.createElement('label');
+        label.className = 'acc-option';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.name = 'deviceAccessory'; cb.value = value; cb.checked = true;
+        const text = document.createElement('span'); text.textContent = ' ' + value;
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
+        remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
+        label.append(cb, text, remove);
+        accBox2.querySelector('.acc-custom-list').appendChild(label);
+        customInput.value = ''; customInput.focus();
+      });
+      customInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); moreBtn?.click(); } });
+    };
+    wireAccBox2();
+overlay.querySelector('[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
       const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim();
       if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
       if(save.disabled)return;save.disabled=true;save.textContent='Adding...';error.hidden=true;
-      try{const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');if(result.offlineQueued){close();render();showCustomerNotice('New device saved locally and queued for sync.');return;}const fresh=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();if(!fresh.ok)throw new Error(fd.error||'Could not reload customer details.');customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));const newDeviceId=String(devices.at(-1)?.id||'');const lgAdd=synthLegacy();if(lgAdd)devices.push(lgAdd);selectedDeviceId=newDeviceId;close();render();showCustomerNotice('New device added successfully.');}
+      try{const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber,accessories:readAcc2()})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');if(result.offlineQueued){close();render();showCustomerNotice('New device saved locally and queued for sync.');return;}const fresh=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`);const fd=await fresh.json();if(!fresh.ok)throw new Error(fd.error||'Could not reload customer details.');customer=fd.customer;devices.splice(0,devices.length,...(customer.devices||[]));const newDeviceId=String(result.device?.id||devices.at(-1)?.id||'');const lgAdd=synthLegacy();if(lgAdd)devices.push(lgAdd);selectedDeviceId=newDeviceId;devicePageId=newDeviceId;close();render();showCustomerNotice('New device added successfully.');}
       catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='＋ Add Device';}
     });
   };
@@ -2976,6 +3047,12 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       } catch (err) { error.textContent = err.message; error.hidden = false; save.disabled = false; save.textContent = 'Save Notes'; }
     });
   };
+  const deviceAccessoriesList = dev => {
+    try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(dev.id)]; if (Array.isArray(per)) return per.filter(Boolean); } catch {}
+    // Legacy accessories live on the customer record. New devices use the
+    // per-device map; never show the legacy list on an unrelated device.
+    return String(dev.id) === 'legacy' && Array.isArray(customer.accessories) ? customer.accessories.filter(Boolean) : [];
+  };
   const editDevice = async device => {
     if(!device)return;
     document.querySelector('.customer-edit-overlay')?.remove();
@@ -2994,7 +3071,8 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
             <option value="Customer not received" ${String(device.job_status||'Pending')==='Customer not received'?'selected':''}>Customer not received</option>
             <option value="Completed / Done" ${String(device.job_status||'Pending')==='Completed / Done'?'selected':''}>Completed / Done</option>
           </select></label>
-          <label class="wide">Job / Device Notes<textarea name="deviceNotes" rows="3" maxlength="500" placeholder="Job / device notes">${esc(deviceNoteText(device))}</textarea></label>
+<label class="wide">Job / Device Notes<textarea name="deviceNotes" rows="3" maxlength="500" placeholder="Job / device notes">${esc(deviceNoteText(device))}</textarea></label>
+          <div class="acc-section"><div class="acc-title">Accessories Received</div><div class="acc-options">${['Battery','Charger','Power Cable','Bag'].map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${a}"${(deviceAccessoriesList(device).includes(a)?' checked':'')}>${a}</label>`).join('')}</div><div class="acc-custom-list">${deviceAccessoriesList(device).filter(a=>!['Battery','Charger','Power Cable','Bag'].includes(a)).map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${esc(a)}" checked> ${esc(a)}<button type="button" class="acc-custom-remove" data-acc-remove title="Remove ${esc(a)}">×</button></label>`).join('')}</div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
           <p class="customer-edit-error" role="alert" hidden></p>
           <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">Save Changes</button></div>
         </form>
@@ -3004,6 +3082,28 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
     overlay.querySelector('.customer-edit-cancel').addEventListener('click',close);
     overlay.querySelector('.customer-edit-close').addEventListener('click',close);
+    overlay.querySelectorAll('[data-acc-remove]').forEach(btn => btn.addEventListener('click', ev => { ev.preventDefault(); btn.closest('label')?.remove(); }));
+    const editMoreBtn = overlay.querySelector('.acc-more-btn');
+    const editCustomInput = overlay.querySelector('[name="customAccessory"]');
+    const addCustom = () => {
+      const value = String(editCustomInput?.value || '').trim();
+      if (!value) { editCustomInput?.focus(); return; }
+      const existing = [...overlay.querySelectorAll('input[name="editAccessory"]')].map(el => String(el.value || '').trim().toLowerCase());
+      if (existing.includes(value.toLowerCase())) { editCustomInput.value = ''; editCustomInput.focus(); return; }
+      const label = document.createElement('label');
+      label.className = 'acc-option';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.name = 'editAccessory'; cb.value = value; cb.checked = true;
+      const text = document.createElement('span'); text.textContent = ' ' + value;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
+      remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
+      label.append(cb, text, remove);
+      overlay.querySelector('.acc-custom-list').appendChild(label);
+      editCustomInput.value = ''; editCustomInput.focus();
+    };
+    editMoreBtn?.addEventListener('click', addCustom);
+    editCustomInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); addCustom(); } });
     overlay.querySelector('input[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();
@@ -3012,7 +3112,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
       if(save.disabled)return;save.disabled=true;save.textContent='Saving...';error.hidden=true;
       try{
-        const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:device.id,brand,deviceType,model,serialNumber,jobStatus,notes:String(data.get('deviceNotes')||'').trim()})});
+        const response=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}/devices`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:device.id,brand,deviceType,model,serialNumber,jobStatus,notes:String(data.get('deviceNotes')||'').trim(),accessories:[...form.querySelectorAll('input[name="editAccessory"]:checked')].map(el=>el.value)})});
         const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not update device.');if(result.offlineQueued){close();render();showCustomerNotice('Job update saved locally and queued for sync.');return;}
         const fresh=await fetchWithTimeout(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`),freshData=await fresh.json();
         if(!fresh.ok)throw new Error(freshData.error||'Could not reload customer details.');
@@ -4407,7 +4507,7 @@ applyTheme(settings.theme||'default');
       } });
     }
     if (/^\/api\/customers\/[^/]+\/devices$/.test(pathname) && op.method === 'POST') {
-      return jsonResponse(201, { success: true, offlineQueued: true, message: 'Device saved locally and queued for sync.', device: { id: op.localCode || op.id, brand: b.brand || '', device_type: b.deviceType || '', model: b.model || '', serial_number: b.serialNumber || '', job_status: 'Pending' } });
+      return jsonResponse(201, { success: true, offlineQueued: true, message: 'Device saved locally and queued for sync.', device: { id: op.localCode || op.id, brand: b.brand || '', device_type: b.deviceType || '', model: b.model || '', serial_number: b.serialNumber || '', job_status: 'Pending', accessories: Array.isArray(b.accessories) ? b.accessories : [] } });
     }
     if (/^\/api\/customers\/[^/]+\/devices$/.test(pathname) && op.method === 'PUT') {
       return jsonResponse(200, { success: true, offlineQueued: true, message: 'Job update saved locally and queued for sync.', legacy: String(b.deviceId) === 'legacy', jobStatus: b.jobStatus || 'Pending' });
