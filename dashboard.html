@@ -2328,134 +2328,36 @@ function showCustomer(key) {
   detail.hidden = false;
   detail.querySelector('[data-edit-customer]')?.addEventListener('click', async () => {
     document.querySelector('.customer-edit-overlay')?.remove();
-    let accCustomer=c;try{const fr=await fetch('/api/customers/'+encodeURIComponent(c.customer_code||c.id),{credentials:'same-origin',cache:'no-store'});const fd=await fr.json().catch(()=>null);if(fr.ok&&fd&&fd.customer)accCustomer=fd.customer;}catch(e){}const accDefaults=["Battery","Charger","Power Cable","Bag"];let accCurrent=[];try{accCurrent=Array.isArray(accCustomer.accessories)?accCustomer.accessories:(JSON.parse(accCustomer.service_notes||'{}').accessories||[]);}catch(e){}if(!Array.isArray(accCurrent))accCurrent=String(accCurrent).split(',').map(x=>x.trim()).filter(Boolean);const accList=[...accDefaults,...accCurrent.filter(a=>!accDefaults.some(d=>d.toLowerCase()===String(a).toLowerCase()))];const accChecked=new Set(accCurrent.map(a=>String(a).toLowerCase()));const accListHtml=accList.map(a=>'<label class="accessory"><input type="checkbox" name="editAccessory" value="'+esc(a)+'"'+(accChecked.has(String(a).toLowerCase())?' checked':'')+'> '+esc(a)+'</label>').join('');
-    const overlay = document.createElement('div');
-    overlay.className = 'customer-edit-overlay';
-    overlay.innerHTML = `
-      <section class="customer-edit-modal" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle">
-        <div class="customer-edit-head">
-          <div><span class="customer-edit-kicker">CUSTOMER MANAGEMENT</span><h2 id="customerEditTitle">Edit Customer</h2><p>Update the selected customer's information.</p></div>
-          <button type="button" class="customer-edit-close" aria-label="Close">×</button>
-        </div>
-        <form class="customer-edit-form">
-          <label>Customer Name<input name="customerName" type="text" value="${esc(c.customer_name || '')}" required maxlength="160"></label>
-          <label>Phone Number<input name="contactNumber" type="tel" value="${esc(c.contact_number || '')}" required maxlength="30"></label>
-          <label>NIC Number<input name="nic" type="text" value="${esc(c.nic || '')}" maxlength="30"></label><fieldset style="border:1px solid #d7e3f0;border-radius:10px;padding:10px 12px;margin:4px 0"><legend style="font-weight:700;font-size:13px">Accessories Received</legend>${accListHtml}<label style="display:block;margin-top:8px">Add custom accessory<input name="newEditAccessory" type="text" placeholder="Custom accessory (optional)" maxlength="100"></label></fieldset>
-          <div class="customer-edit-actions">
-            <button type="button" class="customer-edit-cancel">Cancel</button>
-            <button type="submit" class="customer-edit-save">Save Changes</button>
-          </div>
-          <p class="customer-edit-error" role="alert" hidden></p>
-        </form>
-      </section>`;
-    document.body.appendChild(overlay);
-    const closeModal = () => overlay.remove();
-    overlay.querySelector('.customer-edit-close').addEventListener('click', closeModal);
-    overlay.querySelector('.customer-edit-cancel').addEventListener('click', closeModal);
-    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
-    overlay.querySelector('[name="customerName"]').focus();
-    overlay.querySelector('.customer-edit-form').addEventListener('submit', async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const save = form.querySelector('.customer-edit-save');
-      const errorBox = form.querySelector('.customer-edit-error');
-      const formData = new FormData(form);
-      const customerName = String(formData.get('customerName') || '').trim();
-      const contactNumber = String(formData.get('contactNumber') || '').trim();
-      const nic = String(formData.get('nic') || '').trim();
-      const accessories=[...form.querySelectorAll('input[name="editAccessory"]:checked')].map(el=>el.value); const newAcc=String(formData.get('newEditAccessory')||'').trim(); if(newAcc&&!accessories.some(a=>a.toLowerCase()===newAcc.toLowerCase()))accessories.push(newAcc);
-      if (!customerName || !contactNumber) {
-        errorBox.textContent = 'Customer Name and Phone Number are required.';
-        errorBox.hidden = false;
-        return;
-      }
-      save.disabled = true;
-      save.textContent = 'Saving...';
-      errorBox.hidden = true;
-      try {
-        const response = await fetch(`/api/customers/${encodeURIComponent(c.customer_code || c.id)}`, {
-          method:'PUT',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({customerName,contactNumber,nic,accessories})
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Customer update failed.');
-        closeModal();
-        message.textContent = 'Customer details updated successfully.';
-        selectedKey = keyOf(c);
-        await loadCustomers();
-      } catch (error) {
-        errorBox.textContent = error.message;
-        errorBox.hidden = false;
-        save.disabled = false;
-        save.textContent = 'Save Changes';
-      }
-    });
-  });
-  detail.querySelector('[data-edit-repair]')?.addEventListener('click', () => alert('Repair Jobs module is not connected yet.'));
-  detail.querySelector('[data-add-device]')?.addEventListener('click', () => {
-    document.querySelector('.customer-edit-overlay')?.remove();
     const overlay=document.createElement('div'); overlay.className='customer-edit-overlay';
-    overlay.innerHTML=`<section class="customer-edit-modal add-device-modal" role="dialog" aria-modal="true" aria-labelledby="addDeviceTitle">
-      <div class="customer-edit-head"><div><span class="customer-edit-kicker">CUSTOMER MANAGEMENT</span><h2 id="addDeviceTitle">Add New Device</h2><p>Register another device under this customer record.</p></div><button type="button" class="customer-edit-close" aria-label="Close">×</button></div>
+    overlay.innerHTML=`<section class="customer-edit-modal" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle">
+      <div class="customer-edit-head"><div><span class="customer-edit-kicker">CUSTOMER MANAGEMENT</span><h2 id="customerEditTitle">Edit Customer</h2><p>Update the selected customer's information.</p></div><button type="button" class="customer-edit-close" aria-label="Close">×</button></div>
       <form class="customer-edit-form">
-        <p class="add-device-intro">Enter the device details below. The new device will be linked to this customer.</p>
-        <div class="add-device-fields">
-          <label>Device Brand <em>*</em><input name="brand" type="text" placeholder="e.g. HP, Dell, Lenovo" required maxlength="100"></label>
-          <label>Device Type <em>*</em><select name="deviceType" required><option value="">Select device type</option><option>Laptop</option><option>Desktop</option><option>All-in-One PC</option><option>Monitor</option><option>Printer</option><option>Router</option><option>Starlink</option><option>Other</option></select></label>
-          <label>Device Model<input name="model" type="text" placeholder="Enter model name" maxlength="160"></label>
-          <label>Serial Number<input name="serialNumber" type="text" placeholder="Enter serial number (optional)" maxlength="120"></label>
-        </div>
-        <div class="acc-section" data-accessories-received="true"><div class="acc-title">Accessories Received</div><div class="acc-options">
-<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Battery"> Battery</label>
-<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Charger"> Charger</label>
-<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Power Cable"> Power Cable</label>
-<label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Bag"> Bag</label>
-</div><div class="acc-custom-list"></div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
+        <label>Customer Name<input name="customerName" type="text" required maxlength="160"></label>
+        <label>Phone Number<input name="contactNumber" type="tel" required maxlength="30"></label>
+        <label>NIC Number<input name="nic" type="text" maxlength="30"></label>
         <p class="customer-edit-error" role="alert" hidden></p>
-        <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">＋ Add Device</button></div>
+        <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">Save Changes</button></div>
       </form></section>`;
+    overlay.querySelector('[name="customerName"]').value = c.customer_name || '';
+    overlay.querySelector('[name="contactNumber"]').value = c.contact_number || '';
+    overlay.querySelector('[name="nic"]').value = c.nic || '';
     document.body.appendChild(overlay);
     const close=()=>overlay.remove();
     overlay.querySelector('.customer-edit-close').addEventListener('click',close);
     overlay.querySelector('.customer-edit-cancel').addEventListener('click',close);
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-        const accBox = overlay.querySelector('[data-accessories-received="true"]');
-        if (accBox) { accBox.hidden = false; accBox.style.display = 'block'; accBox.style.visibility = 'visible'; }
-    const readAcc = () => [...overlay.querySelectorAll('input[name="deviceAccessory"]:checked')].map(el => el.value);
-    const wireAccBox = () => {
-      const moreBtn = accBox?.querySelector('.acc-more-btn');
-      const customInput = accBox?.querySelector('[name="customAccessory"]');
-      moreBtn?.addEventListener('click', () => {
-        const value = String(customInput?.value || '').trim();
-        if (!value) { customInput?.focus(); return; }
-        const existing = [...overlay.querySelectorAll('input[name="deviceAccessory"]')].map(el => String(el.value || '').trim().toLowerCase());
-        if (existing.includes(value.toLowerCase())) { customInput.value = ''; customInput.focus(); return; }
-        const label = document.createElement('label');
-        label.className = 'acc-option';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox'; cb.name = 'deviceAccessory'; cb.value = value; cb.checked = true;
-        const text = document.createElement('span'); text.textContent = ' ' + value;
-        const remove = document.createElement('button');
-        remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
-        remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
-        label.append(cb, text, remove);
-        accBox.querySelector('.acc-custom-list').appendChild(label);
-        customInput.value = ''; customInput.focus();
-      });
-      customInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); moreBtn?.click(); } });
-    };
-    wireAccBox();
-    overlay.querySelector('[name="brand"]').focus();
+    overlay.querySelector('[name="customerName"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault(); const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
-      const brand=String(data.get('brand')||'').trim(),deviceType=String(data.get('deviceType')||'').trim(),model=String(data.get('model')||'').trim(),serialNumber=String(data.get('serialNumber')||'').trim();
-      if(!brand||!deviceType){error.textContent='Device Brand and Device Type are required.';error.hidden=false;return;}
-      save.disabled=true;save.textContent='Adding...';error.hidden=true;
-      try{const response=await fetch(`/api/customers/${encodeURIComponent(c.customer_code||c.id)}/devices`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand,deviceType,model,serialNumber,accessories:readAcc()})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add device.');close();message.textContent='New device added to customer record.';await loadCustomers();}
-      catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='＋ Add Device';}
+      const customerName=String(data.get('customerName')||'').trim(),contactNumber=String(data.get('contactNumber')||'').trim(),nic=String(data.get('nic')||'').trim();
+      if(!customerName||!contactNumber){error.textContent='Customer Name and Phone Number are required.';error.hidden=false;return;}
+      if(save.disabled)return; save.disabled=true; save.textContent='Saving...'; error.hidden=true;
+      try{const response=await fetch(`/api/customers/${encodeURIComponent(c.customer_code||c.id)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,contactNumber,nic})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Customer update failed.');close();message.textContent='Customer details updated successfully.';selectedKey=keyOf(c);await loadCustomers();}
+      catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='Save Changes';}
     });
   });
+  detail.querySelector('[data-edit-repair]')?.addEventListener('click', () => alert('Repair Jobs module is not connected yet.'));
+  detail.querySelector('[data-add-device]')?.addEventListener('click', () => addDevice());
 }
 async function loadCustomers() {
   list.innerHTML = '<p class="loading-note">Loading customer records…</p>';
@@ -3150,7 +3052,6 @@ overlay.querySelector('[name="brand"]').focus();
   };
   $('editCustomerPage')?.addEventListener('click',()=>{
     document.querySelector('.customer-edit-overlay')?.remove();
-    const accDefaults=["Battery","Charger","Power Cable","Bag"];let accCurrent=[];try{accCurrent=Array.isArray(customer.accessories)?customer.accessories:(JSON.parse(customer.service_notes||'{}').accessories||[]);}catch(e){}if(!Array.isArray(accCurrent))accCurrent=String(accCurrent).split(',').map(x=>x.trim()).filter(Boolean);const accList=[...accDefaults,...accCurrent.filter(a=>!accDefaults.some(d=>d.toLowerCase()===String(a).toLowerCase()))];const accChecked=new Set(accCurrent.map(a=>String(a).toLowerCase()));const accListHtml=accList.map(a=>'<label class="accessory"><input type="checkbox" name="editAccessory" value="'+esc(a)+'"'+(accChecked.has(String(a).toLowerCase())?' checked':'')+'> '+esc(a)+'</label>').join('');
     const overlay=document.createElement('div');
     overlay.className='customer-edit-overlay';
     overlay.innerHTML=`
@@ -3160,7 +3061,7 @@ overlay.querySelector('[name="brand"]').focus();
           <label>Customer Name <em>*</em><input name="customerName" type="text" value="${esc(customer.customer_name||'')}" required maxlength="160"></label>
           <label>Customer Phone Number <em>*</em><input name="contactNumber" type="tel" value="${esc(customer.contact_number||'')}" required maxlength="30"></label>
           <label>Customer NIC Number <em>*</em><input name="nic" type="text" value="${esc(customer.nic||'')}" required maxlength="30"></label>
-          <fieldset style="border:1px solid #d7e3f0;border-radius:10px;padding:10px 12px;margin:4px 0"><legend style="font-weight:700;font-size:13px">Accessories Received</legend>${accListHtml}<label style="display:block;margin-top:8px">Add custom accessory<input name="newEditAccessory" type="text" placeholder="Custom accessory (optional)" maxlength="100"></label></fieldset><p class="customer-edit-sketch-error" role="alert" hidden></p>
+          <p class="customer-edit-sketch-error" role="alert" hidden></p>
           <div class="customer-edit-sketch-actions"><button type="button" class="customer-edit-sketch-cancel">Cancel</button><button type="submit" class="customer-edit-sketch-save">Save Changes</button></div>
         </form>
       </section>`;
@@ -3176,11 +3077,10 @@ overlay.querySelector('[name="brand"]').focus();
       const customerName=String(data.get('customerName')||'').trim();
       const contactNumber=String(data.get('contactNumber')||'').trim();
       const nic=String(data.get('nic')||'').trim();
-      const accessories=[...form.querySelectorAll('input[name="editAccessory"]:checked')].map(el=>el.value); const newAcc=String(data.get('newEditAccessory')||'').trim(); if(newAcc&&!accessories.some(a=>a.toLowerCase()===newAcc.toLowerCase()))accessories.push(newAcc);
       if(!customerName||!contactNumber||!nic){error.textContent='Please complete all required fields.';error.hidden=false;return;}
       save.disabled=true;save.textContent='Saving...';error.hidden=true;
       try{
-        const response=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,contactNumber,nic,accessories})});
+        const response=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,contactNumber,nic})});
         const result=await response.json();if(!response.ok)throw new Error(result.error||'Customer update failed.');
         try{const fr=await fetch('/api/customers/'+encodeURIComponent(customer.customer_code||customer.id),{credentials:'same-origin',cache:'no-store'});const fd=await fr.json().catch(()=>null);customer=(fr.ok&&fd&&fd.customer)?fd.customer:result.customer;}catch(e){customer=result.customer;}close();render();
       }catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='Save Changes';}
