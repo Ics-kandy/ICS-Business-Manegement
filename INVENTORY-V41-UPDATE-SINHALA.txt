@@ -1,0 +1,27 @@
+INET COMPUTER SYSTEMS – INVENTORY VERSION 41
+
+මෙම සංස්කරණයේ Inventory UI එක Blue + White theme එකට යාවත්කාලීන කර ඇත.
+Simple single-window forms සහ පහත ක්‍රියාකාරීත්වය එක් කර ඇත:
+- Product Add (D1)
+- Product Details සහ Stock Movement History
+- Product Edit (D1 PUT API)
+- Stock Receiving (D1)
+- Stock Issue (available quantity ඉක්මවා issue කිරීම වළක්වයි)
+- Stock Adjustment (Add / Remove)
+- Stock Receiving අවස්ථාවේ Weighted Average Cost ගණනය
+- Product search සහ live D1 summary
+
+DEPLOY:
+1. ඔබගේ දැනට ඇති GitHub repository එකේ backup එකක් ගන්න.
+2. මෙම ZIP එකේ files repository එකට merge/replace කරන්න. වෙනත් existing files මකා නොදමන්න.
+3. දැනට භාවිතා කරන Cloudflare Pages project සහ D1 binding name `DB` එලෙසම තබන්න.
+4. Version 40 inventory-migration.sql එක දැනටමත් ධාවනය කර ඇත්නම් නැවත ධාවනය අවශ්‍ය නැත.
+5. Deploy කිරීමෙන් පසු Add Product, Receive, Issue, Adjustment සහ Edit ක්‍රියා පරීක්ෂා කරන්න.
+
+සීමා / ඊළඟ අදියර:
+- Purchase Order + Partial Goods Receiving workflow තවම සම්පූර්ණ නැත.
+- Invoice එකක් save කළ විට stock auto-deduct කිරීම තවම සම්බන්ධ කර නැත.
+- Supplier master, barcode scanning, serial-number tracking, returns approval සහ dedicated reports තවම ඉදිරි වැඩ වේ.
+- Stock movements සහ product update එකම transaction එකකින් commit කිරීම සඳහා ඊළඟ iteration එකේ atomic transaction hardening අවශ්‍ය වේ.
+
+වැදගත්: Live production database එකේ deploy කිරීමට පෙර D1 backup එකක් ගන්න.

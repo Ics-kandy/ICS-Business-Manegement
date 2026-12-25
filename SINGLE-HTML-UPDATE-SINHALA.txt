@@ -1,0 +1,19 @@
+INET BUSINESS MANAGEMENT SYSTEM – SINGLE HTML UPDATE
+
+මෙම Version එකේ Frontend එක සම්පූර්ණයෙන්ම index.html තුළ ඇත.
+- HTML Sections: Dashboard, Customers, Customer Registration, Quotations, Invoices, Inventory
+- CSS: index.html තුළ inline
+- Frontend JavaScript: index.html තුළ inline
+- Logo: index.html තුළ embedded
+- Backend: functions/ තුළ වෙනම (Cloudflare Pages Functions)
+- Database: schema.sql සහ auth-migration.sql
+
+GitHub Repository Root එකට මෙම ZIP එකේ අන්තර්ගතය upload කරන්න.
+පරණ වෙනම HTML/CSS/Frontend JS files repository එකේ ඉතිරි නොකරන්න.
+functions/ folder එක සහ SQL/setup documents තබාගන්න.
+Cloudflare Pages deployment එකෙන් පසු website එක root URL එකෙන් open කරන්න.
+Navigation එක URL hash (#dashboard, #quotations වැනි) භාවිතා කරයි.
+පරණ /quotations වැනි URLs ස්වයංක්‍රීයව /#quotations වෙත redirect වේ.
+
+සටහන: ZIP integrity සහ inline JavaScript syntax පරීක්ෂා කර ඇත.
+Live Cloudflare deployment එක මෙහිදී පරීක්ෂා කර නැත.

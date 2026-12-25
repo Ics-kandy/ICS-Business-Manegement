@@ -1,0 +1,21 @@
+INET BUSINESS MANAGEMENT SYSTEM
+SAVE QUOTATION / SAVE INVOICE UPDATE
+
+මෙම Update එකෙන්:
+1. Quotations Page එකට Save Quotation Button එක එකතු කර ඇත.
+2. Invoices Page එකට Save Invoice Button එක එකතු කර ඇත.
+3. Save කළ විට /api/documents API එක හරහා D1 Database එකට Record එකක් ඇතුළත් වේ.
+4. Document Number එක හිස් නම් QTN-YYYY-000001 හෝ INV-YYYY-000002 ආකාරයට ස්වයංක්‍රීයව අංකයක් සකස් කරයි.
+5. එකම Document Number එක නැවත Save කිරීමට ඉඩ නොදේ.
+6. Items, quantities, rates, subtotal, discount, total, advance සහ balance සුරකියි.
+7. Save සාර්ථක වූ විට Document Number එක Form එකට පෙන්වයි. Print Button එක වෙනම ක්‍රියා කරයි.
+
+අනිවාර්ය D1 Migration:
+Cloudflare Dashboard > Workers & Pages > D1 > ඔබගේ DB Database > Console වෙත ගොස්
+documents-migration.sql ගොනුවේ SQL එක එක් වරක් Run කරන්න.
+
+වැදගත්:
+- දැනට තිබෙන schema.sql හෝ auth-migration.sql නැවත Run කරන්න අවශ්‍ය නැහැ.
+- Cloudflare Pages Functions deploy වීමට functions/api/documents.js ගොනුවත් deploy විය යුතුයි.
+- D1 binding එකේ නම DB ලෙසම තිබිය යුතුයි.
+- Save Button එකේ සාර්ථකත්වය පෙන්වන්නේ API එකෙන් Database save success ලැබුණු පසුව පමණි.
