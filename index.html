@@ -1870,6 +1870,18 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
      </form>
     </div>
    </div>
+   <div class="settings-modal-backdrop" id="editUserModal" hidden>
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="editUserTitle">
+     <h3 id="editUserTitle">Edit User</h3>
+     <p>Update this user's username and role. Changes apply when you save.</p>
+     <form id="editUserForm" novalidate>
+      <label class="settings-field">Username<input id="editUserInput" maxlength="50" autocomplete="off" placeholder="Username"></label>
+      <label class="settings-field" style="margin-top:12px">Role<select id="editUserRole"><option value="operator">Operator</option><option value="admin">Admin</option><option value="assistant">Assistant</option></select></label>
+      <div class="settings-modal-error" id="editUserError" role="alert"></div>
+      <div class="settings-modal-actions"><button type="button" class="settings-btn secondary" id="editUserCancel">Cancel</button><button type="submit" class="settings-btn" id="editUserSave">Save Changes</button></div>
+     </form>
+    </div>
+   </div>
  </div>
 </template>
 
@@ -4335,6 +4347,28 @@ window.initSettings = async function(){
    if (!res.ok) throw new Error(data.error || 'User API request failed.');
    return data;
   }
+  const editModal = $('editUserModal'), editForm = $('editUserForm'), editInput = $('editUserInput'), editRole = $('editUserRole'), editError = $('editUserError'), editCancelBtn = $('editUserCancel'), editSaveBtn = $('editUserSave');
+   let pendingEdit = null, editSaving = false;
+   function openEditModal(u) { if (!editModal) return; pendingEdit = u; if (editInput) editInput.value = u.username || ''; if (editRole) editRole.value = ['operator', 'admin', 'assistant'].includes(u.role) ? u.role : 'assistant'; if (editError) editError.textContent = ''; editModal.hidden = false; setTimeout(() => { try { editInput && editInput.focus(); editInput && editInput.select(); } catch (e) {} }, 30); }
+   function closeEditModal() { if (editModal) editModal.hidden = true; pendingEdit = null; }
+   if (editCancelBtn) editCancelBtn.addEventListener('click', closeEditModal);
+   if (editModal) {
+     editModal.addEventListener('click', e => { if (e.target === editModal && !editSaving) closeEditModal(); });
+     editModal.addEventListener('keydown', e => { if (e.key === 'Escape' && !editSaving) closeEditModal(); });
+   }
+   if (editInput) editInput.addEventListener('input', () => { if (editError) editError.textContent = ''; });
+   if (editForm) editForm.addEventListener('submit', async e => {
+     e.preventDefault(); if (!pendingEdit || editSaving) return;
+     const username = String(editInput ? editInput.value : '').trim();
+     const cleanRole = String(editRole ? editRole.value : '').trim().toLowerCase();
+     if (!username) { if (editError) editError.textContent = 'Username is required.'; if (editInput) editInput.focus(); return; }
+     if (!['operator', 'admin', 'assistant'].includes(cleanRole)) { if (editError) editError.textContent = 'Invalid role. Use operator, admin or assistant.'; return; }
+     editSaving = true; if (editSaveBtn) editSaveBtn.disabled = true;
+     const targetId = pendingEdit.id;
+     try { await umApi('/api/users/' + targetId, 'PUT', { username, role: cleanRole }); closeEditModal(); await loadUsers(); umStatus('User updated.'); }
+     catch (err) { if (editError) editError.textContent = err.message; }
+     finally { editSaving = false; if (editSaveBtn) editSaveBtn.disabled = false; }
+   });
   function renderUsers() {
    const isOperator = currentRole === 'operator';
    form.hidden = !isOperator;
@@ -4365,12 +4399,7 @@ window.initSettings = async function(){
    try {
     if (editBtn) {
      const u = users.find(x => String(x.id) === editBtn.dataset.userEdit); if (!u) return;
-     const username = prompt('Username:', u.username); if (username === null) return;
-     const role = prompt('Role (operator / admin / assistant):', u.role); if (role === null) return;
-     const cleanRole = String(role).trim().toLowerCase();
-     if (!['operator', 'admin', 'assistant'].includes(cleanRole)) { umStatus('Invalid role. Use operator, admin or assistant.', true); return; }
-     await umApi(`/api/users/${u.id}`, 'PUT', { username: String(username).trim(), role: cleanRole });
-     umStatus('User updated.'); await loadUsers();
+     openEditModal(u); return;
     } else if (pwBtn) {
      const u = users.find(x => String(x.id) === pwBtn.dataset.userPassword); if (!u) return;
      const pw = prompt(`New password for ${u.username} (at least 10 characters):`); if (pw === null) return;
