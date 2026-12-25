@@ -4,21 +4,14 @@ export async function onRequest({request,env}){
  if(!env.DB)return json({error:"D1 binding 'DB' is missing."},500);
  if(request.method!=="POST")return json({error:"Method not allowed."},405);
  let d;try{d=await request.json()}catch{return json({error:"Invalid JSON request."},400)}
-  const id=Number(d.productId),qty=Number(d.quantity),cost=Number(d.unitCost??0),type=clean(d.movementType||"RECEIVE",20).toUpperCase(),direction=clean(d.direction||"ADD",10).toUpperCase(),ref=clean(d.reference,100),notes=clean(d.notes,500);
+ const id=Number(d.productId),qty=Number(d.quantity),cost=Number(d.unitCost??0),type=clean(d.movementType||"RECEIVE",20).toUpperCase(),direction=clean(d.direction||"ADD",10).toUpperCase(),ref=clean(d.reference,100),notes=clean(d.notes,500);
  if(!Number.isInteger(id)||id<1||!Number.isInteger(qty)||qty<1)return json({error:"Select a product and enter a whole-number quantity greater than zero."},400);
  if(!["RECEIVE","ISSUE","ADJUSTMENT"].includes(type))return json({error:"Invalid stock movement type."},400);
  if(type==="RECEIVE"&&(!Number.isFinite(cost)||cost<0))return json({error:"Enter a valid unit cost."},400);
  if(type==="ADJUSTMENT"&&!['ADD','REMOVE'].includes(direction))return json({error:"Choose whether to add or remove stock."},400);
  try{
-   const p=await env.DB.prepare("SELECT id,product_name,quantity,cost_price FROM inventory_products WHERE id=? AND active=1").bind(id).first();
-   if(!p)return json({error:"Product was not found."},404);
-   if (ref && ref.startsWith("PURCHASE:")) {
-    const prior=await env.DB.prepare("SELECT id FROM inventory_movements WHERE reference=? LIMIT 1").bind(ref).first();
-    if (prior) {
-     const current=await env.DB.prepare("SELECT id,product_code,product_name,quantity,cost_price FROM inventory_products WHERE id=?").bind(id).first();
-     return json({success:true,duplicate:true,message:"Purchase stock was already applied.",product:current},200);
-    }
-   }
+  const p=await env.DB.prepare("SELECT id,product_name,quantity,cost_price FROM inventory_products WHERE id=? AND active=1").bind(id).first();
+  if(!p)return json({error:"Product was not found."},404);
   let delta=qty,movement=type;
   if(type==="ISSUE"||(type==="ADJUSTMENT"&&direction==="REMOVE"))delta=-qty;
   if(type==="ADJUSTMENT")movement="ADJUSTMENT";
