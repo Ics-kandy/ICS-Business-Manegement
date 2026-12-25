@@ -1629,7 +1629,7 @@ body.authenticated #appMain > .customer-panel {
 </template>
 <template id="tpl-inventory">
 <style>
-.inv-page{display:grid;gap:18px;color:var(--text,#202735)}.inv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}.inv-head h1{margin:3px 0 5px;font-size:27px}.inv-head p{margin:0;color:var(--muted,#718096);font-size:13px}.inv-actions{display:flex;gap:9px;flex-wrap:wrap}.inv-btn{border:1px solid #c8d9eb;background:#fff;color:#174b7a;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.inv-btn.primary{background:#1264a3;color:white;border-color:#1264a3}.inv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.inv-stat,.inv-panel{background:var(--card,#fff);border:1px solid var(--line,#e7eaf0);border-radius:13px;padding:17px;box-shadow:0 3px 12px rgba(20,30,50,.035)}.inv-stat-top{display:flex;justify-content:space-between;align-items:center;color:#6f7785;font-size:12px}.inv-stat strong{display:block;font-size:25px;margin:9px 0 3px;color:var(--text,#202735)}.inv-stat small{color:#8992a0;font-size:11px}.inv-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e8f2fc;color:#1264a3;font-size:17px}.inv-content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:15px}.inv-panel h3{margin:0 0 14px;font-size:15px}.inv-alert{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#edf0f4);font-size:12px}.inv-alert b{color:#b47713}.inv-table-wrap{overflow:auto}.inv-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}.inv-table th,.inv-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line,#edf0f4)}.inv-table th{color:#7b8492;font-weight:700;background:var(--soft,#fafbfc)}.inv-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#e9f7ef;color:#23804c}.inv-pill.low{background:#fff2df;color:#a7670d}.inv-search{width:min(280px,100%);border:1px solid var(--line,#dfe3e9);border-radius:8px;padding:9px 11px;background:var(--card,#fff);color:var(--text,#202735)}.inv-shortcuts{display:flex;gap:9px;flex-wrap:wrap}.inv-shortcuts button{border:1px solid var(--line,#e7eaf0);border-radius:9px;padding:11px 13px;background:var(--card,#fff);color:var(--text,#202735);font-weight:650;cursor:pointer}.inv-modal{position:fixed;inset:0;background:#10182799;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.inv-modal.open{display:flex}.inv-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--text,#202735);border-radius:15px;padding:22px;box-shadow:0 20px 70px #0004}.inv-dialog h2{margin:0 0 5px;font-size:21px}.inv-dialog>p{color:var(--muted,#718096);font-size:12px;margin:0 0 18px}.inv-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.inv-form-grid label{display:grid;gap:6px;font-size:12px;font-weight:650}.inv-form-grid input,.inv-form-grid select,.inv-form-grid textarea{width:100%;box-sizing:border-box;border:1px solid var(--line,#dfe3e9);border-radius:8px;padding:10px;background:var(--card,#fff);color:var(--text,#202735);font:inherit}.inv-form-grid .wide{grid-column:1/-1}.inv-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.inv-status{font-size:12px;min-height:18px;margin:10px 0;color:var(--muted,#718096)}.inv-empty{text-align:center;color:var(--muted,#718096);padding:25px!important}.inv-table tbody tr[data-product-id]{cursor:pointer;transition:background .15s}.inv-table tbody tr[data-product-id]:hover{background:var(--soft,#fafbfc)}.inv-table tbody tr[data-product-id]:focus{outline:2px solid #1264a3;outline-offset:-2px}.inv-detail-dialog{width:min(780px,100%)}.inv-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.inv-detail-head p{margin:5px 0 0;color:var(--muted,#718096);font-size:12px}.inv-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.inv-detail-item{border:1px solid var(--line,#e7eaf0);border-radius:10px;padding:12px;min-width:0}.inv-detail-item small{display:block;color:var(--muted,#718096);font-size:10px;margin-bottom:5px}.inv-detail-item strong{display:block;font-size:13px;overflow-wrap:anywhere}.inv-detail-section{margin-top:20px}.inv-detail-section h3{font-size:14px;margin:0 0 10px}.inv-movement-table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}.inv-movement-table th,.inv-movement-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line,#edf0f4)}.inv-movement-table th{color:var(--muted,#718096);background:var(--soft,#fafbfc)}.inv-movement-wrap{overflow:auto}.inv-detail-empty{padding:15px;text-align:center;color:var(--muted,#718096);font-size:12px}.inv-page .inv-btn{border-color:#c8d9eb;background:#fff;color:#174b7a}.inv-page .inv-btn.primary{background:#1264a3;border-color:#1264a3;color:#fff}.inv-page .inv-icon{background:#e8f2fc;color:#1264a3}.inv-page .inv-stat,.inv-page .inv-panel{border-color:#dce8f4;box-shadow:0 4px 14px rgba(18,75,122,.06)}.inv-page .inv-shortcuts button:hover,.inv-page .inv-btn:hover{border-color:#1264a3;background:#eff6fd}.inv-page .inv-btn.primary:hover{background:#0b548f;color:#fff}@media(max-width:560px){.inv-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-detail-dialog{padding:15px}}
+.inv-page{display:grid;gap:18px;color:var(--text,#202735)}.inv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}.inv-head h1{margin:3px 0 5px;font-size:27px}.inv-head p{margin:0;color:var(--muted,#718096);font-size:13px}.inv-actions{display:flex;gap:9px;flex-wrap:wrap}.inv-btn{border:1px solid #c8d9eb;background:#fff;color:#174b7a;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.inv-btn.primary{background:#1264a3;color:white;border-color:#1264a3}.inv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.inv-stat,.inv-panel{background:var(--card,#fff);border:1px solid var(--line,#e7eaf0);border-radius:13px;padding:17px;box-shadow:0 3px 12px rgba(20,30,50,.035)}.inv-stat-top{display:flex;justify-content:space-between;align-items:center;color:#6f7785;font-size:12px}.inv-stat strong{display:block;font-size:25px;margin:9px 0 3px;color:var(--text,#202735)}.inv-stat small{color:#8992a0;font-size:11px}.inv-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e8f2fc;color:#1264a3;font-size:17px}.inv-content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:15px}.inv-panel h3{margin:0 0 14px;font-size:15px}.inv-alert{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#edf0f4);font-size:12px}.inv-alert b{color:#b47713}.inv-table-wrap{overflow:auto}.inv-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}.inv-table th,.inv-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line,#edf0f4)}.inv-table th{color:#7b8492;font-weight:700;background:var(--soft,#fafbfc)}.inv-pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#e9f7ef;color:#23804c}.inv-pill.low{background:#fff2df;color:#a7670d}.inv-search{width:min(280px,100%);border:1px solid var(--line,#dfe3e9);border-radius:8px;padding:9px 11px;background:var(--card,#fff);color:var(--text,#202735)}.inv-shortcuts{display:flex;gap:9px;flex-wrap:wrap}.inv-shortcuts button{border:1px solid var(--line,#e7eaf0);border-radius:9px;padding:11px 13px;background:var(--card,#fff);color:var(--text,#202735);font-weight:650;cursor:pointer}.inv-modal{position:fixed;inset:0;background:#10182799;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.inv-modal.open{display:flex}.inv-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card,#fff);color:var(--text,#202735);border-radius:15px;padding:22px;box-shadow:0 20px 70px #0004}.inv-dialog h2{margin:0 0 5px;font-size:21px}.inv-dialog>p{color:var(--muted,#718096);font-size:12px;margin:0 0 18px}.inv-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.inv-form-grid label{display:grid;gap:6px;font-size:12px;font-weight:650}.inv-form-grid input,.inv-form-grid select,.inv-form-grid textarea{width:100%;box-sizing:border-box;border:1px solid var(--line,#dfe3e9);border-radius:8px;padding:10px;background:var(--card,#fff);color:var(--text,#202735);font:inherit}.inv-form-grid .wide{grid-column:1/-1}.inv-serial-wrap{border:1px solid #dce8f5;border-radius:9px;padding:10px;background:#f8fbff}.inv-serial-wrap strong{display:block;font-size:12px;margin-bottom:8px}.inv-serial-wrap small{display:block;color:#718096;margin-top:7px}.inv-serial-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inv-serial-inputs input{min-width:0}.inv-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.inv-status{font-size:12px;min-height:18px;margin:10px 0;color:var(--muted,#718096)}.inv-empty{text-align:center;color:var(--muted,#718096);padding:25px!important}.inv-table tbody tr[data-product-id]{cursor:pointer;transition:background .15s}.inv-table tbody tr[data-product-id]:hover{background:var(--soft,#fafbfc)}.inv-table tbody tr[data-product-id]:focus{outline:2px solid #1264a3;outline-offset:-2px}.inv-detail-dialog{width:min(780px,100%)}.inv-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.inv-detail-head p{margin:5px 0 0;color:var(--muted,#718096);font-size:12px}.inv-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.inv-detail-item{border:1px solid var(--line,#e7eaf0);border-radius:10px;padding:12px;min-width:0}.inv-detail-item small{display:block;color:var(--muted,#718096);font-size:10px;margin-bottom:5px}.inv-detail-item strong{display:block;font-size:13px;overflow-wrap:anywhere}.inv-detail-section{margin-top:20px}.inv-detail-section h3{font-size:14px;margin:0 0 10px}.inv-movement-table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}.inv-movement-table th,.inv-movement-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line,#edf0f4)}.inv-movement-table th{color:var(--muted,#718096);background:var(--soft,#fafbfc)}.inv-movement-wrap{overflow:auto}.inv-detail-empty{padding:15px;text-align:center;color:var(--muted,#718096);font-size:12px}.inv-page .inv-btn{border-color:#c8d9eb;background:#fff;color:#174b7a}.inv-page .inv-btn.primary{background:#1264a3;border-color:#1264a3;color:#fff}.inv-page .inv-icon{background:#e8f2fc;color:#1264a3}.inv-page .inv-stat,.inv-page .inv-panel{border-color:#dce8f4;box-shadow:0 4px 14px rgba(18,75,122,.06)}.inv-page .inv-shortcuts button:hover,.inv-page .inv-btn:hover{border-color:#1264a3;background:#eff6fd}.inv-page .inv-btn.primary:hover{background:#0b548f;color:#fff}@media(max-width:560px){.inv-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-detail-dialog{padding:15px}}
 @media(max-width:900px){.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-content{grid-template-columns:1fr}}@media(max-width:520px){.inv-stats{gap:8px}.inv-stat{padding:12px}.inv-stat strong{font-size:21px}.inv-head h1{font-size:23px}.inv-form-grid{grid-template-columns:1fr}.inv-form-grid .wide{grid-column:auto}.inv-dialog{padding:17px}}
 </style>
 <style>.inv-tabs{display:flex;gap:8px;margin:0 0 16px}.inv-tab{border:1px solid #b9cfe8;background:#eef4fb;color:#31516f;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}.inv-tab.active{background:#1264a3;border-color:#1264a3;color:#fff}.inv-page>*{min-width:0}.inv-table-wrap{max-width:100%}@media(max-width:620px){.inv-modal{padding:8px}.inv-dialog{width:100%;max-width:620px}.inv-table{min-width:0}}@media(max-width:620px){.inv-tabs{flex-direction:column}.inv-tab{width:100%}}</style>
@@ -1647,12 +1647,12 @@ body.authenticated #appMain > .customer-panel {
  </div>
  <section class="inv-panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px"><h3 style="margin:0">Products</h3><input class="inv-search" id="invSearch" type="search" placeholder="Search name, code or category..."></div><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product</th><th>Product Code</th><th>Category</th><th>Quantity</th><th>Cost Price</th><th>Selling Price</th><th>Stock Status</th></tr></thead><tbody id="invProductRows"><tr><td colspan="7" class="inv-empty">Loading inventory…</td></tr></tbody></table></div><p class="inv-status" id="invPageStatus" role="status"></p></section>
 </div>
-<div class="inv-modal" id="invProductModal" aria-hidden="true"><div class="inv-dialog" role="dialog" aria-modal="true" aria-labelledby="invProductTitle"><h2 id="invProductTitle">Add New Product</h2><p>Register a product and its opening stock in the D1 inventory database.</p><div class="inv-tabs" role="tablist" aria-label="Inventory form tabs"><button type="button" class="inv-tab active" data-inv-tab="product" role="tab">Add Product</button><button type="button" class="inv-tab" data-inv-tab="stock" role="tab">Stock Receiving</button></div><div id="invTabProduct"><form id="invProductForm"><div class="inv-form-grid">
+<div class="inv-modal" id="invProductModal" aria-hidden="true"><div class="inv-dialog" role="dialog" aria-modal="true" aria-labelledby="invProductTitle"><h2 id="invProductTitle">Add New Product</h2><p>Register a product and its available stock quantity in the D1 inventory database.</p><div class="inv-tabs" role="tablist" aria-label="Inventory form tabs"><button type="button" class="inv-tab active" data-inv-tab="product" role="tab">Add Product</button><button type="button" class="inv-tab" data-inv-tab="stock" role="tab">Stock Receiving</button></div><div id="invTabProduct"><form id="invProductForm"><div class="inv-form-grid">
 <label class="wide">Product Name *<input name="productName" required maxlength="160" placeholder="e.g. SSD 256GB"></label>
-<label>Category *<input name="category" required maxlength="100" placeholder="e.g. Storage"></label><label>Brand<input name="brand" maxlength="100" placeholder="e.g. Kingston"></label>
-<label>Model / Variant<input name="model" maxlength="100" placeholder="Model or size"></label><label>Unit<select name="unit"><option>Unit</option><option>Piece</option><option>Pack</option><option>Meter</option><option>Box</option><option>Set</option></select></label>
-<label>Cost Price (LKR)<input name="costPrice" type="number" min="0" step="0.01" value="0" required></label><label>Selling Price (LKR)<input name="sellingPrice" type="number" min="0" step="0.01" value="0" required></label>
-<label>Opening Stock<input name="openingStock" type="number" min="0" step="1" value="0" required></label><label>Low Stock Alert Level<input name="reorderLevel" type="number" min="0" step="1" value="0" required></label>
+<label>Category *<select name="category" required><option value="">Select category</option><option>Storage</option><option>Memory</option><option>Laptop Chargers</option><option>Laptop P.Code</option><option>PC P.Code</option><option>Speakers</option><option>Other</option></select></label><label>Brand<input name="brand" maxlength="100" placeholder="e.g. Kingston"></label>
+<label>Model<input name="model" maxlength="100" placeholder="Model or size"></label><label>Unit<select name="unit"><option>Unit</option><option>Piece</option><option>Pack</option><option>Meter</option><option>Box</option><option>Set</option></select></label>
+<label>Selling Price (LKR)<input name="sellingPrice" type="number" min="0" step="0.01" value="0" required></label>
+<label>Available Stock Quantity<input name="availableStockQuantity" type="number" min="0" step="1" value="0" required></label><div class="wide inv-serial-wrap" id="invSerialFields" hidden><strong>Optional Serial Numbers</strong><div id="invSerialInputs"></div><small>Enter serial numbers only for units that use them. Blank fields are allowed.</small></div><label>Low Stock Alert Level<input name="reorderLevel" type="number" min="0" step="1" value="0" required></label>
 </div><p class="inv-status" id="invProductStatus" role="status"></p><div class="inv-modal-actions"><button class="inv-btn" type="button" data-inv-close="product">Cancel</button><button class="inv-btn primary" type="submit">Save Product</button></div></form></div><div id="invTabStock" hidden><form id="invStockForm"><div class="inv-form-grid">
 <label class="wide">Select Product *<select name="productId" id="invStockProduct" required><option value="">Select a product</option></select></label><label>Product Category<input id="invStockCategory" readonly placeholder="Select a product"></label><label>Supplier<input name="supplier" maxlength="100" placeholder="Optional supplier"></label>
 <label>Received Quantity *<input name="quantity" type="number" min="1" step="1" required></label><label>Unit Cost (LKR) *<input name="unitCost" type="number" min="0" step="0.01" required></label>
@@ -1842,7 +1842,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   <section id="purchaseDashboardPanel" class="purchase-panel">
     <div class="purchase-panel-head"><div><h2>Recent Purchases</h2><p>Latest purchase records</p></div><button class="purchase-btn secondary" id="purchaseViewAll">View All Purchases →</button></div>
     <div class="purchase-table-wrap"><table class="purchase-table"><thead><tr><th>#</th><th>Purchase No.</th><th>Invoice No.</th><th>Supplier</th><th>Date</th><th>Total (Rs.)</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="purchaseRecentRows"></tbody></table></div>
-    <p class="purchase-note">UI demonstration mode: purchase records are saved in this browser only. API / D1 and inventory stock updates are not connected yet.</p>
+    <p class="purchase-note">Purchase records remain in the existing browser purchase history, and newly saved purchase items update matching D1 inventory stock records once confirmed.</p>
   </section>
   <section id="purchaseFormPanel" class="purchase-panel purchase-hidden">
     <div class="purchase-panel-head"><div><h2 id="purchaseFormTitle">New Purchase</h2><p>Enter supplier, invoice and purchased items.</p></div><span class="purchase-pill">Draft Entry</span></div>
@@ -1857,7 +1857,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
       <div class="purchase-items-layout">
         <div>
           <div class="purchase-panel-head"><div><h2>Product / Item Details</h2><p>Add each item included in the supplier invoice.</p></div></div>
-          <div class="purchase-item-inputs" style="font-size:11px;font-weight:800;color:#365875"><span>Product / Item *</span><span>Qty *</span><span>Unit Cost (Rs.)</span><span></span></div>
+          <div class="purchase-item-inputs" style="font-size:11px;font-weight:800;color:#365875"><span>Inventory Product *</span><span>Qty *</span><span>Unit Cost (Rs.)</span><span></span></div>
           <div id="purchaseItemRows"></div>
           <button type="button" class="purchase-btn secondary" id="purchaseAddItem">＋ Add Item</button>
         </div>
@@ -1923,12 +1923,14 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   const productModal=$('invProductModal'), stockModal=productModal, detailModal=$('invDetailModal'), movementModal=$('invMovementModal');
   if(!productModal || productModal.dataset.bound==='1') return;
   productModal.dataset.bound='1';
-  let products=[];
-  let editingProductId=null;
-  const money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   let products=[];
+   let editingProductId=null;
+   const money=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2});
+   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   const renderSerialInputs=(count,values=[])=>{const wrap=$('invSerialFields'),host=$('invSerialInputs');if(!wrap||!host)return;const n=Math.max(0,Math.min(500,Number(count)||0));wrap.hidden=n===0;host.className='inv-serial-inputs';host.innerHTML=Array.from({length:n},(_,i)=>`<input name="serialNumbers" maxlength="120" placeholder="S/N ${i+1} (optional)" value="${esc(values[i]||'')}">`).join('');};
   const open=m=>{m.classList.add('open');m.setAttribute('aria-hidden','false');};
-  const close=m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true');};
+   const close=m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true');};
+   $('invProductForm')?.elements.availableStockQuantity?.addEventListener('input', e=>renderSerialInputs(e.target.value));
   function switchTab(tab){
     const isStock = tab==='stock';
     document.querySelectorAll('[data-inv-tab]').forEach(b=>b.classList.toggle('active', b.dataset.invTab===tab));
@@ -1939,7 +1941,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
     if(title && !editingProductId) title.textContent = isStock ? 'Stock Receiving' : 'Add New Product';
   }
   function openManagement(tab){
-    if(tab!=='stock'){ editingProductId=null; const pf=$('invProductForm'); if(pf){ pf.reset(); pf.elements.openingStock.disabled=false; } status('invProductStatus',''); }
+    if(tab!=='stock'){ editingProductId=null; const pf=$('invProductForm'); if(pf){ pf.reset(); pf.elements.availableStockQuantity.disabled=false; renderSerialInputs(0); } status('invProductStatus',''); }
     else { status('invStockStatus',''); }
     render();
     switchTab(tab||'product');
@@ -1971,7 +1973,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
     $('invDetailSubtitle').textContent=(p.product_code||'')+' · '+(p.category||'');
     const fields=[
      ['Product Code',p.product_code||'—'],['Category',p.category||'—'],['Brand',p.brand||'—'],
-     ['Model / Variant',p.model||'—'],['Unit',p.unit||'—'],['Available Quantity',Number(p.quantity||0)+' '+(p.unit||'')],
+      ['Model',p.model||'—'],['Unit',p.unit||'—'],['Available Quantity',Number(p.quantity||0)+' '+(p.unit||'')],
      ['Cost Price',money(p.cost_price)],['Selling Price',money(p.selling_price)],['Stock Status',state],
      ['Low Stock Alert Level',Number(p.reorder_level||0)+' '+(p.unit||'')],['Created Date',p.created_at||'—'],['Last Updated',p.updated_at||'—']
     ];
@@ -1980,7 +1982,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
      (movements.length?movements.map(m=>'<tr><td>'+esc(m.created_at||'—')+'</td><td>'+esc(m.movement_type||'—')+'</td><td>'+esc((Number(m.quantity_change)>0?'+':'')+m.quantity_change)+'</td><td>'+money(m.unit_cost)+'</td><td>'+esc([m.reference,m.notes].filter(Boolean).join(' · ')||'—')+'</td></tr>').join(''):'<tr><td colspan="5" class="inv-detail-empty">No stock movements recorded.</td></tr>')+
      '</tbody></table></div></div>';
     $('invDetailReceive').onclick=()=>{close(detailModal);openManagement('stock');$('invStockProduct').value=String(p.id);$('invStockProduct').dispatchEvent(new Event('change',{bubbles:true}));status('invStockStatus','');};
-    $('invDetailEdit').onclick=()=>{close(detailModal);editingProductId=String(p.id);const form=$('invProductForm');for(const [key,val] of Object.entries({productName:p.product_name,category:p.category,brand:p.brand||'',model:p.model||'',unit:p.unit||'Unit',costPrice:p.cost_price,sellingPrice:p.selling_price,openingStock:p.quantity,reorderLevel:p.reorder_level}))if(form.elements[key])form.elements[key].value=val;$('invProductTitle').textContent='Edit Product';form.elements.openingStock.disabled=true;switchTab('product');open(productModal);};
+    $('invDetailEdit').onclick=()=>{close(detailModal);editingProductId=String(p.id);const form=$('invProductForm');for(const [key,val] of Object.entries({productName:p.product_name,category:p.category,brand:p.brand||'',model:p.model||'',unit:p.unit||'Unit',costPrice:p.cost_price,sellingPrice:p.selling_price,availableStockQuantity:p.quantity,reorderLevel:p.reorder_level}))if(form.elements[key])form.elements[key].value=val;$('invProductTitle').textContent='Edit Product';form.elements.availableStockQuantity.disabled=true;renderSerialInputs(p.quantity,p.serial_numbers||[]);switchTab('product');open(productModal);};
     $('invDetailIssue').onclick=()=>openMovement('ISSUE',p.id);$('invDetailAdjust').onclick=()=>openMovement('ADJUSTMENT',p.id);
    }catch(e){
     $('invDetailBody').innerHTML='<p class="inv-status">Could not load product details.</p>';
@@ -2002,7 +2004,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   $('invProductRows').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const row=e.target.closest('tr[data-product-id]');if(row){e.preventDefault();showProductDetails(row.dataset.productId);}}});
   document.querySelectorAll('[data-inv-close="detail"]').forEach(b=>b.addEventListener('click',()=>close(detailModal)));
   detailModal.addEventListener('click',e=>{if(e.target===detailModal)close(detailModal);});
-  $('invProductForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type="submit"]');if(btn.disabled)return;btn.disabled=true;status('invProductStatus','Saving product to D1…');const f=new FormData(form);const body=Object.fromEntries(f.entries());for(const k of ['costPrice','sellingPrice','openingStock','reorderLevel'])body[k]=Number(body[k]||0);try{const r=await fetch(editingProductId?('/api/inventory/products/'+encodeURIComponent(editingProductId)):'/api/inventory/products',{method:editingProductId?'PUT':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save product.');form.reset();form.elements.openingStock.disabled=false;editingProductId=null;close(productModal);await load();status('invPageStatus',d.message+' Product code: '+d.product.product_code);}catch(err){status('invProductStatus',err.message);}finally{btn.disabled=false;}});
+  $('invProductForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type="submit"]');if(btn.disabled)return;btn.disabled=true;status('invProductStatus','Saving product to D1…');const f=new FormData(form);const body=Object.fromEntries(f.entries());body.openingStock=Number(body.availableStockQuantity||0);delete body.availableStockQuantity;body.costPrice=editingProductId?undefined:0;for(const k of ['sellingPrice','openingStock','reorderLevel'])body[k]=Number(body[k]||0);if(editingProductId)delete body.costPrice;body.serialNumbers=[...form.querySelectorAll('input[name=\"serialNumbers\"]')].map(x=>x.value.trim()).filter(Boolean);try{const r=await fetch(editingProductId?('/api/inventory/products/'+encodeURIComponent(editingProductId)):'/api/inventory/products',{method:editingProductId?'PUT':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save product.');form.reset();form.elements.availableStockQuantity.disabled=false;editingProductId=null;close(productModal);await load();status('invPageStatus',d.message+' Product code: '+d.product.product_code);}catch(err){status('invProductStatus',err.message);}finally{btn.disabled=false;}});
   $('invStockForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type="submit"]');if(btn.disabled)return;btn.disabled=true;status('invStockStatus','Saving stock receiving to D1…');const f=new FormData(form);const body=Object.fromEntries(f.entries());for(const k of ['quantity','unitCost'])body[k]=Number(body[k]||0);body.productId=/^\d+$/.test(String(body.productId||''))?Number(body.productId):body.productId;if(body.supplier){body.reference=[body.supplier,body.reference].filter(Boolean).join(' / ');delete body.supplier;}try{const r=await fetch('/api/inventory/stock',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not receive stock.');form.reset();close(stockModal);await load();status('invPageStatus',d.message+' '+d.product.product_name+' — new quantity: '+d.product.quantity);}catch(err){status('invStockStatus',err.message);}finally{btn.disabled=false;}});
   $('invMovementForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector('[type=submit]');btn.disabled=true;status('invMovementStatus','Saving movement…');const body=Object.fromEntries(new FormData(form).entries());body.productId=/^\d+$/.test(String(body.productId||''))?Number(body.productId):body.productId;body.quantity=Number(body.quantity);try{const r=await fetch('/api/inventory/stock',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save movement.');form.reset();close(movementModal);await load();status('invPageStatus',d.message);}catch(err){status('invMovementStatus',err.message);}finally{btn.disabled=false;}});
   load();
@@ -2419,7 +2421,6 @@ window.loadINETBusinessProfile(true);
   let selectedInvoiceDocId = '';
   let selectedQuotationDocId = '';
   let devicePageId = '';
-   let pendingRowClick = null;
   const deviceSummary = d => [d.brand,d.device_type,d.model,d.serial_number ? `S/N: ${d.serial_number}` : ''].filter(Boolean).join(' · ');
   const deviceNoteText = dev => { try { const n = JSON.parse(customer.service_notes || '{}'); const dn = n && n.deviceNotes && n.deviceNotes[String(dev.id)]; if (typeof dn === 'string' && dn.trim()) return dn; } catch {} return String(customer.service_description || '').trim(); };
   const render = () => {
@@ -2439,8 +2440,32 @@ window.loadINETBusinessProfile(true);
     const cardHtml = forDevicePage ? '' : `<div class="selected-device-card"><div class="selected-device-icon">▱</div><div><h4>${esc([selected.brand,selected.model].filter(Boolean).join(' ') || selected.device_type || 'Customer Device')}</h4><p>${esc(selected.device_type||'Device')}　|　${esc(selected.serial_number ? `S/N: ${selected.serial_number}` : 'Serial number not provided')}</p></div><span class="device-status-pill">Registered</span></div>`;
     const deleteRowHtml = forDevicePage ? '' : `<div class="job-delete-row"><button type="button" class="job-action-btn job-delete-customer" id="deleteCustomerBtn"><span class="job-btn-icon">🗑</span>Delete Customer</button></div>`;
     return `${cardHtml}<h4 class="job-action-title">⚒　Job Actions (For This Device)</h4><div class="job-actions-panel${forDevicePage ? ' device-actions-row' : ''}"><div class="job-action-group"><h5>Job</h5><button type="button" class="job-action-btn job-quote"><span class="job-btn-icon">▤</span>＋ Add Quotation</button><button type="button" class="job-action-btn job-invoice"><span class="job-btn-icon">▧</span>＋ Add Invoice</button><button type="button" class="job-action-btn job-edit"><span class="job-btn-icon">✎</span>Edit This Job</button><button type="button" class="job-action-btn job-receipt"><span class="job-btn-icon">▣</span>Print Collection Receipt</button></div><div class="job-action-group"><h5>Collection Receipt</h5><button type="button" class="job-action-btn job-share"><span class="job-btn-icon">💬</span>Share Collection Receipt via WhatsApp</button><button type="button" class="job-action-btn job-copy"><span class="job-btn-icon">📋</span>Copy Collection Receipt PDF Link</button><button type="button" class="job-action-btn job-view"><span class="job-btn-icon">👁</span>View Collection Receipt PDF</button></div>${docGroup('Quotation', 'quotation', quotationDocs, 'quotationDocSelect', selectedQuotationDocId)}${docGroup('Invoice', 'invoice', invoiceDocs, 'invoiceDocSelect', selectedInvoiceDocId)}</div>${deleteRowHtml}`;
-  };
-    const selectedCard = selected ? `${jobActionsPanel(selected)}<button type="button" id="openSelectedDevice" class="open-selected-device">Open Device</button>` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
+   };
+      const bindSelectedActions = selectedDevice => {
+        host.querySelector('.job-quote')?.addEventListener('click',()=>openDocument('quotations',selectedDevice));
+        host.querySelector('.job-invoice')?.addEventListener('click',()=>openDocument('invoices',selectedDevice));
+        host.querySelector('.job-edit')?.addEventListener('click',()=>editDevice(selectedDevice));
+        host.querySelector('.job-receipt')?.addEventListener('click',()=>printDeviceReceipt(selectedDevice));
+        host.querySelector('.job-share')?.addEventListener('click',()=>shareDeviceReceipt(selectedDevice,'whatsapp'));
+        host.querySelector('.job-copy')?.addEventListener('click',()=>shareDeviceReceipt(selectedDevice,'copy'));
+        host.querySelector('.job-view')?.addEventListener('click',()=>shareDeviceReceipt(selectedDevice,'view'));
+      };
+     const selectedWorkspaceHtml = selectedDevice => selectedDevice
+       ? '<div class="customer-panel-title"><h3><span class="title-icon">▱</span>Selected Device</h3></div>' + jobActionsPanel(selectedDevice) + '<button type="button" id="openSelectedDevice" class="open-selected-device">Open Device</button>'
+       : '<div class="customer-panel-title"><h3><span class="title-icon">▱</span>Selected Device</h3></div><div class="customer-device-empty">Select a device to view its job actions.</div>';
+     const updateSelectedWorkspace = selectedDevice => {
+       const aside = host.querySelector('.selected-device-panel');
+       if (!aside) return;
+       aside.innerHTML = selectedWorkspaceHtml(selectedDevice);
+       bindSelectedActions(selectedDevice);
+       host.querySelector('#openSelectedDevice')?.addEventListener('click', e => {
+         e.preventDefault(); e.stopPropagation();
+         if (!selectedDeviceId) return;
+         devicePageId = selectedDeviceId;
+         render(); window.scrollTo({top:0});
+       });
+     };
+     const selectedCard = selected ? `${jobActionsPanel(selected)}<button type="button" id="openSelectedDevice" class="open-selected-device">Open Device</button>` : '<div class="customer-device-empty">Select a device to view its job actions.</div>';
     const customerSummaryHtml = `<section class="customer-summary-card"><div class="customer-summary-avatar">♟</div><div class="customer-summary-main"><span class="customer-code-pill">${esc(customer.customer_code||`#${customer.id}`)}</span><h2>${esc(customer.customer_name||'—')}</h2><span class="customer-status-pill">Active</span></div><div class="customer-summary-contact"><div><span>☎</span>${esc(customer.contact_number||'—')}</div><div><span>▤</span>NIC: ${esc(customer.nic||'N/A')}</div></div></section>`;
     const isDevicePage = !!(devicePageId && selected && String(selected.id) === devicePageId);
     if (isDevicePage) {
@@ -2459,22 +2484,19 @@ window.loadINETBusinessProfile(true);
     }
     host.querySelectorAll('[data-device-row]').forEach(row => {
       const isInteractive = e => !!e.target.closest('button,a,input,select,textarea,[role="button"],.device-delete-btn');
-      const openRow = e => {
-        if (isInteractive(e)) return;
-        if (pendingRowClick) { clearTimeout(pendingRowClick.timer); pendingRowClick = null; }
-        selectedDeviceId = String(row.dataset.deviceRow); devicePageId = selectedDeviceId; render(); window.scrollTo({top:0});
-      };
-      const selectRow = e => {
+      row.addEventListener('click', e => {
         if (isInteractive(e)) return;
         const id = String(row.dataset.deviceRow);
-        if (pendingRowClick && pendingRowClick.id === id) { clearTimeout(pendingRowClick.timer); pendingRowClick = null; selectedDeviceId = id; devicePageId = id; render(); window.scrollTo({top:0}); return; }
-        if (pendingRowClick) { clearTimeout(pendingRowClick.timer); pendingRowClick = null; }
         selectedDeviceId = id; devicePageId = '';
-        render();
-        pendingRowClick = { id, timer: setTimeout(() => { pendingRowClick = null; }, 320) };
-      };
-      row.addEventListener('click', selectRow);
-      row.addEventListener('dblclick', openRow);
+        host.querySelectorAll('[data-device-row]').forEach(other => other.classList.toggle('selected', other === row));
+        updateSelectedWorkspace(devices.find(d => String(d.id) === id) || null);
+      });
+      row.addEventListener('dblclick', e => {
+        if (isInteractive(e)) return;
+        const id = String(row.dataset.deviceRow);
+        selectedDeviceId = id; devicePageId = id;
+        render(); window.scrollTo({top:0});
+      });
     });
     host.querySelector('#openSelectedDevice')?.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
@@ -4062,8 +4084,10 @@ window.initPurchases = function () {
   let records = [];
   let activeId = null;
   let items = [];
+  let inventoryProducts = [];
   try { records = JSON.parse(localStorage.getItem(storageKey)||"[]"); if(!Array.isArray(records))records=[]; } catch { records=[]; }
   const saveStore = () => localStorage.setItem(storageKey,JSON.stringify(records));
+  const loadInventoryProducts = async () => { try { const r=await fetch('/api/inventory',{credentials:'same-origin',cache:'no-store'}); const d=await r.json(); if(r.ok) inventoryProducts=d.products||[]; } catch {} };
   const totalOf = p => Math.max(0,p.items.reduce((s,x)=>s+x.qty*x.cost,0)-(Number(p.discount)||0));
   const toast = msg => { const t=$("purchaseToast");t.textContent=msg;t.classList.remove("purchase-hidden");clearTimeout(window.__inetPurchaseToast);window.__inetPurchaseToast=setTimeout(()=>t.classList.add("purchase-hidden"),2600); };
   const showTab = tab => {
@@ -4102,9 +4126,9 @@ window.initPurchases = function () {
     const filtered=records.filter(p=>(!q||[p.purchaseNo,p.invoice,p.supplier].some(v=>String(v).toLowerCase().includes(q)))&&(!from||p.date>=from)&&(!to||p.date<=to)&&(!status||p.status===status)).sort((a,b)=>b.date.localeCompare(a.date));
     renderRows("purchaseHistoryRows",filtered,true);
   };
-  const addItemRow = (item={name:"",qty:1,cost:0}) => {items.push({...item});renderItems();};
+  const addItemRow = (item={name:"",qty:1,cost:0,productId:""}) => {items.push({...item});renderItems();};
   const renderItems = () => {
-    $("purchaseItemRows").innerHTML=items.map((x,i)=>`<div class="purchase-item-inputs" data-item-index="${i}"><input aria-label="Product name" data-item-name="${i}" value="${esc(x.name)}" placeholder="Product / Item" required><input aria-label="Quantity" data-item-qty="${i}" type="number" min="1" step="1" value="${x.qty}" required><input aria-label="Unit cost" data-item-cost="${i}" type="number" min="0" step="0.01" value="${x.cost}" required><button type="button" class="remove-item" data-item-remove="${i}" aria-label="Remove item">×</button></div>`).join("");
+    $("purchaseItemRows").innerHTML=items.map((x,i)=>{const opts=inventoryProducts.map(p=>`<option value="${esc(p.id)}"${String(x.productId||"")===String(p.id)?" selected":""}>${esc(p.product_code||"")} — ${esc(p.product_name)} (Qty: ${Number(p.quantity||0)})</option>`).join("");return `<div class="purchase-item-inputs" data-item-index="${i}"><select aria-label="Inventory product" data-item-product="${i}" required><option value="">Select inventory product</option>${opts}</select><input aria-label="Quantity" data-item-qty="${i}" type="number" min="1" step="1" value="${x.qty}" required><input aria-label="Unit cost" data-item-cost="${i}" type="number" min="0" step="0.01" value="${x.cost}" required><button type="button" class="remove-item" data-item-remove="${i}" aria-label="Remove item">×</button></div>`}).join("");
     calc();
   };
   const calc = () => {
@@ -4126,21 +4150,19 @@ window.initPurchases = function () {
   $("purchaseAddItem").addEventListener("click",()=>addItemRow());
   $("purchaseDiscount").addEventListener("input",calc);$("purchasePaidAmount").addEventListener("input",calc);
   $("purchaseItemRows").addEventListener("input",e=>{
-    const t=e.target;
-    for(const [attr,key] of [["itemName","name"],["itemQty","qty"],["itemCost","cost"]]){const m=t.getAttribute("data-item-"+key);if(m!==null){const i=Number(m);if(attr==="itemName")items[i].name=t.value;if(attr==="itemQty")items[i].qty=Math.max(0,Number(t.value)||0);if(attr==="itemCost")items[i].cost=Math.max(0,Number(t.value)||0);calc();break;}}
+    const t=e.target, i=Number(t.getAttribute("data-item-qty")??t.getAttribute("data-item-cost"));
+    if(t.hasAttribute("data-item-qty"))items[i].qty=Math.max(0,Number(t.value)||0);
+    if(t.hasAttribute("data-item-cost"))items[i].cost=Math.max(0,Number(t.value)||0); calc();
   });
+  $("purchaseItemRows").addEventListener("change",e=>{const t=e.target;if(!t.hasAttribute("data-item-product"))return;const i=Number(t.getAttribute("data-item-product"));const product=inventoryProducts.find(p=>String(p.id)===String(t.value));items[i].productId=t.value;items[i].name=product?.product_name||"";if(product&&!items[i].cost)items[i].cost=Number(product.cost_price||0);calc();});
   $("purchaseItemRows").addEventListener("click",e=>{const b=e.target.closest("[data-item-remove]");if(!b)return;if(items.length===1){items=[{name:"",qty:1,cost:0}];}else items.splice(Number(b.dataset.itemRemove),1);renderItems();});
-  $("purchaseForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    const supplier=$("purchaseSupplier").value.trim(),invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>({name:String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)})).filter(x=>x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
-    if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Please complete supplier, invoice, date and at least one valid item.";return;}
-    const discount=Math.max(0,Number($("purchaseDiscount").value)||0),grand=Math.max(0,validItems.reduce((s,x)=>s+x.qty*x.cost,0)-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);
-    if(paid>grand){$("purchaseFormMessage").textContent="Paid amount cannot exceed the total amount.";return;}
-    const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value;
-    const existing=records.find(x=>x.id===editId);
-    const p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now()};
-    if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);
-    saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated.":"Purchase saved in this browser.");
+  $("purchaseForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const supplier=$("purchaseSupplier").value.trim(),invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));return {productId:String(x.productId||""),name:product?.product_name||String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)}}).filter(x=>/^\d+$/.test(x.productId)&&x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
+    if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Select an inventory product and complete supplier, invoice, date and quantity.";return;}
+    const discount=Math.max(0,Number($("purchaseDiscount").value)||0),grand=Math.max(0,validItems.reduce((s,x)=>s+x.qty*x.cost,0)-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);if(paid>grand){$("purchaseFormMessage").textContent="Paid amount cannot exceed the total amount.";return;}
+    const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value,existing=records.find(x=>x.id===editId),p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now(),inventorySynced:!!existing};
+    if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated.":"Purchase saved. Updating inventory…");
+    if(!existing){try{const grouped=new Map();for(const x of validItems){const key=String(x.productId);const cur=grouped.get(key)||{qty:0,cost:x.cost};cur.qty+=x.qty;cur.cost=x.cost;grouped.set(key,cur);}for(const [productId,x] of grouped){const r=await fetch('/api/inventory/stock',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:Number(productId),quantity:x.qty,unitCost:x.cost,movementType:'RECEIVE',reference:'PURCHASE:'+p.id+':'+productId,notes:'Purchase '+p.purchaseNo+' · '+supplier})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Inventory update failed.');}p.inventorySynced=true;records=records.map(x=>x.id===p.id?p:x);saveStore();toast("Purchase saved and inventory stock updated.");}catch(err){$("purchaseFormMessage").textContent="Purchase saved, but inventory update needs retry: "+err.message;toast("Purchase saved; inventory update failed.");}}
   });
   document.addEventListener("click",e=>{
     const view=e.target.closest("[data-p-view]"),edit=e.target.closest("[data-p-edit]");
@@ -4162,7 +4184,7 @@ window.initPurchases = function () {
     w.document.close();
   });
   $("purchaseDate").value=new Date().toISOString().slice(0,10);
-  renderDashboard();resetForm();showTab("dashboard");
+  loadInventoryProducts().then(()=>{renderDashboard();resetForm();showTab("dashboard");});
 };
 
 window.initPaymentsIncome=function(){
