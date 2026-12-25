@@ -36,6 +36,8 @@ export async function onRequest({ request, env }) {
     await env.DB.prepare("UPDATE auth_users SET password_salt = ?, password_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
       .bind(salt, hash, user.id).run();
     await env.DB.prepare("DELETE FROM auth_recovery_attempts WHERE user_id = ?").bind(user.id).run();
+    // Invalidate every session issued before this password change.
+    try { await env.DB.prepare("UPDATE auth_users SET sessions_valid_after = CAST(strftime('%s','now') AS INTEGER) WHERE id = ?").bind(user.id).run(); } catch {}
     return json({ success: true, message: "Password changed successfully. You can now return to Login." });
   } catch (error) {
     return json({ error: "Password reset failed. Check that the auth migration has been applied.", detail: error.message }, 500);

@@ -74,7 +74,23 @@ export async function onRequest(context) {
           matchedFields: matched
         }, 409);
       }
-      const accessories = Array.isArray(data.accessories) ? data.accessories.map(x => String(x).slice(0, 100)).slice(0, 50) : [];
+      let accessoryInput = data.accessories;
+      if (!Array.isArray(accessoryInput)) {
+        try {
+          const notes = JSON.parse(String(data.otherServiceNotes || "{}"));
+          accessoryInput = notes?.type === "repair_device" ? notes.accessories : [];
+        } catch { accessoryInput = []; }
+      }
+      const seenAccessories = new Set();
+      const accessories = (Array.isArray(accessoryInput) ? accessoryInput : [])
+        .map(x => String(x ?? "").trim().slice(0, 100))
+        .filter(x => {
+          const key = x.toLocaleLowerCase();
+          if (!key || seenAccessories.has(key)) return false;
+          seenAccessories.add(key);
+          return true;
+        })
+        .slice(0, 50);
       const result = await env.DB.prepare(`INSERT INTO customers (
         customer_name, contact_number, second_phone, nic, business_type, subcategory,
         product_type, brand, model, serial_number, service_location, service_date,
