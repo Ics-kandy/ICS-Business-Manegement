@@ -1774,6 +1774,7 @@ body.authenticated #appMain > .customer-panel {
 .settings-modal .settings-warning{background:#EAF5F8;border:1px solid #bcd9e5;border-radius:10px;padding:10px 12px;color:#33566b;font-size:13px;margin-bottom:14px}
 .settings-modal-error{color:#b42332;font-size:12.5px;font-weight:600;min-height:18px;margin-top:8px}
 .settings-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.settings-pw-row{display:flex;gap:8px}.settings-pw-row input{flex:1;width:auto;min-width:0}.settings-pw-toggle{border:1.5px solid #c9dde8;background:#EAF5F8;color:#087E9B;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}.settings-pw-toggle:hover{background:#dceef3}
 @media(max-width:760px){.settings-card{padding:18px}.settings-modal{padding:20px}.settings-modal-actions .settings-btn{flex:1}}
 
 /* Theme accents apply consistently across the shared application shell and module controls. */
@@ -1879,6 +1880,19 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
       <label class="settings-field" style="margin-top:12px">Role<select id="editUserRole"><option value="operator">Operator</option><option value="admin">Admin</option><option value="assistant">Assistant</option></select></label>
       <div class="settings-modal-error" id="editUserError" role="alert"></div>
       <div class="settings-modal-actions"><button type="button" class="settings-btn secondary" id="editUserCancel">Cancel</button><button type="submit" class="settings-btn" id="editUserSave">Save Changes</button></div>
+     </form>
+    </div>
+   </div>
+   <div class="settings-modal-backdrop" id="changePwModal" hidden>
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="changePwTitle">
+     <h3 id="changePwTitle">Change Password</h3>
+     <p>Set a new password for this user. It must be at least 10 characters long.</p>
+     <div class="settings-warning">User: <b id="changePwName"></b></div>
+     <form id="changePwForm" novalidate>
+      <label class="settings-field">New Password<span class="settings-pw-row"><input id="changePwInput" type="password" maxlength="200" autocomplete="new-password" placeholder="New password"><button type="button" class="settings-pw-toggle" data-pw-toggle="changePwInput" aria-label="Show new password" aria-pressed="false">Show</button></span></label>
+      <label class="settings-field" style="margin-top:12px">Confirm New Password<span class="settings-pw-row"><input id="changePwConfirmInput" type="password" maxlength="200" autocomplete="new-password" placeholder="Confirm new password"><button type="button" class="settings-pw-toggle" data-pw-toggle="changePwConfirmInput" aria-label="Show confirm password" aria-pressed="false">Show</button></span></label>
+      <div class="settings-modal-error" id="changePwError" role="alert"></div>
+      <div class="settings-modal-actions"><button type="button" class="settings-btn secondary" id="changePwCancel">Cancel</button><button type="submit" class="settings-btn" id="changePwSave">Update Password</button></div>
      </form>
     </div>
    </div>
@@ -4369,6 +4383,41 @@ window.initSettings = async function(){
      catch (err) { if (editError) editError.textContent = err.message; }
      finally { editSaving = false; if (editSaveBtn) editSaveBtn.disabled = false; }
    });
+  const pwModal = $('changePwModal'), pwForm = $('changePwForm'), pwInput = $('changePwInput'), pwConfirmInput = $('changePwConfirmInput'), pwError = $('changePwError'), pwNameEl = $('changePwName'), pwCancelBtn = $('changePwCancel'), pwSaveBtn = $('changePwSave');
+   let pendingPwUser = null, pwSaving = false;
+   function resetPwVisibility() { [pwInput, pwConfirmInput].forEach(inp => { if (inp) inp.type = 'password'; }); document.querySelectorAll('[data-pw-toggle]').forEach(btn => { btn.textContent = 'Show'; btn.setAttribute('aria-pressed', 'false'); }); }
+   function openChangePwModal(u) { if (!pwModal) return; pendingPwUser = u; if (pwNameEl) pwNameEl.textContent = u.username; if (pwInput) pwInput.value = ''; if (pwConfirmInput) pwConfirmInput.value = ''; if (pwError) pwError.textContent = ''; resetPwVisibility(); pwModal.hidden = false; setTimeout(() => { try { pwInput && pwInput.focus(); } catch (e) {} }, 30); }
+   function closeChangePwModal() { if (pwSaving) return; if (pwModal) pwModal.hidden = true; pendingPwUser = null; }
+   if (pwCancelBtn) pwCancelBtn.addEventListener('click', closeChangePwModal);
+   if (pwModal) {
+     pwModal.addEventListener('click', e => { if (e.target === pwModal) closeChangePwModal(); });
+     pwModal.addEventListener('keydown', e => { if (e.key === 'Escape') closeChangePwModal(); });
+     pwModal.querySelectorAll('[data-pw-toggle]').forEach(btn => btn.addEventListener('click', () => {
+       const target = document.getElementById(btn.dataset.pwToggle); if (!target) return;
+       const show = target.type === 'password';
+       target.type = show ? 'text' : 'password';
+       btn.textContent = show ? 'Hide' : 'Show';
+       btn.setAttribute('aria-pressed', String(show));
+       btn.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
+       target.focus();
+     }));
+   }
+   if (pwInput) pwInput.addEventListener('input', () => { if (pwError) pwError.textContent = ''; });
+   if (pwConfirmInput) pwConfirmInput.addEventListener('input', () => { if (pwError) pwError.textContent = ''; });
+   if (pwForm) pwForm.addEventListener('submit', async e => {
+     e.preventDefault(); if (!pendingPwUser || pwSaving) return;
+     const pw = String(pwInput ? pwInput.value : '');
+     const confirmPw = String(pwConfirmInput ? pwConfirmInput.value : '');
+     if (!pw) { if (pwError) pwError.textContent = 'Please enter a new password.'; if (pwInput) pwInput.focus(); return; }
+     if (pw.length < 10) { if (pwError) pwError.textContent = 'Password must be at least 10 characters.'; if (pwInput) pwInput.focus(); return; }
+     if (!confirmPw) { if (pwError) pwError.textContent = 'Please confirm the new password.'; if (pwConfirmInput) pwConfirmInput.focus(); return; }
+     if (pw !== confirmPw) { if (pwError) pwError.textContent = 'Passwords do not match. Please try again.'; if (pwConfirmInput) pwConfirmInput.focus(); return; }
+     pwSaving = true; if (pwSaveBtn) pwSaveBtn.disabled = true; if (pwCancelBtn) pwCancelBtn.disabled = true;
+     const target = pendingPwUser;
+     try { await umApi('/api/users/' + target.id + '/password', 'POST', { newPassword: pw }); const name = target.username; pwSaving = false; if (pwModal) pwModal.hidden = true; pendingPwUser = null; umStatus('Password changed for ' + name + '.'); }
+     catch (err) { if (pwError) pwError.textContent = err.message; }
+     finally { pwSaving = false; if (pwSaveBtn) pwSaveBtn.disabled = false; if (pwCancelBtn) pwCancelBtn.disabled = false; }
+   });
   function renderUsers() {
    const isOperator = currentRole === 'operator';
    form.hidden = !isOperator;
@@ -4402,10 +4451,7 @@ window.initSettings = async function(){
      openEditModal(u); return;
     } else if (pwBtn) {
      const u = users.find(x => String(x.id) === pwBtn.dataset.userPassword); if (!u) return;
-     const pw = prompt(`New password for ${u.username} (at least 10 characters):`); if (pw === null) return;
-     if (String(pw).length < 10) { umStatus('Password must be at least 10 characters.', true); return; }
-     await umApi(`/api/users/${u.id}/password`, 'POST', { newPassword: String(pw) });
-     umStatus(`Password changed for ${u.username}.`);
+     openChangePwModal(u); return;
     } else if (togBtn) {
      const u = users.find(x => String(x.id) === togBtn.dataset.userToggle); if (!u) return;
      if (u.isActive) { openDisableModal(u); return; }
