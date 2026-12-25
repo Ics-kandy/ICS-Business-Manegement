@@ -4089,6 +4089,17 @@ window.initPurchases = function () {
   const saveStore = () => localStorage.setItem(storageKey,JSON.stringify(records));
   const loadInventoryProducts = async () => { try { const r=await fetch('/api/inventory',{credentials:'same-origin',cache:'no-store'}); const d=await r.json(); if(r.ok) inventoryProducts=d.products||[]; } catch {} };
   const totalOf = p => Math.max(0,p.items.reduce((s,x)=>s+x.qty*x.cost,0)-(Number(p.discount)||0));
+  const syncHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);} return (h>>>0).toString(16); };
+  const syncPurchaseInventory = async (purchase, previous={}, deleting=false) => {
+    const oldItems=(previous.items||[]).map(x=>({productId:Number(x.productId),qty:Number(x.qty),cost:Number(x.cost)}));
+    const newItems=deleting?[]:(purchase.items||[]).map(x=>({productId:Number(x.productId),qty:Number(x.qty),cost:Number(x.cost)}));
+    if([...oldItems,...newItems].some(x=>!Number.isInteger(x.productId)||x.productId<1||!Number.isInteger(x.qty)||x.qty<1||!Number.isFinite(x.cost)||x.cost<0)) throw new Error("This purchase has no safe inventory product mapping and was not changed.");
+    const operationKey=syncHash(JSON.stringify(newItems));
+    const r=await fetch('/api/inventory/purchase-sync',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({purchaseId:purchase.id,operationKey,oldItems,newItems})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Inventory purchase update failed.');
+    return d;
+  };
   const toast = msg => { const t=$("purchaseToast");t.textContent=msg;t.classList.remove("purchase-hidden");clearTimeout(window.__inetPurchaseToast);window.__inetPurchaseToast=setTimeout(()=>t.classList.add("purchase-hidden"),2600); };
   const showTab = tab => {
     ["dashboard","form","history"].forEach(x=>$("purchase"+({dashboard:"Dashboard",form:"Form",history:"History"}[x])+"Panel").classList.toggle("purchase-hidden",x!==tab));
@@ -4160,9 +4171,16 @@ window.initPurchases = function () {
     e.preventDefault(); const supplier=$("purchaseSupplier").value.trim(),invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));return {productId:String(x.productId||""),name:product?.product_name||String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)}}).filter(x=>/^\d+$/.test(x.productId)&&x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
     if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Select an inventory product and complete supplier, invoice, date and quantity.";return;}
     const discount=Math.max(0,Number($("purchaseDiscount").value)||0),grand=Math.max(0,validItems.reduce((s,x)=>s+x.qty*x.cost,0)-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);if(paid>grand){$("purchaseFormMessage").textContent="Paid amount cannot exceed the total amount.";return;}
-    const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value,existing=records.find(x=>x.id===editId),p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now(),inventorySynced:!!existing};
-    if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated.":"Purchase saved. Updating inventory…");
-    if(!existing){try{const grouped=new Map();for(const x of validItems){const key=String(x.productId);const cur=grouped.get(key)||{qty:0,cost:x.cost};cur.qty+=x.qty;cur.cost=x.cost;grouped.set(key,cur);}for(const [productId,x] of grouped){const r=await fetch('/api/inventory/stock',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:Number(productId),quantity:x.qty,unitCost:x.cost,movementType:'RECEIVE',reference:'PURCHASE:'+p.id+':'+productId,notes:'Purchase '+p.purchaseNo+' · '+supplier})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Inventory update failed.');}p.inventorySynced=true;records=records.map(x=>x.id===p.id?p:x);saveStore();toast("Purchase saved and inventory stock updated.");}catch(err){$("purchaseFormMessage").textContent="Purchase saved, but inventory update needs retry: "+err.message;toast("Purchase saved; inventory update failed.");}}
+     const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value,existing=records.find(x=>x.id===editId),p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now(),inventorySynced:false};
+     try {
+       await syncPurchaseInventory(p,existing||{items:[]});
+       p.inventorySynced=true;
+       if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);
+       saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated and inventory corrected.":"Purchase saved and inventory stock updated.");
+     } catch(err) {
+       $("purchaseFormMessage").textContent="Purchase was not saved: "+err.message;
+       toast("Purchase was not saved.");
+     }
   });
   document.addEventListener("click",e=>{
     const view=e.target.closest("[data-p-view]"),edit=e.target.closest("[data-p-edit]");
@@ -4171,10 +4189,15 @@ window.initPurchases = function () {
   });
   $("purchaseSearch").addEventListener("input",renderHistory);["purchaseFromDate","purchaseToDate","purchaseStatusFilter"].forEach(id=>$(id).addEventListener("change",renderHistory));
   $("purchaseDetailEdit").addEventListener("click",()=>editPurchase(activeId));
-  $("purchaseDetailDelete").addEventListener("click",()=>{
-    const p=records.find(x=>x.id===activeId);if(!p||!confirm(`Delete purchase ${p.purchaseNo}?`))return;
-    records=records.filter(x=>x.id!==activeId);saveStore();renderDashboard();showTab("history");toast("Purchase deleted.");
-  });
+   $("purchaseDetailDelete").addEventListener("click",async()=>{
+     const p=records.find(x=>x.id===activeId);if(!p||!confirm(`Delete purchase ${p.purchaseNo}?`))return;
+     try {
+       await syncPurchaseInventory(p,p,true);
+       records=records.filter(x=>x.id!==activeId);saveStore();renderDashboard();showTab("history");toast("Purchase deleted and inventory reversed.");
+     } catch(err) {
+       toast("Purchase was not deleted: "+err.message);
+     }
+   });
   $("purchaseBackHistory").addEventListener("click",()=>showTab("history"));
   $("purchaseDetailPrint").addEventListener("click",()=>{
     const p=records.find(x=>x.id===activeId);if(!p)return;
