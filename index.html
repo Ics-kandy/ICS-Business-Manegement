@@ -4572,11 +4572,7 @@ window.initPurchases = function () {
     const b=e.target.closest("[data-item-remove]");if(!b)return;if(items.length===1){items=[{name:"",qty:1,cost:0}];}else items.splice(Number(b.dataset.itemRemove),1);renderItems();
   });
   $("purchaseForm").addEventListener("submit",async e=>{
-<<<<<<< HEAD
     e.preventDefault(); const selSupplier=getSelectedSupplier(),supplier=selSupplier.name,supplierId=selSupplier.supplierId,invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));return {productId:String(x.productId||""),name:product?.product_name||String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)}}).filter(x=>/^\d+$/.test(x.productId)&&x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
-=======
-    e.preventDefault(); const supplier=$("purchaseSupplier").value.trim(),invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));return {productId:String(x.productId||""),name:product?.product_name||String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)}}).filter(x=>/^\d+$/.test(x.productId)&&x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
->>>>>>> ee784eb07307d0fae6609a1106055c4654c38765
     const invalidProductRow=items.findIndex((x,i)=>{const inp=document.querySelector(`[data-item-product-search="${i}"]`);return inp&&inp.value.trim()&&!/^\d+$/.test(String(x.productId||""));});
     if(invalidProductRow>-1){$("purchaseFormMessage").textContent=`Row ${invalidProductRow+1}: please choose a matching product from the search results.`;return;}
     if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Select an inventory product and complete supplier, invoice, date and quantity.";return;}
