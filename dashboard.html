@@ -4515,7 +4515,7 @@ window.initPurchases = function () {
     const p=records.find(x=>x.id===id);if(!p)return;
     $("purchaseEditId").value=p.id;$("purchaseFormTitle").textContent="Edit Purchase";setPurchaseSupplier(p);$("purchaseInvoice").value=p.invoice;$("purchaseDate").value=p.date;$("purchaseNotes").value=p.notes||"";$("purchaseDiscount").value=p.discount||0;$("purchasePaymentStatus").value=p.status;$("purchasePaidAmount").value=p.paid;items=p.items.map(x=>({...x}));renderItems();showTab("form");
   };
-  document.querySelectorAll(".purchase-tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.purchaseTab)));
+  document.querySelectorAll(".purchase-tab[data-purchase-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.purchaseTab)));
   $("purchaseNewTop").addEventListener("click",()=>{resetForm();showTab("form");});
   $("purchaseNewHistory").addEventListener("click",()=>{resetForm();showTab("form");});
   $("purchaseViewAll").addEventListener("click",()=>showTab("history"));
