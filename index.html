@@ -1639,6 +1639,11 @@ body.authenticated #appMain > .customer-panel {
 .inv-table.inv-products-table tbody tr:hover{background:#EAF5F8}
 .inv-table.inv-products-table .inv-qty-col{text-align:right}
 .inv-table.inv-products-table td.inv-qty-cell{text-align:right;font-weight:700;color:#087E9B;font-variant-numeric:tabular-nums}
+.inv-table.inv-products-table .inv-money-col{text-align:right}
+.inv-table.inv-products-table td.inv-money-cell{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-table.inv-products-table td.inv-total-cell{font-weight:700;color:#102B3A}
+body[data-inet-theme="dark"] .inv-table.inv-products-table td.inv-total-cell{color:#e5f6fa}
+@media(max-width:620px){.inv-table.inv-products-table th,.inv-table.inv-products-table td{padding:10px 8px;font-size:12px}}
 body[data-inet-theme="dark"] .inv-table.inv-products-table th{background:#173a4d;color:#e5f6fa;border-bottom-color:#00C4CF}
 body[data-inet-theme="dark"] .inv-table.inv-products-table td{color:#e5edf7;border-bottom-color:#374151}
 body[data-inet-theme="dark"] .inv-table.inv-products-table td.inv-qty-cell{color:#00C4CF}
@@ -1652,7 +1657,7 @@ body[data-inet-theme="dark"] .inv-table.inv-products-table tbody tr:hover{backgr
   <article class="inv-stat"><div class="inv-stat-top">Stock Value <span class="inv-icon">Rs.</span></div><strong id="invStockValue">—</strong><small>Estimated cost value</small></article>
  </section>
 
- <section class="inv-panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px"><h3 style="margin:0">Products</h3><input class="inv-search" id="invSearch" type="search" placeholder="Search name, code or category..."></div><div class="inv-table-wrap"><table class="inv-table inv-products-table"><thead><tr><th>Product</th><th class="inv-qty-col">Qty.</th></tr></thead><tbody id="invProductRows"><tr><td colspan="2" class="inv-empty">Loading inventory…</td></tr></tbody></table></div><p class="inv-status" id="invPageStatus" role="status"></p></section>
+ <section class="inv-panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px"><h3 style="margin:0">Products</h3><input class="inv-search" id="invSearch" type="search" placeholder="Search name, code or category..."></div><div class="inv-table-wrap"><table class="inv-table inv-products-table"><thead><tr><th>Product</th><th class="inv-qty-col">Qty.</th><th class="inv-money-col">Unit Price</th><th class="inv-money-col">Total Value</th></tr></thead><tbody id="invProductRows"><tr><td colspan="4" class="inv-empty">Loading inventory…</td></tr></tbody></table></div><p class="inv-status" id="invPageStatus" role="status"></p></section>
 </div>
 <div class="inv-modal" id="invProductModal" aria-hidden="true"><div class="inv-dialog" role="dialog" aria-modal="true" aria-labelledby="invProductTitle"><h2 id="invProductTitle">Add New Product</h2><p>Register a product and its available stock quantity in the D1 inventory database.</p><div class="inv-tabs" role="tablist" aria-label="Inventory form tabs"><button type="button" class="inv-tab active" data-inv-tab="product" role="tab">Add Product</button><button type="button" class="inv-tab" data-inv-tab="stock" role="tab">Stock Receiving</button></div><div id="invTabProduct"><form id="invProductForm"><div class="inv-form-grid">
 <label class="wide">Product Name *<input name="productName" required maxlength="160" placeholder="e.g. SSD 256GB"></label>
@@ -1718,7 +1723,9 @@ body[data-inet-theme="dark"] .inv-table.inv-products-table tbody tr:hover{backgr
 .purchase-field textarea{min-height:65px;resize:vertical}
 .purchase-wide{grid-column:1/-1}
 .purchase-items-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,.8fr);gap:14px;align-items:start;margin-top:14px}
-.purchase-item-inputs{display:grid;grid-template-columns:minmax(150px,2fr) minmax(65px,.6fr) minmax(110px,1fr) 36px;gap:7px;align-items:center;margin-bottom:8px}
+.purchase-item-inputs{display:grid;grid-template-columns:minmax(150px,2fr) minmax(65px,.6fr) minmax(130px,1fr) 36px;gap:7px;align-items:center;margin-bottom:8px}
+.purchase-price-stack{display:grid;gap:10px;min-width:0}
+.purchase-price-label{display:grid;gap:4px;font-size:11px;font-weight:800;color:#365875}
 .purchase-item-inputs input{width:100%;min-width:0;height:38px;border:1px solid #cbd9e8;border-radius:7px;padding:7px 8px;color:#173653}
 .purchase-item-inputs .remove-item{height:36px;border:1px solid #f2c7c7;background:#fff0f0;color:#c33;border-radius:7px}
 .purchase-product-picker{position:relative;min-width:0}
@@ -1747,6 +1754,15 @@ body[data-inet-theme="dark"] .purchase-product-selected{color:#00C4CF}
 .purchase-note{font-size:11px;color:#7b8fa7;margin:10px 0 0}
 .purchase-empty{text-align:center;padding:30px 12px;color:#8193a8;border:1px dashed #cbd9e8;border-radius:9px;background:#fbfdff}
 .purchase-hidden{display:none!important}
+.purchase-save-dest{margin-top:8px;border:1px solid #bcd9e5;background:#EAF5F8;border-radius:9px;padding:9px 10px;display:grid;gap:6px}
+.purchase-save-dest[hidden]{display:none}
+.purchase-dest-title{font-size:11px;font-weight:800;color:#102B3A}
+.purchase-dest-opt{display:flex;gap:6px;align-items:center;font-size:12px;color:#33566b;cursor:pointer}
+.purchase-item-inputs .purchase-dest-opt input{width:auto;height:auto}
+.purchase-inv-extra{display:grid;gap:7px;margin-top:4px}
+.purchase-inv-extra[hidden]{display:none}
+.purchase-inv-extra label{display:grid;gap:4px;font-size:11px;font-weight:700;color:#33566b}
+.purchase-inv-extra input,.purchase-inv-extra select{width:100%;min-width:0;height:36px;border:1px solid #c9dde8;border-radius:8px;padding:7px 9px;background:#fff;color:#102B3A;font:inherit;font-size:12.5px}
 .purchase-pill.active{background:#e3f7eb;color:#137443}.purchase-pill.inactive{background:#fdeeee;color:#b42332}
 .supplier-actions{display:flex;gap:6px;flex-wrap:wrap}.supplier-actions button{border:1px solid #087E9B;background:#fff;color:#087E9B;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:12px}
 .supplier-actions button:hover{background:#EAF5F8}.supplier-actions .supplier-danger{border-color:#d9534f;color:#b42332}.supplier-actions .supplier-danger:hover{background:#fdeeee}
@@ -1754,7 +1770,7 @@ body[data-inet-theme="dark"] .purchase-product-selected{color:#00C4CF}
 .supplier-table td{white-space:nowrap}
 .purchase-toast{position:fixed;right:20px;bottom:20px;z-index:10050;background:#123e68;color:#fff;padding:12px 16px;border-radius:9px;box-shadow:0 8px 24px #123b6433;font-size:13px}
 @media(max-width:900px){.purchase-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-items-layout{grid-template-columns:1fr}.purchase-filters{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.purchase-page .page-heading{align-items:flex-start;flex-direction:column}.purchase-stats{gap:9px}.purchase-stat{padding:13px}.purchase-stat strong{font-size:21px}.purchase-panel{padding:13px}.purchase-form-grid{grid-template-columns:1fr 1fr}.purchase-wide{grid-column:1/-1}.purchase-filters{grid-template-columns:1fr 1fr}.purchase-item-inputs{grid-template-columns:minmax(100px,1.7fr) 55px minmax(80px,1fr) 32px}.purchase-detail-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.purchase-page .page-heading{align-items:flex-start;flex-direction:column}.purchase-stats{gap:9px}.purchase-stat{padding:13px}.purchase-stat strong{font-size:21px}.purchase-panel{padding:13px}.purchase-form-grid{grid-template-columns:1fr 1fr}.purchase-wide{grid-column:1/-1}.purchase-filters{grid-template-columns:1fr 1fr}.purchase-item-inputs{grid-template-columns:minmax(0,1.7fr) 52px minmax(92px,1fr) 30px}.purchase-detail-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.purchase-form-grid,.purchase-filters{grid-template-columns:1fr}.purchase-wide{grid-column:auto}.purchase-stat strong{font-size:19px}}
 @media print{body *{visibility:hidden!important}.purchase-print-area,.purchase-print-area *{visibility:visible!important}.purchase-print-area{position:absolute;inset:0;width:100%;padding:20px}}
 </style>
@@ -1951,7 +1967,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
     <form id="purchaseForm">
       <input type="hidden" id="purchaseEditId">
       <div class="purchase-form-grid">
-        <div class="purchase-field"><label for="purchaseSupplier">Supplier *</label><select id="purchaseSupplier"><option value="">Select supplier</option></select><input id="purchaseSupplierManual" placeholder="Supplier name" hidden></div>
+        <div class="purchase-field"><label for="purchaseSupplier">Supplier *</label><select id="purchaseSupplier"><option value="">Select supplier</option></select><input id="purchaseSupplierManual" placeholder="Type supplier name" hidden><button type="button" class="purchase-btn secondary" id="purchaseSupplierBack" hidden style="margin-top:8px">← Use registered supplier</button></div>
         <div class="purchase-field"><label for="purchaseInvoice">Purchase Invoice No. *</label><input id="purchaseInvoice" placeholder="e.g. INV-4587" required></div>
         <div class="purchase-field"><label for="purchaseDate">Purchase Date *</label><input id="purchaseDate" type="date" required></div>
         <div class="purchase-field purchase-wide"><label for="purchaseNotes">Notes</label><textarea id="purchaseNotes" placeholder="Optional notes about this purchase"></textarea></div>
@@ -1959,7 +1975,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
       <div class="purchase-items-layout">
         <div>
           <div class="purchase-panel-head"><div><h2>Product / Item Details</h2><p>Add each item included in the supplier invoice.</p></div></div>
-          <div class="purchase-item-inputs" style="font-size:11px;font-weight:800;color:#365875"><span>Inventory Product *</span><span>Qty *</span><span>Unit Cost (Rs.)</span><span></span></div>
+          <div class="purchase-item-inputs" style="font-size:11px;font-weight:800;color:#365875"><span>Inventory Product *</span><span>Qty *</span><span></span><span></span></div>
           <div id="purchaseItemRows"></div>
           <button type="button" class="purchase-btn secondary" id="purchaseAddItem">＋ Add Item</button>
         </div>
@@ -1971,7 +1987,6 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
         </aside>
       </div>
       <div class="purchase-form-grid" style="margin-top:15px">
-        <div class="purchase-field"><label for="purchasePaymentStatus">Payment Status</label><select id="purchasePaymentStatus"><option value="Unpaid">Unpaid</option><option value="Partial">Partial</option><option value="Paid">Paid</option></select></div>
         <div class="purchase-field"><label for="purchasePaidAmount">Paid Amount (Rs.)</label><input id="purchasePaidAmount" type="number" min="0" step="0.01" value="0"></div>
         <div class="purchase-field"><label>Balance (Rs.)</label><input id="purchaseBalance" readonly value="0.00"></div>
       </div>
@@ -1992,7 +2007,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   <section id="purchaseDetailPanel" class="purchase-panel purchase-hidden">
     <div class="purchase-panel-head"><div><h2>Purchase Details</h2><p id="purchaseDetailSubtitle">Purchase record</p></div><div class="purchase-actions"><button class="purchase-btn secondary" id="purchaseDetailPrint">Print</button><button class="purchase-btn" id="purchaseDetailEdit">Edit</button><button class="purchase-btn danger" id="purchaseDetailDelete">Delete</button></div></div>
     <div class="purchase-detail-grid" id="purchaseDetailInfo"></div>
-    <div class="purchase-table-wrap" style="margin-top:14px"><table class="purchase-table"><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost (Rs.)</th><th>Subtotal (Rs.)</th></tr></thead><tbody id="purchaseDetailItems"></tbody></table></div>
+    <div class="purchase-table-wrap" style="margin-top:14px"><table class="purchase-table"><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost (Rs.)</th><th>Selling Price (Rs.)</th><th>Subtotal (Rs.)</th></tr></thead><tbody id="purchaseDetailItems"></tbody></table></div>
     <div class="purchase-form-footer"><button class="purchase-btn secondary" id="purchaseBackHistory">← Back to Purchases</button></div>
   </section>
   
@@ -2111,7 +2126,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   function render(){
    const q=($('invSearch')?.value||'').trim().toLowerCase();
    const list=products.filter(p=>[p.product_name,p.product_code,p.category,p.brand,p.model].join(' ').toLowerCase().includes(q));
-   $('invProductRows').innerHTML=list.length?list.map(p=>`<tr data-product-id="${Number(p.id)}" tabindex="0" role="button" aria-label="View details for ${esc(p.product_name)}"><td><strong>${esc(p.product_name)}</strong></td><td class="inv-qty-cell">${Number(p.quantity||0)}</td></tr>`).join(''):'<tr><td colspan="2" class="inv-empty">No inventory products found.</td></tr>';
+   $('invProductRows').innerHTML=list.length?list.map(p=>{const qty=Math.max(0,Number(p.quantity)||0);const rawCost=Number(p.cost_price);const unit=Number.isFinite(rawCost)&&rawCost>0?rawCost:0;return `<tr data-product-id="${Number(p.id)}" tabindex="0" role="button" aria-label="View details for ${esc(p.product_name)}"><td><strong>${esc(p.product_name)}</strong></td><td class="inv-qty-cell">${qty}</td><td class="inv-money-cell">${money(unit)}</td><td class="inv-money-cell inv-total-cell">${money(qty*unit)}</td></tr>`}).join(''):'<tr><td colspan="4" class="inv-empty">No inventory products found.</td></tr>';
    const select=$('invStockProduct');if(select){const chosen=select.value;select.innerHTML='<option value="">Select a product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.product_code)} — ${esc(p.product_name)} (Qty: ${p.quantity})</option>`).join('');if(products.some(p=>String(p.id)===chosen))select.value=chosen;}const ms=$('invMovementProduct');if(ms){const chosen=ms.value;ms.innerHTML='<option value="">Select a product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.product_code)} — ${esc(p.product_name)} (Qty: ${p.quantity})</option>`).join('');if(products.some(p=>String(p.id)===chosen))ms.value=chosen;}
   }
   async function showProductDetails(id){
@@ -2150,7 +2165,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   function openMovement(type,id=''){render();$('invMovementType').value=type;$('invMovementTitle').textContent=type==='ISSUE'?'Stock Issue':'Stock Adjustment';$('invMovementHelp').textContent=type==='ISSUE'?'Remove stock for a sale, repair job or other issue.':'Correct the physical stock count using the add/remove direction.';$('invAdjustDirectionWrap').hidden=type!=='ADJUSTMENT';$('invMovementProduct').value=id?String(id):'';status('invMovementStatus','');open(movementModal);}
   async function load(){
    status('invPageStatus','Loading live inventory from D1…');
-   try{const r=await fetch('/api/inventory',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load inventory.');products=d.products||[];const s=d.stats||{};$('invTotalProducts').textContent=Number(s.total_products||0).toLocaleString();$('invTotalQuantity').textContent=Number(s.total_quantity||0).toLocaleString();$('invLowStock').textContent=Number(s.low_stock||0).toLocaleString();$('invStockValue').textContent=money(s.stock_value);render();status('invPageStatus',`Showing ${products.length} product(s) from D1.`);}catch(e){status('invPageStatus','Inventory load failed: '+e.message);$('invProductRows').innerHTML='<tr><td colspan="2" class="inv-empty">Could not load inventory. Check the D1 migration and DB binding.</td></tr>';}
+   try{const r=await fetch('/api/inventory',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load inventory.');products=d.products||[];const s=d.stats||{};$('invTotalProducts').textContent=Number(s.total_products||0).toLocaleString();$('invTotalQuantity').textContent=Number(s.total_quantity||0).toLocaleString();$('invLowStock').textContent=Number(s.low_stock||0).toLocaleString();$('invStockValue').textContent=money(s.stock_value);render();status('invPageStatus',`Showing ${products.length} product(s) from D1.`);}catch(e){status('invPageStatus','Inventory load failed: '+e.message);$('invProductRows').innerHTML='<tr><td colspan="4" class="inv-empty">Could not load inventory. Check the D1 migration and DB binding.</td></tr>';}
   }
   
   
@@ -2629,7 +2644,7 @@ window.loadINETBusinessProfile(true);
     if (isDevicePage) {
       const notesText = deviceNoteText(selected) || 'No job/device notes saved for this device.';
       const accessoriesList = (() => {
-        try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(selected.id)]; if (per !== undefined) return Array.isArray(per) ? per.filter(Boolean) : []; } catch {}
+        try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(selected.id)]; if (per !== undefined) return Array.isArray(per) ? per.filter(Boolean) : []; if (String(selected.id) === 'legacy' && Array.isArray(n.accessories)) return n.accessories.filter(Boolean); } catch {}
         if (String(selected.id) === 'legacy') return Array.isArray(customer.accessories) ? customer.accessories.filter(Boolean) : [];
         return [];
       })();
@@ -3158,7 +3173,7 @@ overlay.querySelector('[name="brand"]').focus();
     });
   };
   const deviceAccessoriesList = dev => {
-    try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(dev.id)]; if (Array.isArray(per)) return per.filter(Boolean); } catch {}
+    try { const n = JSON.parse(customer.service_notes || '{}'); const per = n && n.deviceAccessories && n.deviceAccessories[String(dev.id)]; if (Array.isArray(per)) return per.filter(Boolean); if (String(dev.id) === 'legacy' && Array.isArray(n.accessories)) return n.accessories.filter(Boolean); } catch {}
     // Legacy accessories live on the customer record. New devices use the
     // per-device map; never show the legacy list on an unrelated device.
     return String(dev.id) === 'legacy' && Array.isArray(customer.accessories) ? customer.accessories.filter(Boolean) : [];
@@ -4249,9 +4264,11 @@ window.initPurchases = function () {
   const totalOf = p => Math.max(0,p.items.reduce((s,x)=>s+x.qty*x.cost,0)-(Number(p.discount)||0));
   const syncHash = value => { let h=2166136261; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);} return (h>>>0).toString(16); };
   const syncPurchaseInventory = async (purchase, previous={}, deleting=false) => {
-    const oldItems=(previous.items||[]).map(x=>({productId:Number(x.productId),qty:Number(x.qty),cost:Number(x.cost)}));
-    const newItems=deleting?[]:(purchase.items||[]).map(x=>({productId:Number(x.productId),qty:Number(x.qty),cost:Number(x.cost)}));
+    const linkedItems=arr=>(arr||[]).filter(x=>/^\d+$/.test(String(x.productId||""))).map(x=>({productId:Number(x.productId),qty:Number(x.qty),cost:Number(x.cost),sellingPrice:(x.selling===undefined||x.selling===null||x.selling==="")?null:Number(x.selling)}));
+    const oldItems=linkedItems(previous.items);
+    const newItems=deleting?[]:linkedItems(purchase.items);
     if([...oldItems,...newItems].some(x=>!Number.isInteger(x.productId)||x.productId<1||!Number.isInteger(x.qty)||x.qty<1||!Number.isFinite(x.cost)||x.cost<0)) throw new Error("This purchase has no safe inventory product mapping and was not changed.");
+    if(!oldItems.length&&!newItems.length) return {success:true,skipped:true};
     const operationKey=syncHash(JSON.stringify(newItems));
     const r=await fetch('/api/inventory/purchase-sync',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({purchaseId:purchase.id,operationKey,oldItems,newItems})});
     const d=await r.json().catch(()=>({}));
@@ -4275,11 +4292,14 @@ window.initPurchases = function () {
     return d;
   }
   const syncSupplierManualVisibility = () => {
-    const manual = $("purchaseSupplierManual"), sel = $("purchaseSupplier");
+    const manual = $("purchaseSupplierManual"), sel = $("purchaseSupplier"), back = $("purchaseSupplierBack");
     if (!manual || !sel) return;
     const other = sel.value === "__other__";
+    sel.hidden = other;
     manual.hidden = !other;
     manual.required = other;
+    if (back) back.hidden = !other;
+    if (other) manual.focus();
   };
   const populateSupplierSelect = () => {
     const sel = $("purchaseSupplier"); if (!sel) return;
@@ -4433,6 +4453,7 @@ window.initPurchases = function () {
     finally { supplierSaving = false; if (saveBtn) saveBtn.disabled = false; }
   });
   if ($("purchaseSupplier")) $("purchaseSupplier").addEventListener("change", syncSupplierManualVisibility);
+  if ($("purchaseSupplierBack")) $("purchaseSupplierBack").addEventListener("click", () => { const sel = $("purchaseSupplier"), manual = $("purchaseSupplierManual"); if (sel) sel.value = ""; if (manual) manual.value = ""; syncSupplierManualVisibility(); if (sel) sel.focus(); });
   const toast = msg => { const t=$("purchaseToast");t.textContent=msg;t.classList.remove("purchase-hidden");clearTimeout(window.__inetPurchaseToast);window.__inetPurchaseToast=setTimeout(()=>t.classList.add("purchase-hidden"),2600); };
   const showTab = tab => {
     ["dashboard","form","history","suppliers"].forEach(x=>$("purchase"+({dashboard:"Dashboard",form:"Form",history:"History",suppliers:"Suppliers"}[x])+"Panel").classList.toggle("purchase-hidden",x!==tab));
@@ -4449,7 +4470,7 @@ window.initPurchases = function () {
     $("purchaseDetailSubtitle").textContent=`${p.purchaseNo} · ${p.invoice}`;
     const pairs=[["Purchase No.",p.purchaseNo],["Supplier",p.supplier],["Invoice No.",p.invoice],["Purchase Date",p.date],["Payment Status",p.status],["Total Amount",money(totalOf(p))],["Paid Amount",money(p.paid)],["Balance",money(totalOf(p)-p.paid)],["Notes",p.notes||"—"]];
     $("purchaseDetailInfo").innerHTML=pairs.map(([a,b])=>`<div class="purchase-detail-box"><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`).join("");
-    $("purchaseDetailItems").innerHTML=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
+    $("purchaseDetailItems").innerHTML=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.selling||0)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
   };
   const statusPill = v => `<span class="purchase-pill ${String(v).toLowerCase()}">${esc(v)}</span>`;
   const actions = id => `<div class="purchase-row-actions"><button data-p-view="${esc(id)}">View</button><button data-p-edit="${esc(id)}">Edit</button></div>`;
@@ -4479,29 +4500,40 @@ window.initPurchases = function () {
     if(!input||!box)return;
     const q=input.value.trim().toLowerCase();
     const matches=inventoryProducts.filter(p=>!q||[p.product_name,p.product_code,p.category,p.brand,p.model].some(v=>String(v||"").toLowerCase().includes(q)));
-    box.innerHTML=matches.length
+    const manualOption=input.value.trim()?'<button type="button" class="purchase-product-option" data-item-manual="'+i+'">+ Add "'+esc(input.value.trim())+'" Manually</button>':"";
+    box.innerHTML=(matches.length
       ? matches.slice(0,10).map(p=>`<button type="button" class="purchase-product-option" data-item-pick="${i}" data-product-id="${esc(p.id)}"><span>${esc(p.product_code||"")} — ${esc(p.product_name)}</span><small>Qty: ${Number(p.quantity||0)}${p.category?` · ${esc(p.category)}`:""}${p.brand?` · ${esc(p.brand)}`:""}</small></button>`).join("")+(matches.length>10?`<div class="purchase-product-empty">Showing first 10 of ${matches.length} matches — keep typing to narrow the results.</div>`:"")
-      : `<div class="purchase-product-empty">${inventoryProducts.length?`No products found${q?` matching “${esc(input.value.trim())}”`:""}. Try a different search.`:"No inventory products available yet. Add a product in Inventory first."}</div>`;
+      : `<div class="purchase-product-empty">${inventoryProducts.length?`No products found${q?` matching “${esc(input.value.trim())}”`:""}. Try a different search or add it manually below.`:"No inventory products available yet. You can add this product manually below."}</div>`)+manualOption;
     box.hidden=false;
   };
   const selectPurchaseProduct = (i,p) => {
     if(!p||!items[i])return;
-    items[i].productId=String(p.id);items[i].name=p.product_name||"";
-    if(!items[i].cost)items[i].cost=Number(p.cost_price||0);
+    items[i].productId=String(p.id);items[i].name=p.product_name||"";items[i].manual=false;
+    if(!items[i].cost)items[i].cost=Number(p.cost_price||0);if(items[i].selling===undefined||items[i].selling===null||items[i].selling==="")items[i].selling=Number(p.selling_price||0);
     const input=document.querySelector(`[data-item-product-search="${i}"]`),cap=document.querySelector(`[data-item-selected="${i}"]`),box=document.querySelector(`[data-item-results="${i}"]`);
     if(input)input.value=productLabel(p);
     if(cap)cap.textContent="Selected: "+productLabel(p);
-    const costInp=document.querySelector(`[data-item-cost="${i}"]`);if(costInp)costInp.value=items[i].cost;
+    const costInp=document.querySelector(`[data-item-cost="${i}"]`);if(costInp)costInp.value=items[i].cost;const sellInp=document.querySelector(`[data-item-selling="${i}"]`);if(sellInp)sellInp.value=items[i].selling??"";
+    if(box)box.hidden=true;
+    calc();
+  };
+  const selectManualPurchaseProduct = i => {
+    if(!items[i])return;
+    const input=document.querySelector(`[data-item-product-search="${i}"]`),cap=document.querySelector(`[data-item-selected="${i}"]`),box=document.querySelector(`[data-item-results="${i}"]`);
+    const name=input?input.value.trim():String(items[i].name||"").trim();
+    if(!name)return;
+    items[i].productId=null;items[i].name=name;items[i].manual=true;if(!items[i].saveDest)items[i].saveDest="history";const destEl=document.querySelector(`[data-item-dest="${i}"]`);if(destEl)destEl.hidden=false;
+    if(cap)cap.textContent="Manual product — not linked to Inventory";
     if(box)box.hidden=true;
     calc();
   };
   const invalidatePurchaseProduct = i => {
     if(!items[i])return;
-    items[i].productId="";items[i].name="";
+    items[i].productId="";items[i].name="";items[i].manual=false;
     const cap=document.querySelector(`[data-item-selected="${i}"]`);if(cap)cap.textContent="";
   };
   const renderItems = () => {
-    $("purchaseItemRows").innerHTML=items.map((x,i)=>{const prod=selectedProduct(x),label=prod?productLabel(prod):String(x.name||""),caption=prod?"Selected: "+label:(x.productId&&x.name?"Selected: "+x.name:"");return `<div class="purchase-item-inputs" data-item-index="${i}"><div class="purchase-product-picker" data-item-picker="${i}"><input type="text" aria-label="Inventory product" placeholder="Type to search products…" autocomplete="off" data-item-product-search="${i}" value="${esc(label)}" required><div class="purchase-product-results" data-item-results="${i}" role="listbox" aria-label="Matching products" hidden></div><div class="purchase-product-selected" data-item-selected="${i}">${esc(caption)}</div></div><input aria-label="Quantity" data-item-qty="${i}" type="number" min="1" step="1" value="${x.qty}" required><input aria-label="Unit cost" data-item-cost="${i}" type="number" min="0" step="0.01" value="${x.cost}" required><button type="button" class="remove-item" data-item-remove="${i}" aria-label="Remove item">×</button></div>`}).join("");
+    $("purchaseItemRows").innerHTML=items.map((x,i)=>{const prod=selectedProduct(x),label=prod?productLabel(prod):String(x.name||""),caption=prod?"Selected: "+label:(x.manual?"Manual product — not linked to Inventory":(x.productId&&x.name?"Selected: "+x.name:""));const destInv=x.manual&&x.saveDest==="inventory";const invCats=["Storage","Memory","Laptop Chargers","Laptop P.Code","PC P.Code","Speakers","Other"];return `<div class="purchase-item-inputs" data-item-index="${i}"><div class="purchase-product-picker" data-item-picker="${i}"><input type="text" aria-label="Inventory product" placeholder="Type to search products…" autocomplete="off" data-item-product-search="${i}" value="${esc(label)}" required><div class="purchase-product-results" data-item-results="${i}" role="listbox" aria-label="Matching products" hidden></div><div class="purchase-product-selected" data-item-selected="${i}">${esc(caption)}</div><div class="purchase-save-dest" data-item-dest="${i}" ${x.manual?"":"hidden"}><span class="purchase-dest-title">Where should this product be saved?</span><label class="purchase-dest-opt"><input type="radio" name="saveDest-${i}" value="history" data-item-savedest="${i}" ${destInv?"":"checked"}> Purchase History Only</label><label class="purchase-dest-opt"><input type="radio" name="saveDest-${i}" value="inventory" data-item-savedest="${i}" ${destInv?"checked":""}> Add to Inventory</label><div class="purchase-inv-extra" data-item-inv-extra="${i}"${destInv?"":" hidden"}><label>Category *<select data-item-invcategory="${i}"><option value="">Select category</option>${invCats.map(c=>'<option'+(x.invCategory===c?' selected':'')+'>'+c+'</option>').join("")}</select></label><label>Brand<input type="text" maxlength="100" placeholder="Brand" data-item-invbrand="${i}" value="${esc(x.invBrand||"")}"></label><label>Model<input type="text" maxlength="100" placeholder="Model" data-item-invmodel="${i}" value="${esc(x.invModel||"")}"></label></div></div></div><input aria-label="Quantity" data-item-qty="${i}" type="number" min="1" step="1" value="${x.qty}" required><div class="purchase-price-stack"><label class="purchase-price-label">Unit Cost (Rs.)<input aria-label="Unit cost" data-item-cost="${i}" type="number" min="0" step="0.01" value="${x.cost}" required></label><label class="purchase-price-label">Selling Price (Rs.)<input aria-label="Selling price" placeholder="Enter selling price" data-item-selling="${i}" type="number" min="0" step="0.01" value="${esc(x.selling??"")}"></label></div><button type="button" class="remove-item" data-item-remove="${i}" aria-label="Remove item">×</button></div>`}).join("");
     calc();
   };
   const calc = () => {
@@ -4509,11 +4541,11 @@ window.initPurchases = function () {
     $("purchaseItemCount").textContent=items.length;$("purchaseSubtotal").textContent=money(subtotal);$("purchaseGrandTotal").textContent=money(total);$("purchaseBalance").value=money(Math.max(0,total-paid)).replace("Rs. ","");
   };
   const resetForm = () => {
-    $("purchaseForm").reset();$("purchaseEditId").value="";$("purchaseFormTitle").textContent="New Purchase";$("purchaseDate").value=new Date().toISOString().slice(0,10);$("purchasePaymentStatus").value="Unpaid";$("purchasePaidAmount").value="0";$("purchaseDiscount").value="0";items=[{name:"",qty:1,cost:0}];renderItems();$("purchaseFormMessage").textContent="";syncSupplierManualVisibility();
+    $("purchaseForm").reset();$("purchaseEditId").value="";$("purchaseFormTitle").textContent="New Purchase";$("purchaseDate").value=new Date().toISOString().slice(0,10);$("purchasePaidAmount").value="0";$("purchaseDiscount").value="0";items=[{name:"",qty:1,cost:0}];renderItems();$("purchaseFormMessage").textContent="";syncSupplierManualVisibility();
   };
   const editPurchase = id => {
     const p=records.find(x=>x.id===id);if(!p)return;
-    $("purchaseEditId").value=p.id;$("purchaseFormTitle").textContent="Edit Purchase";setPurchaseSupplier(p);$("purchaseInvoice").value=p.invoice;$("purchaseDate").value=p.date;$("purchaseNotes").value=p.notes||"";$("purchaseDiscount").value=p.discount||0;$("purchasePaymentStatus").value=p.status;$("purchasePaidAmount").value=p.paid;items=p.items.map(x=>({...x}));renderItems();showTab("form");
+    $("purchaseEditId").value=p.id;$("purchaseFormTitle").textContent="Edit Purchase";setPurchaseSupplier(p);$("purchaseInvoice").value=p.invoice;$("purchaseDate").value=p.date;$("purchaseNotes").value=p.notes||"";$("purchaseDiscount").value=p.discount||0;$("purchasePaidAmount").value=p.paid;items=p.items.map(x=>({...x}));renderItems();showTab("form");
   };
   document.querySelectorAll(".purchase-tab[data-purchase-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.purchaseTab)));
   $("purchaseNewTop").addEventListener("click",()=>{resetForm();showTab("form");});
@@ -4526,14 +4558,18 @@ window.initPurchases = function () {
     const t=e.target;
     if(t.hasAttribute("data-item-product-search")){
       const i=Number(t.getAttribute("data-item-product-search")),prod=selectedProduct(items[i]||{});
-      if(!prod||t.value!==productLabel(prod))invalidatePurchaseProduct(i);
+      if(items[i]&&items[i].manual){items[i].name=t.value;const cap=document.querySelector(`[data-item-selected="${i}"]`);if(cap)cap.textContent=t.value.trim()?"Manual product — not linked to Inventory":"";}
+      else if(!prod||t.value!==productLabel(prod))invalidatePurchaseProduct(i);
       closeProductResults(document.querySelector(`[data-item-results="${i}"]`));
       renderProductResults(i);
       return;
     }
-    const i=Number(t.getAttribute("data-item-qty")??t.getAttribute("data-item-cost"));
+    if(t.hasAttribute("data-item-invbrand")){items[Number(t.getAttribute("data-item-invbrand"))].invBrand=t.value;return;}
+    if(t.hasAttribute("data-item-invmodel")){items[Number(t.getAttribute("data-item-invmodel"))].invModel=t.value;return;}
+    const i=Number(t.getAttribute("data-item-qty")??t.getAttribute("data-item-cost")??t.getAttribute("data-item-selling"));
     if(t.hasAttribute("data-item-qty"))items[i].qty=Math.max(0,Number(t.value)||0);
-    if(t.hasAttribute("data-item-cost"))items[i].cost=Math.max(0,Number(t.value)||0); calc();
+    if(t.hasAttribute("data-item-cost"))items[i].cost=Math.max(0,Number(t.value)||0);
+    if(t.hasAttribute("data-item-selling"))items[i].selling=t.value; calc();
   });
   $("purchaseItemRows").addEventListener("focusin",e=>{
     const t=e.target;if(!t.hasAttribute("data-item-product-search"))return;
@@ -4560,33 +4596,47 @@ window.initPurchases = function () {
   });
   document.addEventListener("click",e=>{if(!e.target.closest("[data-item-picker]"))closeProductResults(null);});
   $("purchaseItemRows").addEventListener("change",e=>{
-    const t=e.target;if(!t.hasAttribute("data-item-product-search"))return;
+    const t=e.target;
+    if(t.hasAttribute("data-item-savedest")){const i=Number(t.getAttribute("data-item-savedest"));if(items[i]){items[i].saveDest=t.value;const extra=document.querySelector(`[data-item-inv-extra="${i}"]`);if(extra)extra.hidden=t.value!=="inventory";}return;}
+    if(t.hasAttribute("data-item-invcategory")){const i=Number(t.getAttribute("data-item-invcategory"));if(items[i])items[i].invCategory=t.value;return;}
+    if(!t.hasAttribute("data-item-product-search"))return;
     const i=Number(t.getAttribute("data-item-product-search")),prod=selectedProduct(items[i]||{});
+    if(items[i]&&items[i].manual){items[i].name=t.value;const box2=document.querySelector(`[data-item-results="${i}"]`);if(box2)box2.hidden=true;return;}
     if(prod&&t.value===productLabel(prod))return;
     invalidatePurchaseProduct(i);
     const box=document.querySelector(`[data-item-results="${i}"]`);if(box)box.hidden=true;
   });
+  $("purchaseItemRows").addEventListener("mousedown",e=>{
+    if(e.target.closest("[data-item-pick],[data-item-manual]"))e.preventDefault();
+  });
   $("purchaseItemRows").addEventListener("click",e=>{
+    const manualPick=e.target.closest("[data-item-manual]");
+    if(manualPick){selectManualPurchaseProduct(Number(manualPick.dataset.itemManual));return;}
     const pick=e.target.closest("[data-item-pick]");
     if(pick){const i=Number(pick.getAttribute("data-item-pick"));selectPurchaseProduct(i,inventoryProducts.find(p=>String(p.id)===String(pick.getAttribute("data-product-id"))));return;}
     const b=e.target.closest("[data-item-remove]");if(!b)return;if(items.length===1){items=[{name:"",qty:1,cost:0}];}else items.splice(Number(b.dataset.itemRemove),1);renderItems();
   });
   $("purchaseForm").addEventListener("submit",async e=>{
-    e.preventDefault(); const selSupplier=getSelectedSupplier(),supplier=selSupplier.name,supplierId=selSupplier.supplierId,invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map(x=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));return {productId:String(x.productId||""),name:product?.product_name||String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost)}}).filter(x=>/^\d+$/.test(x.productId)&&x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0);
-    const invalidProductRow=items.findIndex((x,i)=>{const inp=document.querySelector(`[data-item-product-search="${i}"]`);return inp&&inp.value.trim()&&!/^\d+$/.test(String(x.productId||""));});
-    if(invalidProductRow>-1){$("purchaseFormMessage").textContent=`Row ${invalidProductRow+1}: please choose a matching product from the search results.`;return;}
-    if(!supplier||!invoice||!date||!validItems.length){$("purchaseFormMessage").textContent="Select an inventory product and complete supplier, invoice, date and quantity.";return;}
+    e.preventDefault(); const selSupplier=getSelectedSupplier(),supplier=selSupplier.name,supplierId=selSupplier.supplierId,invoice=$("purchaseInvoice").value.trim(),date=$("purchaseDate").value,validItems=items.map((x,i)=>{const product=inventoryProducts.find(p=>String(p.id)===String(x.productId));const linked=!!product&&/^\d+$/.test(String(x.productId||""));const catEl=document.querySelector(`[data-item-invcategory="${i}"]`),brandEl=document.querySelector(`[data-item-invbrand="${i}"]`),modelEl=document.querySelector(`[data-item-invmodel="${i}"]`);const sellingRaw=(x.selling===""||x.selling===undefined||x.selling===null)?(linked?Number(product.selling_price||0):0):Number(x.selling);return {productId:linked?String(x.productId):null,name:linked?product.product_name:String(x.name||"").trim(),qty:Number(x.qty),cost:Number(x.cost),selling:sellingRaw,manual:!linked,saveDest:linked?undefined:(x.saveDest||"history"),invCategory:catEl?catEl.value:(x.invCategory||""),invBrand:brandEl?brandEl.value.trim():(x.invBrand||""),invModel:modelEl?modelEl.value.trim():(x.invModel||"")}}).filter(x=>x.name&&Number.isInteger(x.qty)&&x.qty>0&&Number.isFinite(x.cost)&&x.cost>=0&&Number.isFinite(x.selling)&&x.selling>=0);
+    const invalidProductRow=items.findIndex((x,i)=>{const inp=document.querySelector(`[data-item-product-search="${i}"]`);return inp&&inp.value.trim()&&!/^\d+$/.test(String(x.productId||""))&&!x.manual;});
+    if(invalidProductRow>-1){$("purchaseFormMessage").textContent=`Row ${invalidProductRow+1}: please choose a matching product from the search results or add it manually.`;return;}
+    if(!supplier){$("purchaseFormMessage").textContent="Select a supplier (or enter one manually).";return;}
+    if(!invoice||!date){$("purchaseFormMessage").textContent="Complete the purchase invoice number and date.";return;}
+    if(!validItems.length){$("purchaseFormMessage").textContent="Enter a product (select from search or add manually), a quantity greater than zero and valid unit and selling prices.";return;}
     const discount=Math.max(0,Number($("purchaseDiscount").value)||0),grand=Math.max(0,validItems.reduce((s,x)=>s+x.qty*x.cost,0)-discount),paid=Math.max(0,Number($("purchasePaidAmount").value)||0);if(paid>grand){$("purchaseFormMessage").textContent="Paid amount cannot exceed the total amount.";return;}
      const status=paid===0?"Unpaid":paid>=grand?"Paid":"Partial",editId=$("purchaseEditId").value,existing=records.find(x=>x.id===editId),p={id:editId||("P"+Date.now()),purchaseNo:existing?.purchaseNo||("PUR-"+String(Date.now()).slice(-6)),supplier,supplierId,invoice,date,notes:$("purchaseNotes").value.trim(),items:validItems,discount,paid,status,createdAt:existing?.createdAt||Date.now(),inventorySynced:false};
+     if($("purchaseForm").dataset.saving==="1")return;
+     $("purchaseForm").dataset.saving="1";
      try {
-       await syncPurchaseInventory(p,existing||{items:[]});
-       p.inventorySynced=true;
+       for(const item of p.items){ if(item.manual&&item.saveDest==="inventory"){ if(!item.invCategory) throw new Error("Choose a category for new inventory product \""+item.name+"\"."); const cr=await fetch('/api/inventory/products',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({productName:item.name,category:item.invCategory,brand:item.invBrand||"",model:item.invModel||"",unit:"Unit",costPrice:item.cost,sellingPrice:item.selling,openingStock:0,reorderLevel:0})}); const cd=await cr.json().catch(()=>({})); let createdId=cd&&cd.product?cd.product.id:null; if(cr.status===409){ await loadInventoryProducts(); const found=inventoryProducts.find(pr=>String(pr.product_name||"").trim().toLowerCase()===item.name.trim().toLowerCase()&&String(pr.brand||"").trim().toLowerCase()===(item.invBrand||"").trim().toLowerCase()&&String(pr.model||"").trim().toLowerCase()===(item.invModel||"").trim().toLowerCase()); createdId=found?found.id:null; } if(!createdId) throw new Error((cd&&cd.error)||("Could not create inventory product for \""+item.name+"\".")); item.productId=String(createdId); item.manual=false; if(cd.product&&!inventoryProducts.some(pr=>String(pr.id)===String(createdId)))inventoryProducts.push(cd.product); } }
+       const syncResult=await syncPurchaseInventory(p,existing||{items:[]});
+       p.inventorySynced=!syncResult.skipped;
        if(existing)records=records.map(x=>x.id===editId?p:x);else records.push(p);
-       saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?"Purchase updated and inventory corrected.":"Purchase saved and inventory stock updated.");
+       saveStore();renderDashboard();resetForm();showTab("dashboard");toast(existing?(syncResult.skipped?"Purchase updated.":"Purchase updated and inventory corrected."):(syncResult.skipped?"Purchase saved.":"Purchase saved and inventory stock updated."));
      } catch(err) {
        $("purchaseFormMessage").textContent="Purchase was not saved: "+err.message;
        toast("Purchase was not saved.");
-     }
+     } finally { $("purchaseForm").dataset.saving=""; }
   });
   document.addEventListener("click",e=>{
     const view=e.target.closest("[data-p-view]"),edit=e.target.closest("[data-p-edit]");
@@ -4607,9 +4657,9 @@ window.initPurchases = function () {
   $("purchaseBackHistory").addEventListener("click",()=>showTab("history"));
   $("purchaseDetailPrint").addEventListener("click",()=>{
     const p=records.find(x=>x.id===activeId);if(!p)return;
-    const rows=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
+    const rows=p.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${money(x.selling||0)}</td><td>${money(x.qty*x.cost)}</td></tr>`).join("");
     const w=window.open("","_blank","width=850,height=700");if(!w){toast("Allow pop-ups to print this purchase.");return;}
-    w.document.write(`<!doctype html><html><head><title>${esc(p.purchaseNo)}</title><style>body{font:14px Arial;padding:30px;color:#173653}h1{color:#075fc1}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border:1px solid #d9e4ef;text-align:left}th{background:#eaf2fc}.total{text-align:right;font-weight:bold;margin-top:20px}</style></head><body><h1>INET COMPUTER SYSTEMS</h1><h2>Purchase Record</h2><p><b>Purchase No:</b> ${esc(p.purchaseNo)}　 <b>Invoice:</b> ${esc(p.invoice)}</p><p><b>Supplier:</b> ${esc(p.supplier)}　 <b>Date:</b> ${esc(p.date)}</p><table><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost</th><th>Subtotal</th></tr></thead><tbody>${rows}</tbody></table><p class="total">Total: ${money(totalOf(p))}<br>Paid: ${money(p.paid)}<br>Balance: ${money(Math.max(0,totalOf(p)-p.paid))}</p><script>window.onload=()=>window.print()<\\/script></body></html>`);
+    w.document.write(`<!doctype html><html><head><title>${esc(p.purchaseNo)}</title><style>body{font:14px Arial;padding:30px;color:#173653}h1{color:#075fc1}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border:1px solid #d9e4ef;text-align:left}th{background:#eaf2fc}.total{text-align:right;font-weight:bold;margin-top:20px}</style></head><body><h1>INET COMPUTER SYSTEMS</h1><h2>Purchase Record</h2><p><b>Purchase No:</b> ${esc(p.purchaseNo)}　 <b>Invoice:</b> ${esc(p.invoice)}</p><p><b>Supplier:</b> ${esc(p.supplier)}　 <b>Date:</b> ${esc(p.date)}</p><table><thead><tr><th>#</th><th>Product / Item</th><th>Qty</th><th>Unit Cost</th><th>Selling Price</th><th>Subtotal</th></tr></thead><tbody>${rows}</tbody></table><p class="total">Total: ${money(totalOf(p))}<br>Paid: ${money(p.paid)}<br>Balance: ${money(Math.max(0,totalOf(p)-p.paid))}</p><script>window.onload=()=>window.print()<\\/script></body></html>`);
     w.document.close();
   });
   $("purchaseDate").value=new Date().toISOString().slice(0,10);

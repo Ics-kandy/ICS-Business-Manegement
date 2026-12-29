@@ -56,7 +56,7 @@ export async function onRequest({ request, env, params }) {
       // on the customers row. No new row is created and no other
       // record is touched.
       if (String(data.deviceId) === "legacy") {
-        const legacyRow = await env.DB.prepare("SELECT brand, product_type, model, serial_number, service_notes FROM customers WHERE id = ?").bind(customer.id).first();
+        const legacyRow = await env.DB.prepare("SELECT brand, product_type, model, serial_number, service_notes, accessories_json FROM customers WHERE id = ?").bind(customer.id).first();
         if (!legacyRow) return json({ error: "Customer not found." }, 404);
         if (actor?.role === "assistant") {
           const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
@@ -70,7 +70,7 @@ export async function onRequest({ request, env, params }) {
         try { const parsed = JSON.parse(legacyRow.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) notes = parsed; } catch {}
         if (jobStatus !== null) notes.jobStatus = jobStatus;
         if (deviceAccessories !== undefined) notes.accessories = deviceAccessories;
-        await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, JSON.stringify(notes), customer.id).run();
+        await env.DB.prepare("UPDATE customers SET brand = ?, product_type = ?, model = ?, serial_number = ?, accessories_json = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(brand || null, deviceType || null, model || null, serial || null, deviceAccessories !== undefined ? JSON.stringify(deviceAccessories) : (legacyRow.accessories_json || "[]"), JSON.stringify(notes), customer.id).run();
         if (deviceNotes !== null) await env.DB.prepare("UPDATE customers SET service_description = ? WHERE id = ?").bind(deviceNotes || null, customer.id).run();
         return json({ success: true, message: "Device updated.", legacy: true, jobStatus: notes.jobStatus || "Pending" });
       }

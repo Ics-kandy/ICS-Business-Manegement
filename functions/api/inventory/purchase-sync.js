@@ -8,8 +8,10 @@ const normalizeItems = value => {
     const productId = Number(item?.productId);
     const qty = Number(item?.qty);
     const cost = Number(item?.cost);
+    const selling = item?.sellingPrice === undefined || item?.sellingPrice === null || item?.sellingPrice === "" ? null : Number(item.sellingPrice);
     if (!Number.isInteger(productId) || productId < 1 || !Number.isInteger(qty) || qty < 1 || !Number.isFinite(cost) || cost < 0) return null;
-    out.push({ productId, qty, cost });
+    if (selling !== null && (!Number.isFinite(selling) || selling < 0)) return null;
+    out.push({ productId, qty, cost, selling });
   }
   return out;
 };
@@ -17,9 +19,10 @@ const normalizeItems = value => {
 const grouped = items => {
   const map = new Map();
   for (const item of items) {
-    const current = map.get(item.productId) || { qty: 0, value: 0 };
+    const current = map.get(item.productId) || { qty: 0, value: 0, selling: null };
     current.qty += item.qty;
     current.value += item.qty * item.cost;
+    if (item.selling !== null && item.selling !== undefined) current.selling = item.selling;
     map.set(item.productId, current);
   }
   return map;
@@ -76,8 +79,8 @@ export async function onRequest({ request, env }) {
     for (const [id, next] of newMap) {
       const unitCost = next.value / next.qty;
       statements.push(env.DB.prepare(
-        "UPDATE inventory_products SET cost_price=CASE WHEN quantity+?>0 THEN ((quantity*cost_price)+(?*?))/(quantity+?) ELSE ? END,quantity=quantity+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND active=1"
-      ).bind(next.qty, unitCost, next.qty, unitCost, next.qty, next.qty, id));
+        "UPDATE inventory_products SET cost_price=CASE WHEN ? IS NOT NULL THEN ? WHEN quantity+?>0 THEN ((quantity*cost_price)+(?*?))/(quantity+?) ELSE ? END,selling_price=CASE WHEN ? IS NOT NULL AND ? >= 0 THEN ? ELSE selling_price END,quantity=quantity+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND active=1"
+      ).bind(next.selling, next.selling, next.qty, unitCost, next.qty, unitCost, next.qty, next.selling, next.selling, next.selling, next.qty, id));
       statements.push(env.DB.prepare(
         "INSERT INTO inventory_movements(product_id,movement_type,quantity_change,unit_cost,reference,notes) VALUES(?,?,?,?,?,?)"
       ).bind(id, "RECEIVE", next.qty, unitCost, `${marker}:ADD`, `Purchase ${purchaseId} receipt`));
