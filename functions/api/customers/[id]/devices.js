@@ -86,11 +86,9 @@ export async function onRequest({ request, env, params }) {
           return json({ error: "Assistants can update job status only." }, 403);
         }
       }
-      if (jobStatus !== null) {
-        await env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ?, job_status = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, jobStatus, deviceId, customer.id).run();
-      } else {
-        await env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, deviceId, customer.id).run();
-      }
+      const deviceStmt = jobStatus !== null
+        ? env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ?, job_status = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, jobStatus, deviceId, customer.id)
+        : env.DB.prepare("UPDATE customer_devices SET brand = ?, device_type = ?, model = ?, serial_number = ? WHERE id = ? AND customer_id = ?").bind(brand || null, deviceType || null, model || null, serial || null, deviceId, customer.id);
       if (deviceNotes !== null || deviceAccessories !== undefined) {
         const custRow = await env.DB.prepare("SELECT service_notes FROM customers WHERE id = ?").bind(customer.id).first();
         let custNotes = {};
@@ -103,7 +101,9 @@ export async function onRequest({ request, env, params }) {
           if (!custNotes.deviceAccessories || typeof custNotes.deviceAccessories !== "object" || Array.isArray(custNotes.deviceAccessories)) custNotes.deviceAccessories = {};
           if (deviceAccessories.length) custNotes.deviceAccessories[String(deviceId)] = deviceAccessories; else delete custNotes.deviceAccessories[String(deviceId)];
         }
-        await env.DB.prepare("UPDATE customers SET service_notes = ? WHERE id = ?").bind(JSON.stringify(custNotes), customer.id).run();
+        await env.DB.batch([deviceStmt, env.DB.prepare("UPDATE customers SET service_notes = ? WHERE id = ?").bind(JSON.stringify(custNotes), customer.id)]);
+      } else {
+        await deviceStmt.run();
       }
       return json({ success: true, message: "Device updated." });
     }
@@ -111,7 +111,11 @@ export async function onRequest({ request, env, params }) {
     try { postActor = await loadCurrentUser(request, env); } catch { postActor = null; }
     if (!postActor?.isActive) return json({ error: "Unauthorized. Please log in." }, 401);
     const inserted = await env.DB.prepare("INSERT INTO customer_devices (customer_id, brand, device_type, model, serial_number) VALUES (?, ?, ?, ?, ?)").bind(customer.id, brand || null, deviceType || null, model || null, serial || null).run();
-    const newDeviceId = inserted.meta?.last_row_id;
+    let newDeviceId = inserted.meta?.last_row_id;
+    if (!newDeviceId) {
+      const row = await env.DB.prepare("SELECT id FROM customer_devices WHERE customer_id = ? ORDER BY id DESC LIMIT 1").bind(customer.id).first();
+      newDeviceId = row?.id;
+    }
     if (deviceAccessories !== undefined && deviceAccessories.length && newDeviceId) {
       try {
         const custRow = await env.DB.prepare("SELECT service_notes FROM customers WHERE id = ?").bind(customer.id).first();
@@ -121,7 +125,8 @@ export async function onRequest({ request, env, params }) {
         custNotes.deviceAccessories[String(newDeviceId)] = deviceAccessories;
         await env.DB.prepare("UPDATE customers SET service_notes = ? WHERE id = ?").bind(JSON.stringify(custNotes), customer.id).run();
       } catch (accError) {
-        return json({ error: "Device was added but accessories could not be saved.", detail: accError.message }, 500);
+        try { await env.DB.prepare("DELETE FROM customer_devices WHERE id = ? AND customer_id = ?").bind(newDeviceId, customer.id).run(); } catch {}
+        return json({ error: "Accessories could not be saved. The device was not added — please try again.", detail: accError.message }, 500);
       }
     }
     const device = newDeviceId ? { id: newDeviceId, customer_id: customer.id, brand: brand || null, device_type: deviceType || null, model: model || null, serial_number: serial || null, job_status: "Pending", accessories: deviceAccessories || [] } : null;
