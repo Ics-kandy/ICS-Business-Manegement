@@ -1887,7 +1887,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
   <div class="settings-grid">
    <section class="settings-card"><h2>▣　Business Profile</h2><p>Business details shown across your system documents.</p><form id="settingsBusinessForm" class="settings-form"><label class="settings-field wide">Business Name<input name="businessName" maxlength="100" required></label><label class="settings-field">Phone Number<input name="phone" type="tel"></label><label class="settings-field">Email Address<input name="email" type="email"></label><label class="settings-field wide">Business Logo<input name="logo" type="file" accept="image/*"></label><div class="settings-field wide"><img id="settingsLogoPreview" alt="Business logo preview" style="max-width:130px;max-height:65px;object-fit:contain;display:none"></div><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Save Profile</button></div><div class="settings-status" id="settingsBusinessStatus" aria-live="polite"></div></div></form></section>
    <section class="settings-card"><h2>♙　User Management</h2><p>Current system roles and access levels.</p><div class="settings-user-list" id="settingsUserList"><p class="settings-note">Loading users…</p></div><form id="settingsAddUserForm" class="settings-form" style="margin-top:14px"><label class="settings-field">Username<input name="username" required maxlength="50" autocomplete="off"></label><label class="settings-field">Password<input name="password" type="password" required minlength="10" autocomplete="new-password"></label><label class="settings-field">Role<select name="role"><option value="assistant">Assistant</option><option value="admin">Admin</option><option value="operator">Operator</option></select></label><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Add User</button></div></div></form><p class="settings-note">Operator: full control (including user management and password changes). Admin: view only. Assistant: customer registration, job status changes and new quotations.</p><p class="settings-status" id="settingsUserMessage" aria-live="polite"></p></section>
-   <section class="settings-card"><h2>⚙　General Settings</h2><p>Choose the system's display preferences.</p><form id="settingsGeneralForm" class="settings-form"><label class="settings-field">Currency<select name="currency"><option value="LKR">LKR (Rs.)</option><option value="USD">USD ($)</option></select></label><label class="settings-field">Date Format<select name="dateFormat"><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="DD-MM-YYYY">DD-MM-YYYY</option></select></label><label class="settings-field wide">Language<select name="language"><option value="English">English</option><option value="Sinhala">සිංහල</option></select></label><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Save Preferences</button></div><div class="settings-status" id="settingsGeneralStatus" aria-live="polite"></div></div></form></section>
+   <section class="settings-card"><h2>▦　Accessories Management</h2><p>Shared accessory options for Add New Device. Defaults are always available and cannot be removed.</p><div id="accessoriesManageList"><p class="settings-note">Loading accessories…</p></div><form id="accessoriesAddForm" class="settings-form" style="margin-top:14px"><label class="settings-field">New Accessory<input id="newLibraryAccessory" maxlength="100" placeholder="e.g. Mouse" autocomplete="off"></label><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit" id="accessoriesAddBtn">Add Accessory</button></div></div></form><p class="settings-status" id="accessoriesManageMessage" aria-live="polite"></p></section><section class="settings-card"><h2>⚙　General Settings</h2><p>Choose the system's display preferences.</p><form id="settingsGeneralForm" class="settings-form"><label class="settings-field">Currency<select name="currency"><option value="LKR">LKR (Rs.)</option><option value="USD">USD ($)</option></select></label><label class="settings-field">Date Format<select name="dateFormat"><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="DD-MM-YYYY">DD-MM-YYYY</option></select></label><label class="settings-field wide">Language<select name="language"><option value="English">English</option><option value="Sinhala">සිංහල</option></select></label><div class="settings-field wide"><div class="settings-actions"><button class="settings-btn" type="submit">Save Preferences</button></div><div class="settings-status" id="settingsGeneralStatus" aria-live="polite"></div></div></form></section>
    <section class="settings-card"><h2>💳　Payment Methods</h2><p>Enable or disable payment methods available in entry forms. Bank Payment is a shared method.</p><div id="settingsPaymentMethods" class="settings-list"><div class="settings-row">Cash <input class="settings-switch" type="checkbox" data-method="Cash" checked></div><div class="settings-row">Bank Transfer <input class="settings-switch" type="checkbox" data-method="Bank Transfer" checked></div><div class="settings-row">Card <input class="settings-switch" type="checkbox" data-method="Card" checked></div><div class="settings-row">Cheque <input class="settings-switch" type="checkbox" data-method="Cheque" checked></div><div class="settings-row">Bank Payment (Common) <input class="settings-switch" type="checkbox" data-method="Bank Payment" checked></div></div><div class="settings-actions"><button class="settings-btn" id="settingsSavePayments" type="button">Save Payment Methods</button></div><div class="settings-status" id="settingsPaymentStatus" aria-live="polite"></div></section>
    <section class="settings-card"><h2>🎨　Change Theme</h2><p>Choose a system colour palette. Blue + White is the default theme.</p><div class="theme-options" id="settingsThemeOptions">
     <button class="theme-choice" type="button" data-theme-choice="default"><span class="theme-swatch"><i style="background:#0875e8"></i><i style="background:#fff;border:1px solid #ddd"></i></span>Blue + White · Default</button>
@@ -1899,7 +1899,7 @@ body[data-inet-theme="dark"] .he-stat strong,body[data-inet-theme="dark"] .he-pa
    </div><div class="settings-actions"><button class="settings-btn secondary" id="settingsRestoreTheme" type="button">Restore Default</button></div><div class="settings-status" id="settingsThemeStatus" aria-live="polite"></div><p class="settings-note">Your selected theme is saved to the shared D1 database and remains after refresh and on other signed-in devices.</p></section>
    <section class="settings-card"><h2>💾　Local Backup &amp; Restore</h2><p>Export a versioned backup of your business data, or restore a backup onto this device. Restores never overwrite live D1 data automatically.</p><div class="settings-row"><span>Connection</span><b>See the indicator in the top bar</b></div><div class="settings-row"><span>Pending Sync</span><b id="backupPendingCount">0</b></div><div class="settings-row"><span>Last Successful Sync</span><b id="backupLastSync">—</b></div><div class="settings-row"><span>Duplicate Protection</span><b id="syncProtectionStatus">Active (server-confirmed on sync)</b></div><div class="settings-row"><span>Last Backup</span><b id="backupLastDate">Never</b></div><div class="settings-row"><span>Backup File Size</span><b id="backupLastSize">—</b></div><div id="syncConflictList"></div><div id="backupHistory" class="settings-list"></div><div class="settings-actions"><button class="settings-btn secondary" id="backupCreateBtn" type="button">Create + Download Backup</button><button class="settings-btn secondary" id="backupRestoreBtn" type="button">Restore Backup</button><input type="file" id="backupFileInput" accept="application/json,.json" hidden><button class="settings-btn" id="backupSyncNowBtn" type="button">Sync Now</button></div><div class="settings-status" id="backupStatus" aria-live="polite"></div><p class="settings-note">Backups contain business data (customers, devices, invoices, quotations, inventory and settings) and must be stored securely. Passwords are never stored locally. Restore replaces local data on this device only after confirmation; the D1 database is never overwritten automatically. Offline changes are queued on this device and uploaded when the connection returns.</p></section><section class="settings-card"><h2>ⓘ　System Information</h2><p>Basic information about this application.</p><div class="settings-list"><div class="settings-row"><span>System Name</span><b>INET Business System</b></div><div class="settings-row"><span>Version</span><b>Version 1.51</b></div><div class="settings-row"><span>Database Status</span><b>API / D1 status: configured (verify live connection)</b></div></div><p class="settings-note">Local backup and restore is available in the Local Backup &amp; Restore card above. Live data remains in Cloudflare D1.</p></section>
   </div>
-   <div class="settings-modal-backdrop" id="disableUserModal" hidden>
+   <div class="settings-modal-backdrop" id="deleteAccessoryModal" hidden><div class="settings-modal" role="alertdialog" aria-modal="true" aria-labelledby="deleteAccessoryTitle"><h3 id="deleteAccessoryTitle">Remove Accessory</h3><p id="deleteAccessoryText">Remove this accessory from the shared options? Existing device records will keep their saved accessories.</p><div class="settings-modal-actions"><button type="button" class="settings-btn secondary" id="deleteAccessoryCancel">Cancel</button><button type="button" class="settings-btn danger" id="deleteAccessoryConfirm">Remove</button></div></div></div><div class="settings-modal-backdrop" id="disableUserModal" hidden>
     <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="disableUserTitle" aria-describedby="disableUserDesc">
      <h3 id="disableUserTitle">Disable User</h3>
      <p id="disableUserDesc">This user will no longer be able to sign in. Their account and history are kept. To confirm, type the username exactly as shown.</p>
@@ -3120,12 +3120,13 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
         remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
         remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
         label.append(cb, text, remove);
-        accBox2.querySelector('.acc-custom-list').appendChild(label);
+        accBox2.querySelector('.acc-custom-list').appendChild(label);fetchWithTimeout('/api/accessories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:value})}).catch(()=>{});
         customInput.value = ''; customInput.focus();
       });
       customInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); moreBtn?.click(); } });
     };
     wireAccBox2();
+    (async () => { try { const r = await fetchWithTimeout('/api/accessories', { credentials: 'same-origin', cache: 'no-store' }); const d = await r.json(); if (r.ok && Array.isArray(d.accessories)) d.accessories.filter(a => !a.isDefault).forEach(a => { const v = String(a.name || '').trim(); if (!v) return; const existing = [...overlay.querySelectorAll('input[name="deviceAccessory"]')].map(el => String(el.value || '').trim().toLowerCase()); if (existing.includes(v.toLowerCase())) return; const label = document.createElement('label'); label.className = 'acc-option'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'deviceAccessory'; cb.value = v; const text = document.createElement('span'); text.textContent = ' ' + v; label.append(cb, text); overlay.querySelector('.acc-options')?.appendChild(label); }); } catch (e) {} })();
 overlay.querySelector('[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
@@ -3224,11 +3225,12 @@ overlay.querySelector('[name="brand"]').focus();
       remove.type = 'button'; remove.className = 'acc-custom-remove'; remove.textContent = '×'; remove.title = 'Remove ' + value;
       remove.addEventListener('click', ev => { ev.preventDefault(); label.remove(); });
       label.append(cb, text, remove);
-      overlay.querySelector('.acc-custom-list').appendChild(label);
+      overlay.querySelector('.acc-custom-list').appendChild(label);fetchWithTimeout('/api/accessories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:value})}).catch(()=>{});
       editCustomInput.value = ''; editCustomInput.focus();
     };
     editMoreBtn?.addEventListener('click', addCustom);
     editCustomInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); addCustom(); } });
+    (async () => { try { const r = await fetchWithTimeout('/api/accessories', { credentials: 'same-origin', cache: 'no-store' }); const d = await r.json(); if (r.ok && Array.isArray(d.accessories)) d.accessories.filter(a => !a.isDefault).forEach(a => { const v = String(a.name || '').trim(); if (!v) return; const existing = [...overlay.querySelectorAll('input[name="editAccessory"]')].map(el => String(el.value || '').trim().toLowerCase()); if (existing.includes(v.toLowerCase())) return; const label = document.createElement('label'); label.className = 'acc-option'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'editAccessory'; cb.value = v; const text = document.createElement('span'); text.textContent = ' ' + v; label.append(cb, text); overlay.querySelector('.acc-options')?.appendChild(label); }); } catch (e) {} })();
     overlay.querySelector('input[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();
@@ -4850,6 +4852,48 @@ window.initSettings = async function(){
   });
   loadUsers();
  })();
+  // Accessories Management (shared library via /api/accessories)
+  (function wireAccessoriesManagement(){
+   const listEl = $('accessoriesManageList'), msgEl = $('accessoriesManageMessage'), form = $('accessoriesAddForm');
+   if (!listEl || !form) return;
+   let library = [], pendingDelete = null, accSaving = false;
+   const escA = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   const accStatus = (m, e) => { if (msgEl) { msgEl.textContent = m || ''; msgEl.style.color = e ? '#b42332' : '#16804d'; } };
+   async function accApi(path, method, body) { const res = await fetch(path, { method: method || 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }); const data = await res.json().catch(() => ({})); if (!res.ok || data.success === false) throw new Error(data.error || 'Accessories request failed.'); return data; }
+   function renderAcc() {
+     const isOperator = !!library._isOperator;
+     if (!library.length) { listEl.innerHTML = '<p class="settings-note">No accessories available yet.</p>'; return; }
+     listEl.innerHTML = library.map(a => '<div class="settings-user"><span><b>' + escA(a.name) + '</b><small>' + (a.isDefault ? 'Default accessory' : 'Custom accessory') + '</small></span><span>' + (a.isDefault ? '<span class="settings-badge">Default</span>' : (isOperator ? '<button type="button" class="settings-btn secondary" data-acc-delete="' + escA(a.id) + '">Remove</button>' : '<span class="settings-badge">Custom</span>')) + '</span></div>').join('');
+   }
+   async function loadAcc() { try { const d = await accApi('/api/accessories', 'GET'); library = d.accessories || []; library._isOperator = d.currentUser?.role === 'operator'; renderAcc(); } catch (e) { listEl.innerHTML = '<p class="settings-note">Accessories unavailable: ' + escA(e.message) + '</p>'; accStatus(e.message, true); } }
+   form.addEventListener('submit', async e => {
+     e.preventDefault(); if (accSaving) return;
+     const name = String($('newLibraryAccessory').value || '').trim();
+     if (!name) { accStatus('Enter an accessory name.', true); return; }
+     accSaving = true; const btn = $('accessoriesAddBtn'); if (btn) btn.disabled = true;
+     try { await accApi('/api/accessories', 'POST', { name }); $('newLibraryAccessory').value = ''; await loadAcc(); accStatus('Accessory added.'); }
+     catch (err) { accStatus(err.message, true); }
+     finally { accSaving = false; if (btn) btn.disabled = false; }
+   });
+   listEl.addEventListener('click', e => {
+     const del = e.target.closest('[data-acc-delete]'); if (!del) return;
+     const item = library.find(x => String(x.id) === del.dataset.accDelete); if (!item) return;
+     pendingDelete = item;
+     const t = $('deleteAccessoryText'); if (t) t.textContent = 'Remove "' + item.name + '" from the shared accessory options? Existing device records will keep their saved accessories.';
+     const m = $('deleteAccessoryModal'); if (m) m.hidden = false;
+   });
+   const closeDel = () => { const m = $('deleteAccessoryModal'); if (m) m.hidden = true; pendingDelete = null; };
+   if ($('deleteAccessoryCancel')) $('deleteAccessoryCancel').addEventListener('click', closeDel);
+   if ($('deleteAccessoryModal')) { $('deleteAccessoryModal').addEventListener('click', e => { if (e.target === $('deleteAccessoryModal')) closeDel(); }); $('deleteAccessoryModal').addEventListener('keydown', e => { if (e.key === 'Escape') closeDel(); }); }
+   if ($('deleteAccessoryConfirm')) $('deleteAccessoryConfirm').addEventListener('click', async () => {
+     if (!pendingDelete) return;
+     const btn = $('deleteAccessoryConfirm'); btn.disabled = true;
+     try { await accApi('/api/accessories/' + pendingDelete.id, 'DELETE'); const nm = pendingDelete.name; closeDel(); await loadAcc(); accStatus('Accessory "' + nm + '" removed from shared options.'); }
+     catch (err) { accStatus(err.message, true); }
+     finally { btn.disabled = false; }
+   });
+   loadAcc();
+  })();
 applyTheme(settings.theme||'default');
 };
 (function(){
