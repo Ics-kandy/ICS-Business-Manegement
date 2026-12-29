@@ -3072,6 +3072,34 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
   };
   const showCustomerNotice = text => { const banner = document.createElement('p'); banner.className = 'customer-device-empty'; banner.style.cssText = 'margin-bottom:12px;background:#e9f9ef;color:#087a42;border-style:solid'; banner.textContent = text; (host.parentNode || host).prepend(banner); setTimeout(() => banner.remove(), 5000); };
   const fetchWithTimeout = async (url, opts = {}) => { const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 20000); try { return await fetch(url, { ...opts, signal: controller.signal }); } finally { clearTimeout(timer); } };
+  const loadAccessoriesLibrary = async () => {
+    const r = await fetch('/api/accessories', { credentials: 'same-origin', cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(d.accessories)) throw new Error(d.error || 'Could not load accessories.');
+    return d.accessories;
+  };
+  const appendLibraryOptions = async (overlayEl, inputName) => {
+    const statusEl = overlayEl.querySelector('[data-accessories-status]');
+    try {
+      const list = await loadAccessoriesLibrary();
+      list.filter(a => !a.isDefault).forEach(a => {
+        const v = String(a.name || '').trim();
+        if (!v) return;
+        const existing = [...overlayEl.querySelectorAll('input[name="' + inputName + '"]')].map(el => String(el.value || '').trim().toLowerCase());
+        if (existing.includes(v.toLowerCase())) return;
+        const label = document.createElement('label');
+        label.className = 'acc-option';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.name = inputName; cb.value = v;
+        const text = document.createElement('span'); text.textContent = ' ' + v;
+        label.append(cb, text);
+        overlayEl.querySelector('.acc-options')?.appendChild(label);
+      });
+      if (statusEl) statusEl.textContent = '';
+    } catch (e) {
+      if (statusEl) { statusEl.textContent = 'Could not load saved accessories — showing defaults.'; statusEl.style.color = '#b42332'; }
+    }
+  };
   const addDevice = () => {
     document.querySelector('.customer-edit-overlay')?.remove();
     const overlay=document.createElement('div'); overlay.className='customer-edit-overlay';
@@ -3090,7 +3118,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
 <label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Charger"> Charger</label>
 <label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Power Cable"> Power Cable</label>
 <label class="acc-option"><input type="checkbox" name="deviceAccessory" value="Bag"> Bag</label>
-</div><div class="acc-custom-list"></div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
+</div><div class="acc-custom-list"></div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div><p class="acc-lib-status" data-accessories-status role="status" style="font-size:12px;margin:6px 2px 0"></p></div>
         <p class="customer-edit-error" role="alert" hidden></p>
         <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">＋ Add Device</button></div>
       </form></section>`;
@@ -3126,7 +3154,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       customInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); moreBtn?.click(); } });
     };
     wireAccBox2();
-    (async () => { try { const r = await fetchWithTimeout('/api/accessories', { credentials: 'same-origin', cache: 'no-store' }); const d = await r.json(); if (r.ok && Array.isArray(d.accessories)) d.accessories.filter(a => !a.isDefault).forEach(a => { const v = String(a.name || '').trim(); if (!v) return; const existing = [...overlay.querySelectorAll('input[name="deviceAccessory"]')].map(el => String(el.value || '').trim().toLowerCase()); if (existing.includes(v.toLowerCase())) return; const label = document.createElement('label'); label.className = 'acc-option'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'deviceAccessory'; cb.value = v; const text = document.createElement('span'); text.textContent = ' ' + v; label.append(cb, text); overlay.querySelector('.acc-options')?.appendChild(label); }); } catch (e) {} })();
+    appendLibraryOptions(overlay, 'deviceAccessory');
 overlay.querySelector('[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget,save=form.querySelector('.customer-edit-save'),error=form.querySelector('.customer-edit-error'),data=new FormData(form);
@@ -3198,7 +3226,7 @@ overlay.querySelector('[name="brand"]').focus();
             <option value="Completed / Done" ${String(device.job_status||'Pending')==='Completed / Done'?'selected':''}>Completed / Done</option>
           </select></label>
 <label class="wide">Job / Device Notes<textarea name="deviceNotes" rows="3" maxlength="500" placeholder="Job / device notes">${esc(deviceNoteText(device))}</textarea></label>
-           <div class="acc-section" data-accessories-received="true"><div class="acc-title">Accessories Received</div><div class="acc-options">${['Battery','Charger','Power Cable','Bag'].map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${a}"${(deviceAccessoriesList(device).includes(a)?' checked':'')}>${a}</label>`).join('')}</div><div class="acc-custom-list">${deviceAccessoriesList(device).filter(a=>!['Battery','Charger','Power Cable','Bag'].includes(a)).map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${esc(a)}" checked> ${esc(a)}<button type="button" class="acc-custom-remove" data-acc-remove title="Remove ${esc(a)}">×</button></label>`).join('')}</div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div></div>
+           <div class="acc-section" data-accessories-received="true"><div class="acc-title">Accessories Received</div><div class="acc-options">${['Battery','Charger','Power Cable','Bag'].map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${a}"${(deviceAccessoriesList(device).includes(a)?' checked':'')}>${a}</label>`).join('')}</div><div class="acc-custom-list">${deviceAccessoriesList(device).filter(a=>!['Battery','Charger','Power Cable','Bag'].includes(a)).map(a=>`<label class="acc-option"><input type="checkbox" name="editAccessory" value="${esc(a)}" checked> ${esc(a)}<button type="button" class="acc-custom-remove" data-acc-remove title="Remove ${esc(a)}">×</button></label>`).join('')}</div><div class="acc-more-row"><input type="text" name="customAccessory" maxlength="100" placeholder="Add another accessory"><button type="button" class="acc-more-btn">+ Add More</button></div><p class="acc-lib-status" data-accessories-status role="status" style="font-size:12px;margin:6px 2px 0"></p></div>
           <p class="customer-edit-error" role="alert" hidden></p>
           <div class="customer-edit-actions"><button type="button" class="customer-edit-cancel">Cancel</button><button type="submit" class="customer-edit-save">Save Changes</button></div>
         </form>
@@ -3230,7 +3258,7 @@ overlay.querySelector('[name="brand"]').focus();
     };
     editMoreBtn?.addEventListener('click', addCustom);
     editCustomInput?.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); addCustom(); } });
-    (async () => { try { const r = await fetchWithTimeout('/api/accessories', { credentials: 'same-origin', cache: 'no-store' }); const d = await r.json(); if (r.ok && Array.isArray(d.accessories)) d.accessories.filter(a => !a.isDefault).forEach(a => { const v = String(a.name || '').trim(); if (!v) return; const existing = [...overlay.querySelectorAll('input[name="editAccessory"]')].map(el => String(el.value || '').trim().toLowerCase()); if (existing.includes(v.toLowerCase())) return; const label = document.createElement('label'); label.className = 'acc-option'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'editAccessory'; cb.value = v; const text = document.createElement('span'); text.textContent = ' ' + v; label.append(cb, text); overlay.querySelector('.acc-options')?.appendChild(label); }); } catch (e) {} })();
+    appendLibraryOptions(overlay, 'editAccessory');
     overlay.querySelector('input[name="brand"]').focus();
     overlay.querySelector('form').addEventListener('submit',async e=>{
       e.preventDefault();
