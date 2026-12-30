@@ -1383,6 +1383,7 @@ body.authenticated #appMain > .customer-panel {
 <button class="outline" id="shareWhatsApp" type="button">Share Collection Receipt via WhatsApp</button>
 <button class="outline" id="copyReceiptLink" type="button">Copy Collection Receipt PDF Link</button>
 <button class="outline" id="viewReceiptPdf" type="button">View Collection Receipt PDF</button>
+<button class="save" id="saveCollectionReceipt" type="button">Save</button>
 </div>
 <section id="repairDocumentActions" class="panel hidden" aria-label="Repair document actions"><h2>▤　Repair Documents</h2><div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px"><button type="button" class="outline" id="addRepairQuotation" style="padding:12px 18px;border-radius:10px;font-weight:700">＋ Add Quotation</button><button type="button" class="save" id="addRepairInvoice" style="padding:12px 18px;border-radius:10px;font-weight:700">＋ Add Invoice</button></div><p style="padding:0 18px 14px;margin:0;font-size:12px;color:#71839a">The customer and repair job are saved first, then the quotation or invoice opens for this same customer and device. No duplicate customer is created.</p></section><!-- QUOTATION DETAILS -->
 <section aria-labelledby="quotationHeading" class="quotation-panel" id="quotationPanel">
@@ -3569,6 +3570,32 @@ $("copyReceiptLink")?.addEventListener("click", async () => {
 });
 $("viewReceiptPdf")?.addEventListener("click", async () => {
   try { const link = await getRegistrationShareLink(); if (!link) return; window.open(link, '_blank'); } catch (e) { $("status").textContent = e.message; }
+});
+let collectionReceiptSaved = false;
+$("saveCollectionReceipt")?.addEventListener("click", async () => {
+  const btn = $("saveCollectionReceipt");
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    if (!savedCustomer) { const c = await saveCustomer(); if (!c) return; }
+    const bizProfile = await window.loadINETBusinessProfile(true);
+    if (!bizProfile) throw new Error('Business profile could not be loaded from D1.');
+    fillReceipt(savedCustomer);
+    const pdfBytes = await window.generateINETReceiptPdf(document.getElementById('receipt'));
+    const r = await fetch('/api/receipts/save', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerCode: savedCustomer.customer_code || '', pdfBase64: window.inetPdfBytesToBase64(pdfBytes) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.success === false) throw new Error(d.error || 'Could not save collection receipt.');
+    collectionReceiptSaved = true;
+    btn.textContent = "Saved";
+    $("status").textContent = "Collection receipt saved.";
+  } catch (e) { $("status").textContent = e.message; }
+  finally { if (!collectionReceiptSaved) { btn.disabled = false; btn.textContent = "Save"; } }
+});
+const receiptSaveRoot = $("saveCollectionReceipt")?.closest('form') || $("saveCollectionReceipt")?.parentElement?.parentElement;
+receiptSaveRoot?.addEventListener('input', () => {
+  const btn = $("saveCollectionReceipt");
+  if (collectionReceiptSaved && btn) { collectionReceiptSaved = false; btn.disabled = false; btn.textContent = "Save"; }
 });
 $("printReceipt").onclick = async () => {
   const bizProfileR = await window.loadINETBusinessProfile(true);
