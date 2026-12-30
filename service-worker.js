@@ -3,7 +3,7 @@
    first online visit. API requests (/api/) are never cached and always
    go to the network; offline mutations are queued by the page in
    IndexedDB and synced when connectivity returns. */
-const CACHE_NAME = 'inet-shell-v74';
+const CACHE_NAME = 'inet-shell-v75';
 const SHELL = [
   '/',
   '/index.html',
