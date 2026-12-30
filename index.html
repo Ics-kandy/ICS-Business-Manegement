@@ -107,7 +107,6 @@ body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;backg
 /* Complete palette accents for all selectable themes */
 body[data-inet-theme="ocean"] .settings-btn:not(.secondary),body[data-inet-theme="ocean"] .finance-period.active{background:#0756a5;border-color:#0756a5}body[data-inet-theme="emerald"] .settings-btn:not(.secondary),body[data-inet-theme="emerald"] .finance-period.active{background:#087f5b;border-color:#087f5b}body[data-inet-theme="purple"] .settings-btn:not(.secondary),body[data-inet-theme="purple"] .finance-period.active{background:#6842a6;border-color:#6842a6}body[data-inet-theme="teal"] .settings-btn:not(.secondary),body[data-inet-theme="teal"] .finance-period.active{background:#087e8b;border-color:#087e8b}
 body[data-inet-theme="ocean"] .quick-action:hover{border-color:#0756a5}body[data-inet-theme="emerald"] .quick-action:hover{border-color:#07845f}body[data-inet-theme="purple"] .quick-action:hover{border-color:#7046b8}body[data-inet-theme="teal"] .quick-action:hover{border-color:#087f8c}
-
 </style>
 <style>
 /* style.css */
@@ -365,7 +364,6 @@ textarea#serviceDescription {
 #accessoriesSection .addrow input{flex:1;min-width:0}
 #accessoriesSection .secondary-btn{border:1px solid #0875e8;border-radius:8px;background:#fff;color:#0759a8;padding:8px 14px;font-weight:600;cursor:pointer}
 @media(max-width:600px){#accessoriesSection .accessory-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#accessoriesSection .addrow{max-width:none}}
-
 </style>
 <style>
 /* dashboard.css */
@@ -519,7 +517,6 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
     order: 4 !important;
   }
 }
-
 </style>
 <style>
 /* customers.css */
@@ -608,7 +605,6 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 @media(max-width:950px){.profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-row{grid-template-columns:minmax(125px,1fr) minmax(120px,1fr) auto 20px}.customer-row .customer-phone{display:none}}
 @media(max-width:620px){.customer-list-panel,.customer-profile-panel{padding:12px}.customer-toolbar{align-items:stretch;flex-direction:column}.customer-search-box{max-width:none;flex-direction:row}.customer-search-box small{display:none}.customer-row{grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;padding:9px}.customer-row .customer-name{display:none}.customer-row .customer-phone{display:none}.customer-row .view-details{padding:7px 10px}.profile-fields{grid-template-columns:1fr 1fr}.customer-list-foot{flex-direction:column}}
 @media(max-width:390px){.profile-fields{grid-template-columns:1fr}}
-
 </style>
 <style>
 /* quotations.css */
@@ -1380,6 +1376,14 @@ body.authenticated #appMain > .customer-panel {
 </div>
 </div>
 </section>
+<div class="actions collection-receipt-actions" style="margin-bottom:14px">
+<button class="receipt" id="printReceipt">
+                        ▣　Print Collection Receipt
+                    </button>
+<button class="outline" id="shareWhatsApp" type="button">Share Collection Receipt via WhatsApp</button>
+<button class="outline" id="copyReceiptLink" type="button">Copy Collection Receipt PDF Link</button>
+<button class="outline" id="viewReceiptPdf" type="button">View Collection Receipt PDF</button>
+</div>
 <section id="repairDocumentActions" class="panel hidden" aria-label="Repair document actions"><h2>▤　Repair Documents</h2><div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 18px"><button type="button" class="outline" id="addRepairQuotation" style="padding:12px 18px;border-radius:10px;font-weight:700">＋ Add Quotation</button><button type="button" class="save" id="addRepairInvoice" style="padding:12px 18px;border-radius:10px;font-weight:700">＋ Add Invoice</button></div><p style="padding:0 18px 14px;margin:0;font-size:12px;color:#71839a">The customer and repair job are saved first, then the quotation or invoice opens for this same customer and device. No duplicate customer is created.</p></section><!-- QUOTATION DETAILS -->
 <section aria-labelledby="quotationHeading" class="quotation-panel" id="quotationPanel">
 <h2 id="quotationHeading">
@@ -1438,13 +1442,11 @@ body.authenticated #appMain > .customer-panel {
 </section>
 <!-- ACTION BUTTONS -->
 <div class="actions quote-actions-bottom">
-<button class="receipt" id="printReceipt">
-                        ▣　Print Collection Receipt
-                    </button>
+
 <div>
-<button class="outline" id="shareWhatsApp" type="button">Share Collection Receipt via WhatsApp</button>
-<button class="outline" id="copyReceiptLink" type="button">Copy Collection Receipt PDF Link</button>
-<button class="outline" id="viewReceiptPdf" type="button">View Collection Receipt PDF</button>
+
+
+
 <button class="outline" id="saveNew">
                             Save as Draft
                         </button>
