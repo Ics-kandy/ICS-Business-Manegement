@@ -2594,6 +2594,8 @@ window.loadINETBusinessProfile(true);
   let selectedDeviceId = devices.length ? String(devices[0].id) : '';
   let deviceDocs = { invoices: [], quotations: [] };
   let deviceDocsFor = '';
+  let legacyDocsFor = '';
+  let legacyDocsLoadedFor = '';
   let selectedInvoiceDocId = '';
   let selectedQuotationDocId = '';
   let devicePageId = '';
@@ -2601,13 +2603,14 @@ window.loadINETBusinessProfile(true);
   const deviceNoteText = dev => { try { const n = JSON.parse(customer.service_notes || '{}'); const dn = n && n.deviceNotes && n.deviceNotes[String(dev.id)]; if (typeof dn === 'string' && dn.trim()) return dn; } catch {} return String(customer.service_description || '').trim(); };
   const render = () => {
     const selected = devices.find(d => String(d.id) === selectedDeviceId) || null;
-    if (selected && !/^\d+$/.test(String(selected.id)) && deviceDocsFor !== String(selected.id)) { deviceDocsFor = String(selected.id); deviceDocs = { invoices: [], quotations: [] }; }
+    if (selected && !/^\d+$/.test(String(selected.id)) && deviceDocsFor !== String(selected.id)) { deviceDocsFor = String(selected.id); legacyDocsFor = ''; legacyDocsLoadedFor = ''; deviceDocs = { invoices: [], quotations: [] }; }
     const deviceTable = devices.length ? `<div class="customer-device-table-wrap"><table class="customer-device-table"><thead><tr><th>#</th><th>Brand</th><th>Device Type</th><th>Model</th><th>Serial Number</th><th>Status</th><th></th></tr></thead><tbody>${devices.map((d,i)=>`<tr data-device-row="${esc(d.id)}" class="${String(d.id)===selectedDeviceId?'selected':''}"><td>${i+1}</td><td>${esc(d.brand||'—')}</td><td>${esc(d.device_type||'—')}</td><td>${esc(d.model||'—')}</td><td>${esc(d.serial_number||'—')}</td><td><span class="device-status-pill">Registered</span></td><td><span class="device-delete-btn" data-device-delete="${esc(d.id)}" role="button" tabindex="0" title="Delete device" aria-label="Delete device ${esc(d.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span></td></tr>`).join('')}</tbody></table></div>` : '<div class="customer-device-empty">No device information was saved for this customer yet. Use “Add Device” to register a device.</div>';
   const jobActionsPanel = (selected, forDevicePage = false) => {
-    const showDocs = deviceDocsFor === String(selected.id) && /^\d+$/.test(String(selected.id));
+    const isLegacyDevice = !/^\d+$/.test(String(selected.id));
+    const showDocs = isLegacyDevice ? legacyDocsLoadedFor === String(selected.id) : deviceDocsFor === String(selected.id);
     const invoiceDocs = showDocs ? deviceDocs.invoices : [];
     const quotationDocs = showDocs ? deviceDocs.quotations : [];
-    const docsLoading = deviceDocsFor !== String(selected.id);
+    const docsLoading = isLegacyDevice ? legacyDocsLoadedFor !== String(selected.id) : deviceDocsFor !== String(selected.id);
     const docGroup = (kindLabel, prefix, docs, selectId, selectedId) => {
       const dis = docs.length ? '' : ' disabled';
       const emptyMsg = docs.length ? '' : `<p class="job-doc-empty">${docsLoading ? 'Loading documents…' : `No ${kindLabel.toLowerCase()} for this device.`}</p>`;
@@ -2665,8 +2668,7 @@ window.loadINETBusinessProfile(true);
         if (isInteractive(e)) return;
         const id = String(row.dataset.deviceRow);
         selectedDeviceId = id; devicePageId = '';
-        host.querySelectorAll('[data-device-row]').forEach(other => other.classList.toggle('selected', other === row));
-        updateSelectedWorkspace(devices.find(d => String(d.id) === id) || null);
+        render();
       });
       row.addEventListener('dblclick', e => {
         if (isInteractive(e)) return;
@@ -2754,6 +2756,7 @@ window.loadINETBusinessProfile(true);
     host.querySelector('.job-view-quotation')?.addEventListener('click', e => shareDeviceDocument('QUOTATION', 'view', e.currentTarget));
     host.querySelector('.job-copy-quotation')?.addEventListener('click', e => shareDeviceDocument('QUOTATION', 'copy', e.currentTarget));
     if (selected && /^\d+$/.test(String(selected.id)) && deviceDocsFor !== String(selected.id)) loadDeviceDocuments(selected);
+    else if (selected && !/^\d+$/.test(String(selected.id)) && legacyDocsFor !== String(selected.id)) { legacyDocsFor = String(selected.id); loadLegacyCustomerDocuments(); }
     if (window.INETUserRole && window.INETUserRole !== 'operator') host.querySelectorAll('.device-delete-btn,.job-delete-customer,.device-page-delete').forEach(el => { el.style.display = 'none'; });
   };
       const shareDeviceReceipt = async (device, mode) => {
@@ -2934,7 +2937,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     const doc = docs.find(d => String(d.id) === String(wantedId)) || docs[0];
     if (!doc) { alert(`No ${kind.toLowerCase()} is linked to this device.`); return; }
     const linkedOk = String(doc.device_id || '') === String(selectedDeviceId) || doc.device_id === null || doc.device_id === undefined;
-    if (!/^\d+$/.test(String(selectedDeviceId)) || !linkedOk) { alert('This document does not belong to the selected device.'); return; }
+    const isLegacySelected = !/^\d+$/.test(String(selectedDeviceId)); if ((isLegacySelected && !(doc.device_id === null || doc.device_id === undefined)) || (!isLegacySelected && !linkedOk)) { alert('This document does not belong to the selected device.'); return; }
     if (doc.customer_id != null && String(doc.customer_id) !== String(customer.id)) { alert('This document does not belong to this customer.'); return; }
     if (doc.customer_code && customer.customer_code && String(doc.customer_code) !== String(customer.customer_code)) { alert('This document does not belong to this customer.'); return; }
     const original = btn ? btn.innerHTML : '';
@@ -2977,6 +2980,31 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       if (!quotations.some(d => String(d.id) === String(selectedQuotationDocId))) selectedQuotationDocId = quotations[0] ? String(quotations[0].id) : '';
       render();
     } catch (e) { deviceDocs = { invoices: [], quotations: [] }; if (String(selectedDeviceId) === deviceId) render(); }
+  };
+  const loadLegacyCustomerDocuments = async () => {
+    const fetchList = async params => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const r = await fetch('/api/documents?' + params, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Could not load documents.');
+        const rows = Array.isArray(d.documents) ? d.documents : [];
+        return rows.filter(doc => (String(doc.customer_id) === String(customer.id) || (customer.customer_code && doc.customer_code === customer.customer_code)) && (doc.device_id === null || doc.device_id === undefined));
+      } finally { clearTimeout(timer); }
+    };
+    try {
+      const [invoices, quotations] = await Promise.all([
+        fetchList('documentType=INVOICE'),
+        fetchList('documentType=QUOTATION&list=1')
+      ]);
+      if (String(selectedDeviceId) !== 'legacy') return;
+      deviceDocs = { invoices, quotations };
+      legacyDocsLoadedFor = 'legacy';
+      if (!invoices.some(d => String(d.id) === String(selectedInvoiceDocId))) selectedInvoiceDocId = invoices[0] ? String(invoices[0].id) : '';
+      if (!quotations.some(d => String(d.id) === String(selectedQuotationDocId))) selectedQuotationDocId = quotations[0] ? String(quotations[0].id) : '';
+      render();
+    } catch (e) { deviceDocs = { invoices: [], quotations: [] }; if (String(selectedDeviceId) === 'legacy') { legacyDocsLoadedFor = 'legacy'; render(); } }
   };
   const printDeviceReceipt = async (device) => {
     if (!device) return;
