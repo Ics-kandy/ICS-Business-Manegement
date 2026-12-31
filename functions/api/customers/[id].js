@@ -44,7 +44,7 @@ export async function onRequest({ request, env, params }) {
       const phone = String(data.contactNumber || "").trim();
       const nic = String(data.nic || "").trim();
       if (!name || !phone) return json({ error: "Customer name and phone number are required." }, 400);
-      const current = await env.DB.prepare("SELECT id, customer_name, contact_number, nic FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(id, id).first();
+      const current = await env.DB.prepare("SELECT id, customer_name, contact_number, second_phone, business_type, subcategory, nic FROM customers WHERE customer_code = ? OR CAST(id AS TEXT) = ?").bind(id, id).first();
       if (!current) return json({ error: "Customer not found." }, 404);
       const phoneDigits = value => String(value || "").replace(/\D/g, "");
       const normalizeName = value => String(value || "").trim().toLocaleLowerCase();
@@ -103,6 +103,11 @@ export async function onRequest({ request, env, params }) {
           normalizeNic(nic) !== normalizeNic(current.nic);
         if (personalChanged) return json({ error: "Assistants cannot change customer personal details." }, 403);
       }
+      if (data.businessType !== undefined && !String(data.businessType || "").trim()) return json({ error: "Business type is required." }, 400);
+      if (data.subcategory !== undefined && !String(data.subcategory || "").trim()) return json({ error: "Service / Subcategory is required." }, 400);
+      const secondPhoneVal = data.secondPhone !== undefined ? (String(data.secondPhone || "").trim().slice(0, 30) || null) : (current.second_phone ?? null);
+      const businessTypeVal = data.businessType !== undefined ? String(data.businessType || "").trim().slice(0, 100) : (current.business_type ?? null);
+      const subcategoryVal = data.subcategory !== undefined ? String(data.subcategory || "").trim().slice(0, 100) : (current.subcategory ?? null);
       if (Array.isArray(data.accessories)) {
         // Accessories edit: normalize (trim, de-dupe case-insensitively, cap)
         // and update both accessories_json and the accessories list inside
@@ -119,10 +124,10 @@ export async function onRequest({ request, env, params }) {
         try { const parsed = JSON.parse(currentRow?.service_notes || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) notes = parsed; } catch {}
         notes.accessories = accessories;
         if (!notes.type) notes.type = "repair_device";
-        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, nic = ?, accessories_json = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
-          .bind(name, phone, nic || null, JSON.stringify(accessories), JSON.stringify(notes), current.id).run();
+        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, second_phone = ?, nic = ?, business_type = ?, subcategory = ?, accessories_json = ?, service_notes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
+          .bind(name, phone, secondPhoneVal, nic || null, businessTypeVal, subcategoryVal, JSON.stringify(accessories), JSON.stringify(notes), current.id).run();
       } else {
-        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, nic = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(name, phone, nic || null, current.id).run();
+        await env.DB.prepare("UPDATE customers SET customer_name = ?, contact_number = ?, second_phone = ?, nic = ?, business_type = ?, subcategory = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").bind(name, phone, secondPhoneVal, nic || null, businessTypeVal, subcategoryVal, current.id).run();
       }
       const customer = await env.DB.prepare("SELECT * FROM customers WHERE id = ?").bind(current.id).first();
       return json({ success: true, customer });

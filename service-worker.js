@@ -1,9 +1,9 @@
-/* INET Business Management System — service worker.
+﻿/* INET Business Management System â€” service worker.
    Caches the application shell so the app can open offline after the
    first online visit. API requests (/api/) are never cached and always
    go to the network; offline mutations are queued by the page in
    IndexedDB and synced when connectivity returns. */
-const CACHE_NAME = 'inet-shell-v75';
+const CACHE_NAME = 'inet-shell-v76';
 const SHELL = [
   '/',
   '/index.html',

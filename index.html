@@ -3279,40 +3279,8 @@ overlay.querySelector('[name="brand"]').focus();
     });
   };
   $('editCustomerPage')?.addEventListener('click',()=>{
-    document.querySelector('.customer-edit-overlay')?.remove();
-    const overlay=document.createElement('div');
-    overlay.className='customer-edit-overlay';
-    overlay.innerHTML=`
-      <section class="customer-edit-modal customer-edit-sketch" role="dialog" aria-modal="true" aria-labelledby="customerEditTitle">
-        <div class="customer-edit-sketch-head"><h2 id="customerEditTitle">Edit Customer</h2></div>
-        <form class="customer-edit-sketch-form">
-          <label>Customer Name <em>*</em><input name="customerName" type="text" value="${esc(customer.customer_name||'')}" required maxlength="160"></label>
-          <label>Customer Phone Number <em>*</em><input name="contactNumber" type="tel" value="${esc(customer.contact_number||'')}" required maxlength="30"></label>
-          <label>Customer NIC Number <em>*</em><input name="nic" type="text" value="${esc(customer.nic||'')}" required maxlength="30"></label>
-          <p class="customer-edit-sketch-error" role="alert" hidden></p>
-          <div class="customer-edit-sketch-actions"><button type="button" class="customer-edit-sketch-cancel">Cancel</button><button type="submit" class="customer-edit-sketch-save">Save Changes</button></div>
-        </form>
-      </section>`;
-    document.body.appendChild(overlay);
-    const close=()=>overlay.remove();
-    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-    overlay.querySelector('.customer-edit-sketch-cancel').addEventListener('click',close);
-    overlay.querySelector('input[name="customerName"]').focus();
-    overlay.querySelector('form').addEventListener('submit',async e=>{
-      e.preventDefault();
-      const form=e.currentTarget, save=form.querySelector('.customer-edit-sketch-save'), error=form.querySelector('.customer-edit-sketch-error');
-      const data=new FormData(form);
-      const customerName=String(data.get('customerName')||'').trim();
-      const contactNumber=String(data.get('contactNumber')||'').trim();
-      const nic=String(data.get('nic')||'').trim();
-      if(!customerName||!contactNumber||!nic){error.textContent='Please complete all required fields.';error.hidden=false;return;}
-      save.disabled=true;save.textContent='Saving...';error.hidden=true;
-      try{
-        const response=await fetch(`/api/customers/${encodeURIComponent(customer.customer_code||customer.id)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName,contactNumber,nic})});
-        const result=await response.json();if(!response.ok)throw new Error(result.error||'Customer update failed.');
-        try{const fr=await fetch('/api/customers/'+encodeURIComponent(customer.customer_code||customer.id),{credentials:'same-origin',cache:'no-store'});const fd=await fr.json().catch(()=>null);customer=(fr.ok&&fd&&fd.customer)?fd.customer:result.customer;}catch(e){customer=result.customer;}close();render();
-      }catch(err){error.textContent=err.message;error.hidden=false;save.disabled=false;save.textContent='Save Changes';}
-    });
+    window.__inetEditCustomerCode = customer.customer_code || String(customer.id);
+    if (window.INETNavigate) window.INETNavigate('registration');
   });
   render();
 };
@@ -3326,6 +3294,9 @@ const defaults = {
 };
 let categories = JSON.parse(JSON.stringify(defaults));
 let savedCustomer = null;
+let editingCustomer = null;
+const editCustomerCode = window.__inetEditCustomerCode || null;
+if (window.__inetEditCustomerCode) window.__inetEditCustomerCode = null;
 let quoteItems = [{ description: "", qty: 1, rate: 0 }];
 const money = value => `Rs. ${Number(value || 0).toLocaleString("en-LK", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
 
@@ -3414,6 +3385,52 @@ $("addQuoteItem").onclick = () => { quoteItems.push({description:"", qty:1, rate
 $("quoteDiscount").oninput = calculateQuote;
 $("quoteAdvance").oninput = calculateQuote;
 
+function populateRegistrationForEdit(c) {
+  const setVal = (id, v) => { const el = $(id); if (el) el.value = v || ""; };
+  setVal("customerName", c.customer_name);
+  setVal("contactNumber", c.contact_number);
+  if ($("addPhone")) $("addPhone").checked = !!c.second_phone;
+  if ($("secondPhone")) { $("secondPhone").classList.toggle("hidden", !c.second_phone); setVal("secondPhone", c.second_phone); }
+  setVal("nic", c.nic);
+  const bt = $("businessType");
+  if (bt && c.business_type) { bt.value = c.business_type; bt.dispatchEvent(new Event("change", { bubbles: true })); }
+  const sub = $("subcategory");
+  if (sub && c.subcategory && [...sub.options].some(o => o.value === c.subcategory)) sub.value = c.subcategory;
+  {
+    setVal("deviceType", c.product_type);
+    setVal("deviceBrand", c.brand);
+    setVal("deviceModel", c.model);
+    setVal("deviceSerial", c.serial_number);
+    setVal("deviceFault", c.service_description || "");
+    let acc = [];
+    try { const n = JSON.parse(c.service_notes || "{}"); if (Array.isArray(n.accessories)) acc = n.accessories; } catch {}
+    if (!acc.length && Array.isArray(c.accessories)) acc = c.accessories;
+    const box = $("accessoryOptions");
+    if (box) {
+      box.querySelectorAll('input[name="deviceAccessories"]').forEach(cb => { cb.checked = acc.some(a => String(a).trim().toLowerCase() === String(cb.value).trim().toLowerCase()); });
+      acc.forEach(a => {
+        const v = String(a || "").trim();
+        if (!v) return;
+        const exists = [...box.querySelectorAll('input[name="deviceAccessories"]')].some(el => String(el.value || "").trim().toLowerCase() === v.toLowerCase());
+        if (exists) return;
+        const label = document.createElement("label"); label.className = "accessory";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.name = "deviceAccessories"; cb.value = v; cb.checked = true;
+        label.append(cb, document.createTextNode(" " + v));
+        box.appendChild(label);
+      });
+    }
+  }
+  if ($("customerId")) $("customerId").textContent = c.customer_code || "";
+  const heading = document.querySelector("#appMain h1");
+  if (heading) heading.textContent = "Edit Customer";
+  const back = document.createElement("button");
+  back.type = "button"; back.className = "secondary-btn"; back.id = "editCustomerBack"; back.textContent = "← Back to Customer"; back.style.margin = "0 0 12px";
+  back.addEventListener("click", () => { if (window.INETNavigate) window.INETNavigate("customer-details", c.customer_code || String(c.id)); });
+  const mainEl = document.querySelector("#appMain");
+  if (mainEl) mainEl.insertBefore(back, mainEl.firstChild);
+  const saveNewBtn = $("saveNew"); if (saveNewBtn) saveNewBtn.style.display = "none";
+  $("status").textContent = "Editing customer " + (c.customer_code || "") + ".";
+}
 function collectCustomer() {
   const type = $("businessType").value;
   const quote = calculateQuote();
@@ -3461,7 +3478,36 @@ function fillReceipt(customer) {
     else { li.textContent = customer.business_type === "Repair" ? "No accessories specified" : "Items listed in the saved document"; $("rAccessories").append(li); } }
 }
 async function saveCustomer() {
-  const data = collectCustomer(), missing = validate(data);
+  const data = collectCustomer();
+  if (editingCustomer) {
+    const missingEdit = [];
+    if (!data.customerName) missingEdit.push("Customer Name");
+    if (!data.contactNumber) missingEdit.push("Contact Number");
+    if (missingEdit.length) { $("status").textContent = "Please complete: " + missingEdit.join(", "); return null; }
+    const button = $("save"), original = button.textContent;
+    button.disabled = true; button.textContent = "Saving…"; $("status").textContent = "Updating customer in D1 database…";
+    try {
+      const code = editingCustomer.customer_code || String(editingCustomer.id);
+      const payload = { customerName: data.customerName, contactNumber: data.contactNumber, nic: data.nic, secondPhone: data.secondPhone, businessType: data.businessType, subcategory: data.subcategory };
+      if (data.businessType === "Repair") payload.accessories = data.accessories;
+      const response = await fetch("/api/customers/" + encodeURIComponent(code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Customer update failed.");
+      if (data.businessType === "Repair") {
+        const dr = await fetch("/api/customers/" + encodeURIComponent(code) + "/devices", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: "legacy", brand: data.brand || "", deviceType: data.productType || "", model: data.model || "", serialNumber: data.serial || "", notes: data.serviceDescription || "", accessories: data.accessories }) });
+        const dd = await dr.json().catch(() => ({}));
+        if (!dr.ok) throw new Error(dd.error || "Device update failed.");
+      }
+      const fr = await fetch("/api/customers/" + encodeURIComponent(code), { credentials: "same-origin", cache: "no-store" });
+      const fd = await fr.json().catch(() => null);
+      if (fr.ok && fd && fd.customer) { editingCustomer = fd.customer; savedCustomer = fd.customer; }
+      $("customerId").textContent = (savedCustomer && savedCustomer.customer_code) || code;
+      $("status").textContent = "Customer updated. Customer ID: " + $("customerId").textContent;
+      return savedCustomer || editingCustomer;
+    } catch (error) { $("status").textContent = "Update failed: " + error.message; return null; }
+    finally { button.disabled = false; button.textContent = original; }
+  }
+  const missing = validate(data);
   if (missing.length) { $("status").textContent = "Please complete: " + missing.join(", "); return null; }
   const button = $("save"), original = button.textContent;
   button.disabled = true; button.textContent = "Saving…"; $("status").textContent = "Saving customer and quotation to D1 database…";
@@ -3610,6 +3656,18 @@ $("printReceipt").onclick = async () => {
 };
 
 renderSubs(); renderQuoteItems(); window.loadINETBusinessProfile(true);
+if (editCustomerCode) {
+  (async () => {
+    try {
+      const r = await fetch('/api/customers/' + encodeURIComponent(editCustomerCode), { credentials: 'same-origin', cache: 'no-store' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.customer) throw new Error(d.error || 'Could not load customer.');
+      editingCustomer = d.customer;
+      savedCustomer = d.customer;
+      populateRegistrationForEdit(d.customer);
+    } catch (e) { $("status").textContent = e.message; }
+  })();
+}
 
 };
 
