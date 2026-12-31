@@ -203,6 +203,7 @@ textarea#serviceDescription {
   #receipt .receipt-sign { display:flex; justify-content:space-between; gap:10px; margin-top:12px; font-size:7.5pt; }
   #receipt .receipt-thanks { text-align:center; margin-top:8px; font-weight:bold; color:#0b4773; font-size:7.5pt; }
 }
+#receipt .receipt-thanks { text-align:center; }
 
 
 /* Final print override: Half A4 landscape (A5 landscape) */
@@ -652,7 +653,7 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 .terms h3 { font-size:12px; margin:0 0 7px; }
 .terms p { font-size:10px; line-height:1.5; margin:4px 0; }
 .doc-footer { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-top:18px; }
-.thanks { font-size:11px; font-weight:700; }
+.thanks { font-size:11px; font-weight:700; flex:1; text-align:center; }
 .signature { display:flex; flex-direction:column; gap:4px; text-align:center; font-size:10px; min-width:190px; }
 .signature strong { font-size:11px; }
 .quote-actions-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 0 0; }
@@ -762,7 +763,7 @@ footer{text-align:center;color:#a0adbb;font-size:10px;padding:22px 0 5px}.toast{
 .terms h3 { font-size:12px; margin:0 0 7px; }
 .terms p { font-size:10px; line-height:1.5; margin:4px 0; }
 .doc-footer { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-top:18px; }
-.thanks { font-size:11px; font-weight:700; }
+.thanks { font-size:11px; font-weight:700; flex:1; text-align:center; }
 .signature { display:flex; flex-direction:column; gap:4px; text-align:center; font-size:10px; min-width:190px; }
 .signature strong { font-size:11px; }
 .invoice-actions-bottom { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 0 0; }
@@ -1568,7 +1569,7 @@ body.authenticated #appMain > .customer-panel {
                     Received By: ____________________
                 </span>
 </div>
-<p class="receipt-thanks">Thank you for choosing <span data-inet-business-name>INET COMPUTER SYSTEMS</span></p>
+<p class="receipt-thanks">This is a system created document. No need to sign.</p>
 </section></template>
 <template id="tpl-quotations">
 <div class="page-heading no-print"><div><p class="breadcrumb">⌂　Home　›　Quotations</p><h1>Quotations</h1><p class="subtitle">Prepare and print a quotation using the standard INET template.</p></div><div class="date-chip">Quotation Management</div></div>
@@ -1593,7 +1594,7 @@ body.authenticated #appMain > .customer-panel {
 <div class="doc-bottom"><div class="bank"><strong>BANK DETAILS</strong><p>Sampath Bank – Menikhinna</p><p>Account Name: E G B Ellepola</p><p>Current Account: 0184 5000 5238</p></div>
 <div class="totals"><div><span>Subtotal</span><strong id="quoteSubtotal">Rs. 0.00</strong></div><label><span>Discount (LKR)</span><input id="quoteDiscount" min="0" step=".01" type="number" value="0"/></label><div class="final-total"><span>Final Total</span><strong id="quoteFinal">Rs. 0.00</strong></div><div class="advance-row"><span>Advance Payment (LKR)</span><input id="quoteAdvance" min="0" step=".01" type="number" value="0"/></div><div class="balance"><span>Balance Amount</span><strong id="quoteBalance">Rs. 0.00</strong></div></div></div>
 <div class="terms"><h3>TERMS &amp; CONDITIONS</h3><p>• Warranty period: 6 months less 14 working days. Saturdays, Sundays and public holidays are excluded from working days. Warranty covers manufacturing defects only.</p><p>• Warranty does not cover damage caused by power fluctuations, lightning or environmental defects. Keyboard, mouse, speaker, software and virus attacks are not covered under warranty claims.</p></div>
-<div class="doc-footer"><p class="thanks">Thank you for choosing <span data-inet-business-name>INET COMPUTER SYSTEMS</span></p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
+<div class="doc-footer"><p class="thanks">This is a system created document. No need to sign.</p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
 </section>
 <div class="quote-actions-bottom no-print"><p id="quoteStatus" role="status">Select a customer and enter quotation items.</p><div><button class="save" id="saveQuotation" type="button">Save Quotation</button><button class="outline" id="clearQuotation" type="button">Clear</button><button class="save" id="printQuotation" type="button">Print Quotation</button></div></div>
 <footer class="no-print">© <span id="year"></span> <span data-inet-business-name>INET COMPUTER SYSTEMS</span> · Business Management System</footer>
@@ -1625,7 +1626,7 @@ body.authenticated #appMain > .customer-panel {
 <div class="doc-bottom"><div class="bank"><strong>BANK DETAILS</strong><p>Sampath Bank – Menikhinna</p><p>Account Name: E G B Ellepola</p><p>Current Account: 0184 5000 5238</p></div>
 <div class="totals"><div><span>Subtotal</span><strong id="invoiceSubtotal">Rs. 0.00</strong></div><label><span>Discount (LKR)</span><input id="invoiceDiscount" min="0" step=".01" type="number" value="0"/></label><div class="final-total"><span>Final Total</span><strong id="invoiceFinal">Rs. 0.00</strong></div><div class="advance-row"><span>Advance Payment (LKR)</span><input id="invoiceAdvance" min="0" step=".01" type="number" value="0"/></div><div class="balance"><span>Balance Amount</span><strong id="invoiceBalance">Rs. 0.00</strong></div></div></div>
 <div class="terms"><h3>TERMS &amp; CONDITIONS</h3><p>• Warranty period: 6 months less 14 working days. Saturdays, Sundays and public holidays are excluded from working days. Warranty covers manufacturing defects only.</p><p>• Warranty does not cover damage caused by power fluctuations, lightning or environmental defects. Keyboard, mouse, speaker, software and virus attacks are not covered under warranty claims.</p></div>
-<div class="doc-footer"><p class="thanks">Thank you for choosing <span data-inet-business-name>INET COMPUTER SYSTEMS</span></p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
+<div class="doc-footer"><p class="thanks">This is a system created document. No need to sign.</p><div class="signature"><span>____________________________</span><strong>Customer Signature</strong><span>Date: __________________</span></div></div>
 </section>
 <div class="invoice-actions-bottom no-print"><p id="invoiceStatus" role="status">Select a customer and enter invoice items.</p><div><button class="save" id="saveInvoice" type="button">Save Invoice</button><button class="outline" id="clearInvoice" type="button">Clear</button><button class="save" id="printInvoice" type="button">Print Invoice</button></div></div>
 <footer class="no-print">© <span id="year"></span> <span data-inet-business-name>INET COMPUTER SYSTEMS</span> · Business Management System</footer>
@@ -2856,7 +2857,7 @@ window.loadINETBusinessProfile(true);
 .bw-doc .sig .line{border-top:1px solid #000;height:0;margin-top:30px}
 .bw-doc .sig strong{display:block;margin-top:5px;font-size:11px}
 .bw-doc .sig span{display:block;margin-top:8px}
-.bw-doc .thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px}`;
+.bw-doc .thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px;text-align:center}`;
   const buildSavedDocumentBody = async (doc, kind) => {
     const bizProfile = await window.loadINETBusinessProfile(true);
     const topbarLogo = document.querySelector('.topbar img');
@@ -2899,7 +2900,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
 <div class="bank">${bankHtml}</div>
 <div class="sig"><div class="line"></div><strong>Customer Signature</strong><span>Date: __________________</span></div>
 </section>
-<p class="thanks">Thank you for choosing ${esc(bizName)}</p>
+<p class="thanks">This is a system created document. No need to sign.</p>
 </div>`;
   };
   const generateSavedDocumentPdf = async (doc, kind) => {
@@ -3090,7 +3091,7 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
         <p class="receipt-label">Accessories:</p><ul>${accessoriesHtml}</ul></div>
         <div class="receipt-terms"><h4>කොන්දේසි හා නියමයන්</h4><p>කොන්දේසි හා නියමයන් මෙම කුවිතාන්සිය වලංගු වන්නේ මාස 03 ක කාලයක් සදහා පමණි. අලුත්වැඩියාව සදහා වන ඇස්තමේන්තු ගත මුදල වලංගු වන්නේ සතියක කාලයක් සදහා පමණි. (අමතර කොටස් සදහා යන වියදම් විටින් විට වෙනස් වන බැවිනි.) ඇස්තමේන්තු ගත මුදල සම්පූර්ණයෙන් ගෙවීමෙන් පසු අදාල අලුත්වැඩියා කටයුතු සිදු කරනු ලැබේ. එම අලුත්වැඩියා කරන ලද භාණ්ඩ සති 03 ක් ඇතුලත රැගෙන යා යුතු අතර අලුත්වැඩියා නොකරන භාණ්ඩ දින 30 ක් ඇතුලත රැගෙන යා යුතුය. එසේ රැගෙන නොයන භාණ්ඩ සදහා කිසිදු (හානි හා අස්ථානගත වීම් සම්බන්දව) වගකීමක් ආයතනය විසින් දරනු නොලැබේ. භාණ්ඩ ලබා ගැනීමේදී මෙම කුවිතාන්සිය අනිවාර්ය වන අතර මෙම කුවිතාන්සිය නොමැතිව කිසිදු භාණ්ඩයක් අප ආයතනය විසින් නිකුත් කරනු නොලැබේ.</p></div>
         <div class="receipt-sign"><span>Customer Signature: ____________________</span><span>Received By: ____________________</span></div>
-        <p class="receipt-thanks">Thank you for choosing ${esc(bizName)}</p>
+        <p class="receipt-thanks">This is a system created document. No need to sign.</p>
       </section>
 
 <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),450));<\\/script></body></html>`);
@@ -3951,7 +3952,7 @@ tr{break-inside:avoid}
 .sig .line{border-top:1px solid #000;height:0;margin-top:30px}
 .sig strong{display:block;margin-top:5px;font-size:11px}
 .sig span{display:block;margin-top:8px}
-.thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px}
+.thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px;text-align:center}
 @media print{body{padding:0}.no-print{display:none!important}}
 </style></head><body><div class="quotation">
 <header>
@@ -3975,7 +3976,7 @@ tr{break-inside:avoid}
 <div class="bank">${bankHtml}</div>
 <div class="sig"><div class="line"></div><strong>Customer Signature</strong><span>Date: __________________</span></div>
 </section>
-<p class="thanks">Thank you for choosing ${esc(bizName)}</p>
+<p class="thanks">This is a system created document. No need to sign.</p>
 </div>
 <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350))<\/script>
 </body></html>`;
@@ -4257,7 +4258,7 @@ tr{break-inside:avoid}
 .sig .line{border-top:1px solid #000;height:0;margin-top:30px}
 .sig strong{display:block;margin-top:5px;font-size:11px}
 .sig span{display:block;margin-top:8px}
-.thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px}
+.thanks{font-weight:700;font-size:12px;color:#000;margin-top:18px;text-align:center}
 @media print{body{padding:0}.no-print{display:none!important}}
 </style></head><body><div class="invoice">
 <header>
@@ -4282,7 +4283,7 @@ tr{break-inside:avoid}
 <div class="bank">${bankHtml}</div>
 <div class="sig"><div class="line"></div><strong>Customer Signature</strong><span>Date: __________________</span></div>
 </section>
-<p class="thanks">Thank you for choosing ${esc(bizName)}</p>
+<p class="thanks">This is a system created document. No need to sign.</p>
 </div>
 <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350))<\/script>
 </body></html>`;
