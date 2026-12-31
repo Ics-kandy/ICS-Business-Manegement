@@ -2810,7 +2810,7 @@ window.loadINETBusinessProfile(true);
     } catch (e) { alert(e.message); return; }
     if (mode === 'whatsapp') {
       if (!whatsappPhone) { alert('This customer has no valid phone number saved. WhatsApp was not opened.'); return; }
-      const message = `Dear ${customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${link}\n\nThank you for choosing INET Business Systems.`;
+      const message = `Dear ${customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${link}\n\nThank you for choosing INET Computer Systems.`;
       window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank');
     }
     else if (mode === 'copy') { try { await navigator.clipboard.writeText(link); alert('PDF link copied.'); } catch (e) { prompt('Copy this PDF link:', link); } }
@@ -3606,7 +3606,7 @@ $("shareWhatsApp")?.addEventListener("click", async () => {
     const share = await getRegistrationShare();
     if (!share) return;
     if (!share.whatsappPhone) { $("status").textContent = "This customer has no valid phone number saved. WhatsApp was not opened."; return; }
-    const message = `Dear ${share.customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${share.link}\n\nThank you for choosing INET Business Systems.`;
+    const message = `Dear ${share.customerName},\n\nYour Product Collection Receipt is ready.\n\nPlease view your receipt using the link below:\n${share.link}\n\nThank you for choosing INET Computer Systems.`;
     window.open(`https://wa.me/${share.whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank');
     $("status").textContent = "WhatsApp opened for the saved customer number.";
   } catch (e) { $("status").textContent = e.message; }
