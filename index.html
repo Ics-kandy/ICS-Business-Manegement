@@ -3081,16 +3081,9 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     if (!r.ok || !Array.isArray(d.accessories)) throw new Error(d.error || 'Could not load accessories.');
     return d.accessories;
   };
-  const appendLibraryOptions = async (overlayEl, inputName) => {
+  let accessoriesLibraryCache = null;
+  const renderLibraryOptions = (overlayEl, inputName, list) => {
     const statusEl = overlayEl.querySelector('[data-accessories-status]');
-    let list = null;
-    for (let attempt = 0; attempt < 2 && !list; attempt++) {
-      try { list = await loadAccessoriesLibrary(); } catch (e) { list = null; }
-    }
-    if (!list) {
-      if (statusEl) { statusEl.textContent = 'Could not load saved accessories — showing defaults.'; statusEl.style.color = '#b42332'; }
-      return;
-    }
     const container = overlayEl.querySelector('.acc-options');
     if (!container) return;
     const checkedSnapshot = [...overlayEl.querySelectorAll('input[name="' + inputName + '"]:checked')].map(el => String(el.value || ''));
@@ -3111,7 +3104,6 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
       if (!v) return;
       const key = v.toLowerCase();
       if (seen.has(key)) return;
-      // Skip if this value already exists elsewhere in the overlay (e.g. Edit form custom list).
       if ([...overlayEl.querySelectorAll('input[name="' + inputName + '"]')].some(el => String(el.value || '').trim().toLowerCase() === key)) return;
       seen.add(key);
       appendOption(v, checkedSet.has(key));
@@ -3125,6 +3117,21 @@ ${isInvoice ? '<p class="goods">Goods received in good condition.</p>' : ''}
     });
     if (statusEl) statusEl.textContent = '';
   };
+  const appendLibraryOptions = async (overlayEl, inputName) => {
+    const statusEl = overlayEl.querySelector('[data-accessories-status]');
+    if (accessoriesLibraryCache) renderLibraryOptions(overlayEl, inputName, accessoriesLibraryCache);
+    let list = null;
+    for (let attempt = 0; attempt < 2 && !list; attempt++) {
+      try { list = await loadAccessoriesLibrary(); } catch (e) { list = null; }
+    }
+    if (!list) {
+      if (!accessoriesLibraryCache && statusEl) { statusEl.textContent = 'Could not load saved accessories — showing defaults.'; statusEl.style.color = '#b42332'; }
+      return;
+    }
+    accessoriesLibraryCache = list;
+    renderLibraryOptions(overlayEl, inputName, list);
+  };
+  loadAccessoriesLibrary().then(list => { accessoriesLibraryCache = list; }).catch(() => {});
   const addDevice = () => {
     document.querySelector('.customer-edit-overlay')?.remove();
     const overlay=document.createElement('div'); overlay.className='customer-edit-overlay';
