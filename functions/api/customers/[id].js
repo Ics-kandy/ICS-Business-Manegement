@@ -10,9 +10,16 @@ export async function onRequest({ request, env, params }) {
       if (!customer) return json({ error: "Customer not found." }, 404);
       try { customer.accessories = JSON.parse(customer.accessories_json || "[]"); } catch { customer.accessories = []; }
       try {
-        const devices = await env.DB.prepare("SELECT id, brand, device_type, model, serial_number, job_status, created_at FROM customer_devices WHERE customer_id = ? ORDER BY id ASC").bind(customer.id).all();
+                const devices = await env.DB.prepare("SELECT id, brand, device_type, model, serial_number, job_status, created_at FROM customer_devices WHERE customer_id = ? ORDER BY id ASC").bind(customer.id).all();
         customer.devices = devices.results || [];
-      } catch { customer.devices = []; }
+      } catch (e) {
+        if (/job_status|no such column/i.test(String(e?.message || ""))) {
+          try {
+            const fallback = await env.DB.prepare("SELECT id, brand, device_type, model, serial_number, created_at FROM customer_devices WHERE customer_id = ? ORDER BY id ASC").bind(customer.id).all();
+            customer.devices = (fallback.results || []).map(d => ({ ...d, job_status: d.job_status || "Pending" }));
+          } catch { customer.devices = []; }
+        } else { customer.devices = []; }
+      }
       return json({ customer });
     }
     if (request.method === "DELETE") {
